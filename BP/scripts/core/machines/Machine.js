@@ -5,7 +5,6 @@ import { detach_wires, attach_to_wires } from "../blocks/aluminum_wire";
 import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { pickaxes } from "../../api/utils";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
-import data from "./blocks/CoalGenerator";
 
 const multi_block_machines = {
 	"cosmos:basic_solar_panel": setSolarPanelBlocks,

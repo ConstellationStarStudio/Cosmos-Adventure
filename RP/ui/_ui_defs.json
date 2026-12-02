@@ -14,7 +14,6 @@
     "ui/machines/electric_compressor.json",
     "ui/machines/refinery.json",
     "ui/machines/fuel_loader.json",
-    "ui/machines/oxygen_collector.json",
     "ui/machines/water_electrolyzer.json",
     "ui/machines/gas_liquefier.json",
     "ui/machines/oxygen_compressor.json",
