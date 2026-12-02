@@ -105,6 +105,20 @@
                 "target": "self"
               }
             }
+          },
+          "cosmos:zero_g_physics": {
+            "minecraft:physics": {
+              "has_gravity": false,
+              "has_collision": true,
+              "push_towards_closest_space": true
+            }
+          },
+          "cosmos:normal_physics": {
+            "minecraft:physics": {
+              "has_gravity": true,
+              "has_collision": true,
+              "push_towards_closest_space": true
+            }
           }
         },
     
@@ -266,6 +280,22 @@
           "minecraft:remove_raid_trigger": {
             "remove": {
               "component_groups": [ "minecraft:raid_trigger" ]
+            }
+          },
+          "cosmos:enable_zero_g": {
+            "remove": {
+              "component_groups": [ "cosmos:normal_physics" ]
+            },
+            "add": {
+              "component_groups": [ "cosmos:zero_g_physics" ]
+            }
+          },
+          "cosmos:disable_zero_g": {
+            "remove": {
+              "component_groups": [ "cosmos:zero_g_physics" ]
+            },
+            "add": {
+              "component_groups": [ "cosmos:normal_physics" ]
             }
           }
         }
