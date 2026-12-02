@@ -1401,8 +1401,6 @@ item.cosmos:switchable_heavy_aluminum_wire=Switchable Heavy Aluminum Wire
 
 ##fluids
 fluid.undefined=Empty
-fluid.oil=Oil
-fluid.fuel=Fuel
 fluid.air=Atmospheric Gases
 fluid.o2_gas=Oxygen Gas
 fluid.h2=Hydrogen Gas
@@ -1551,7 +1549,6 @@ tile.cosmos:dark_decoration_slab.name=Dark Decoration Slab
 tile.cosmos:display_screen.name=Display Screen
 tile.cosmos:emergency_box.name=Emergency Box
 tile.cosmos:emergency_post.name=Emergency Post
-tile.cosmos:fallen_meteor.name=Fallen Meteor
 tile.cosmos:pipe_walkway.name=Fluid Pipe Walkway
 tile.cosmos:solar_array_controller.name=Solar Array Controller
 tile.cosmos:solar_array_module.name=Solar Array Module
@@ -1591,7 +1588,6 @@ tile.cosmos:vapor_spout.name=Vapor Spout
 ## Block with descriptions
 tile.cosmos:arc_lamp.name=Arc Lamp
 tile.cosmos:arc_lamp.tooltip=Arc Lamps are used to provide strong light to a large area,\nalso causing most mobs to flee.
-tile.cosmos:buggy_fueling_pad.name=Buggy Fueling Pad
 tile.cosmos:buggy_fueling_pad.tooltip=Fueling Pads will allow a buggy on the pad to be refueled\nby an attached Fuel Loaders if set up in a 3x3 square.\nCannot be used to launch rockets!
 tile.cosmos:compressor.name=Compressor
 tile.cosmos:compressor.tooltip=Compressor will process ingots into their compressed equivalents.\nThe most essential machine in Galacticraft!
@@ -1599,7 +1595,6 @@ tile.cosmos:circuit_fabricator.name=Circuit Fabricator
 tile.cosmos:circuit_fabricator.tooltip=Circuit Fabricator will process basic materials into silicon wafers,\nused for advanced machines.
 tile.cosmos:electric_compressor.name=Electric Compressor
 tile.cosmos:electric_compressor.tooltip=Electric Compressor will process ingots into their compressed equivalents.\nCompresses two at a time, making it more effective than its predecessor.
-tile.cosmos:advanced_compressor.name=Advanced Compressor
 tile.cosmos:advanced_compressor.tooltip=A faster version of the Electric Compressor.\nRapidly processes ingots into their compressed equivalents.
 tile.cosmos:nasa_workbench.name=NASA Workbench
 tile.cosmos:nasa_workbench.tooltip=The NASA Workbench is used to create many advanced parts and vehicles.\nNew schematics can be added as they are found.

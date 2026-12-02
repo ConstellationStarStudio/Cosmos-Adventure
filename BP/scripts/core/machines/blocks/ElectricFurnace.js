@@ -2,7 +2,6 @@ import { system, ItemStack } from "@minecraft/server";
 import { compare_lists, load_dynamic_object, save_dynamic_object} from "../../../api/utils";
 import recipes from "../../../recipes/electric_furnace"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
-import electric_furnace from "../../../recipes/electric_furnace";
 
 const data = {
 	electric_furnace: {
@@ -10,7 +9,7 @@ const data = {
 		items: {
 			top_input: [0],
 			side_input: [0],
-			output: [2]
+			output: [5]
 		},
 		tier: 1,
 		onTick: onTick
@@ -20,7 +19,7 @@ const data = {
 		items: {
 			top_input: [0],
 			side_input: [0],
-			output: [2]
+			output: [5, 6]
 		},
 		tier: 2,
 		onTick: onTick
