@@ -18,9 +18,10 @@ const DRAG_EPSILON = 0.001;
 const STATIONARY_VY_EPSILON = 0.005;
 
 const SLOW_FALLING_G = 0.01;
-const ZERO_G_HOVER_DAMP_GAIN = 0.25;
-const ZERO_G_MAX_UP_IMPULSE = 0.24;
-const ZERO_G_MAX_DOWN_IMPULSE = -0.18;
+const ZERO_G_HOVER_DAMP = 0.12;
+const ZERO_G_HOVER_DEADBAND = 0.01;
+const ZERO_G_MIN_IMPULSE = 0.0;
+const ZERO_G_MAX_IMPULSE = 0.14;
 const LOW_G_MOB_EFFECT_THRESHOLD_SI = 4.5;
 const LUNAR_SLOW_FALL_THRESHOLD_SI = 2.0;
 
@@ -662,17 +663,23 @@ function tickLivingMobPhysics(entity, vel, isOnGround, spec, profile, metrics) {
 
     const isStationaryOnGround = isOnGround && Math.abs(vel.y) < STATIONARY_VY_EPSILON;
 
-    // hover airborne mobs smoothly in 0g without slow_falling vy=0 cliffs
+    // hover airborne mobs smoothly in 0g with deadbanded counter-gravity
     if (metrics.isZeroG) {
         if (isStationaryOnGround) {
             return;
         }
 
         const vy = vel.y;
+        let excessVy = 0;
+        if (vy > ZERO_G_HOVER_DEADBAND) {
+            excessVy = vy - ZERO_G_HOVER_DEADBAND;
+        } else if (vy < -ZERO_G_HOVER_DEADBAND) {
+            excessVy = vy + ZERO_G_HOVER_DEADBAND;
+        }
         const imp = clamp(
-            spec.g0 * spec.d0 + (1 - spec.d0 - ZERO_G_HOVER_DAMP_GAIN) * vy,
-            ZERO_G_MAX_DOWN_IMPULSE,
-            ZERO_G_MAX_UP_IMPULSE
+            spec.g0 * spec.d0 - ZERO_G_HOVER_DAMP * excessVy,
+            ZERO_G_MIN_IMPULSE,
+            ZERO_G_MAX_IMPULSE
         );
         if (!safeApplyVerticalImpulse(entity, imp)) {
             safeAddEffect(entity, "slow_falling", 0);
