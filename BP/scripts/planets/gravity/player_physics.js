@@ -1,6 +1,6 @@
-// this handles player low-g, micro-g, high-g, and 0g movement using 1-tick effects
+// this handles player low-g, micro-g, high-g, and native has_gravity:false 0g movement
 
-import { system } from "@minecraft/server";
+import { system, InputButton, ButtonState } from "@minecraft/server";
 import {
     EFFECT_DURATION_TICKS,
     G0,
@@ -9,28 +9,24 @@ import {
 } from "./core.js";
 
 // tuning constants for 0g, micro-g, jump lift, and high-g
-const VANILLA_STEP = G0 * D0;
+const SLOW_FALLING_G = 0.01;
 
+const ZERO_G_ENABLE_EVENT = "cosmos:enable_zero_g";
+const ZERO_G_DISABLE_EVENT = "cosmos:disable_zero_g";
 const ZERO_G_ASCENT_VY = 0.16;
 const ZERO_G_DESCENT_VY = -0.16;
-const ZERO_G_THRUST_GAIN = 0.14;
-const ZERO_G_HOVER_DAMP = 0.14;
-const ZERO_G_HOVER_DEADBAND = 0.004;
-const ZERO_G_HOVER_MIN_IMPULSE = 0.0;
-const ZERO_G_HOVER_MAX_IMPULSE = 0.13;
-const ZERO_G_ASCENT_MAX_IMPULSE = 0.15;
-const ZERO_G_DESCENT_MIN_IMPULSE = -0.06;
-const ZERO_G_DESCENT_MAX_IMPULSE = 0.11;
-const ZERO_G_LIFTOFF_IMPULSE = 0.15;
-const ZERO_G_ASCENT_FALLBACK_AMP = 2;
-const ZERO_G_PURE_EFFECT_FLOOR_VY = -0.0125;
+const ZERO_G_STOP_EPSILON = 0.008;
+const ZERO_G_CRUISE_TOLERANCE = 0.025;
+const ZERO_G_SYNC_COOLDOWN_TICKS = 4;
+const ZERO_G_STALL_RETRY_TICKS = 6;
+const ZERO_G_STALL_DY_EPSILON = 0.003;
+const ZERO_G_STALL_MOVE_SQ = 0.0064;
+const ZERO_G_MAX_STEP_IMPULSE = 0.35;
+const ZERO_G_FALLBACK_HOVER_VY = -0.002;
 
 const MICRO_G_MIN_DRIFT_SPEED = 0.03;
 const MICRO_G_MAX_DRIFT_SPEED = 0.08;
-const MICRO_G_ASCENT_DRAG = 0.955;
-const MICRO_G_SNEAK_DESCENT_VY = -0.16;
-const MICRO_G_MAX_UP_IMPULSE = 0.14;
-const MICRO_G_MAX_DOWN_IMPULSE = 0.0;
+const MICRO_G_MAX_MICRO_IMPULSE = 0.025;
 
 const TAKEOFF_VY_THRESHOLD = 0.05;
 const LIFT_CANCEL_VY_THRESHOLD = -0.05;
@@ -42,6 +38,7 @@ const HIGH_G_MAX_DOWN_IMPULSE = 0.12;
 
 // per-player movement state
 const playerStates = new Map();
+const zeroGVerifiedRestoredIds = new Set();
 
 // this builds a fresh physics state object for a player
 function createPlayerPhysicsState(initialY = 0, initialOnGround = true) {
@@ -53,7 +50,15 @@ function createPlayerPhysicsState(initialY = 0, initialOnGround = true) {
         liftTicksRemaining: 0,
         liftAmplifier: 0,
         liftElapsedTicks: 0,
-        zeroGGroundJumpTicks: 0,
+        zeroGPhysicsActive: false,
+        zeroGTargetMode: "hover",
+        zeroGCommandedVy: 0,
+        zeroGSyncCooldown: 0,
+        zeroGStallRetryCooldown: 0,
+        zeroGBlocked: false,
+        zeroGBlockedX: 0,
+        zeroGBlockedZ: 0,
+        zeroGCommandedByRetry: false,
         zeroGMode: "inactive",
         takeoffY: initialY,
         peakY: initialY,
@@ -107,9 +112,12 @@ export function getPlayerPhysicsState(player) {
 }
 
 // this clears stored physics state when a player leaves or switches dimensions
-export function clearPlayerPhysicsState(playerId) {
+export function clearPlayerPhysicsState(playerId, resetRestoreFlag = false) {
     const id = resolvePlayerId(playerId);
     if (!id) return false;
+    if (resetRestoreFlag) {
+        zeroGVerifiedRestoredIds.delete(id);
+    }
     return playerStates.delete(id);
 }
 
@@ -144,7 +152,7 @@ function isJumpInputActive(player) {
     try {
         if (player.isJumping) return true;
         if (player.inputInfo && typeof player.inputInfo.getButtonState === "function") {
-            return player.inputInfo.getButtonState("Jump") === "Pressed";
+            return player.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed;
         }
     } catch {
     }
@@ -156,7 +164,7 @@ function isSneakInputActive(player) {
     try {
         if (player.isSneaking) return true;
         if (player.inputInfo && typeof player.inputInfo.getButtonState === "function") {
-            return player.inputInfo.getButtonState("Sneak") === "Pressed";
+            return player.inputInfo.getButtonState(InputButton.Sneak) === ButtonState.Pressed;
         }
     } catch {
     }
@@ -190,12 +198,11 @@ function isPlayerMovementExempt(player) {
     return false;
 }
 
-// this stops any active jump lift or 0g takeoff state
+// this stops any active jump lift timers
 function cancelLiftState(state) {
     state.liftTicksRemaining = 0;
     state.liftAmplifier = 0;
     state.liftElapsedTicks = 0;
-    state.zeroGGroundJumpTicks = 0;
 }
 
 // this checks if the player bonked a ceiling during a jump lift
@@ -210,136 +217,266 @@ function clamp(val, min, max) {
     return val < min ? min : (val > max ? max : val);
 }
 
-// this computes a gentle lag-safe vertical impulse toward targetVy under vanilla gravity
-function computeVerticalThrustImpulse(vy, targetVy, gain, minImp, maxImp) {
-    const raw = VANILLA_STEP + (1 - D0 - gain) * vy + gain * targetVy;
-    return clamp(raw, minImp, maxImp);
-}
-
-// this computes a deadbanded hover impulse that stays constant near vy=0 so client prediction never oscillates
-function computeZeroGHoverImpulse(vy) {
-    let excessVy = 0;
-    if (vy > ZERO_G_HOVER_DEADBAND) {
-        excessVy = vy - ZERO_G_HOVER_DEADBAND;
-    } else if (vy < -ZERO_G_HOVER_DEADBAND) {
-        excessVy = vy + ZERO_G_HOVER_DEADBAND;
+// this toggles native player has_gravity via player.json component groups (fires once per transition)
+function setZeroGPhysics(player, state, enabled) {
+    if (!player || player.isValid === false) return false;
+    if (state && state.zeroGPhysicsActive === enabled) return true;
+    const id = resolvePlayerId(player);
+    try {
+        if (typeof player.triggerEvent !== "function") return false;
+        player.triggerEvent(enabled ? ZERO_G_ENABLE_EVENT : ZERO_G_DISABLE_EVENT);
+        if (id) {
+            if (enabled) zeroGVerifiedRestoredIds.delete(id);
+            else zeroGVerifiedRestoredIds.add(id);
+        }
+        if (state) {
+            state.zeroGPhysicsActive = enabled;
+            if (!enabled) {
+                state.zeroGTargetMode = "hover";
+                state.zeroGCommandedVy = 0;
+                state.zeroGSyncCooldown = 0;
+                state.zeroGStallRetryCooldown = 0;
+                state.zeroGBlocked = false;
+                state.zeroGCommandedByRetry = false;
+            }
+        }
+        return true;
+    } catch {
+        return false;
     }
-    return clamp(
-        VANILLA_STEP - ZERO_G_HOVER_DAMP * excessVy,
-        ZERO_G_HOVER_MIN_IMPULSE,
-        ZERO_G_HOVER_MAX_IMPULSE
-    );
 }
 
-// this handles 0g flight with continuous counter-gravity impulses and zero position-lock windup
-function tickZeroG(player, state, isOnGround, vy, isJumpHeld, isSneakHeld) {
+// this restores normal player gravity once when leaving 0g, changing dimensions, or spawning outside 0g
+export function disableZeroGPhysics(player, force = false) {
+    if (!player || player.isValid === false) return false;
+    const id = resolvePlayerId(player);
+    const state = id ? playerStates.get(id) : undefined;
+    const needsEvent = force || Boolean(state?.zeroGPhysicsActive) || (id ? !zeroGVerifiedRestoredIds.has(id) : true);
+    if (needsEvent) {
+        try {
+            if (typeof player.triggerEvent === "function") {
+                player.triggerEvent(ZERO_G_DISABLE_EVENT);
+            }
+            if (id) zeroGVerifiedRestoredIds.add(id);
+        } catch {
+            return false;
+        }
+    }
+    if (state) {
+        state.zeroGPhysicsActive = false;
+        state.zeroGTargetMode = "hover";
+        state.zeroGCommandedVy = 0;
+        state.zeroGSyncCooldown = 0;
+        state.zeroGStallRetryCooldown = 0;
+        state.zeroGBlocked = false;
+        state.zeroGCommandedByRetry = false;
+        state.zeroGMode = "inactive";
+    }
+    return true;
+}
+
+// this checks whether the 4 AABB corners immediately above head or below feet are open air
+function isVerticalPathClear(player, loc, wantVy) {
+    try {
+        const dim = player.dimension;
+        if (!dim || typeof dim.getBlock !== "function" || !loc) return true;
+        const yCheck = Math.floor(wantVy > 0 ? loc.y + 1.85 : loc.y - 0.05);
+        const offsets = [-0.28, 0.28];
+        for (const ox of offsets) {
+            for (const oz of offsets) {
+                const block = dim.getBlock({
+                    x: Math.floor(loc.x + ox),
+                    y: yCheck,
+                    z: Math.floor(loc.z + oz)
+                });
+                if (block && !block.isAir) return false;
+            }
+        }
+        return true;
+    } catch {
+        return true;
+    }
+}
+
+// this handles 0g flight via native client-synced has_gravity:false and edge-triggered impulses (0 packets while hovering)
+function tickZeroG(player, state, loc, currentY, vy, isJumpHeld, isSneakHeld) {
     state.liftTicksRemaining = 0;
     state.liftElapsedTicks = 0;
 
-    if (isOnGround) {
-        if (isJumpHeld && !isSneakHeld) {
-            state.zeroGMode = "ascent";
-            // let vanilla jump lift off on the first tick, then nudge if bedrock jump cooldown stalls takeoff
-            if (state.zeroGGroundJumpTicks >= 1) {
-                if (!applyVerticalMicroImpulse(player, ZERO_G_LIFTOFF_IMPULSE)) {
-                    applyOneTickEffect(player, "levitation", ZERO_G_ASCENT_FALLBACK_AMP);
-                }
-            }
-            state.zeroGGroundJumpTicks += 1;
-        } else {
-            state.zeroGGroundJumpTicks = 0;
-            state.zeroGMode = "grounded";
-        }
-        return;
-    }
-
-    state.zeroGGroundJumpTicks = 0;
-
-    // hold jump to rise at a steady controlled speed
-    if (isJumpHeld && !isSneakHeld) {
-        state.zeroGMode = "ascent";
-        const imp = computeVerticalThrustImpulse(
-            vy,
-            ZERO_G_ASCENT_VY,
-            ZERO_G_THRUST_GAIN,
-            ZERO_G_HOVER_MIN_IMPULSE,
-            ZERO_G_ASCENT_MAX_IMPULSE
-        );
-        if (!applyVerticalMicroImpulse(player, imp)) {
-            applyOneTickEffect(player, "levitation", ZERO_G_ASCENT_FALLBACK_AMP);
-        }
-        return;
-    }
-
-    // hold sneak to descend symmetrically with jump
-    if (isSneakHeld && !isJumpHeld) {
-        state.zeroGMode = "descent";
-        const imp = computeVerticalThrustImpulse(
-            vy,
-            ZERO_G_DESCENT_VY,
-            ZERO_G_THRUST_GAIN,
-            ZERO_G_DESCENT_MIN_IMPULSE,
-            ZERO_G_DESCENT_MAX_IMPULSE
-        );
-        if (!applyVerticalMicroImpulse(player, imp)) {
+    if (!state.zeroGPhysicsActive) {
+        if (!setZeroGPhysics(player, state, true)) {
+            // fallback if player.json zero-g event is missing
             applyOneTickEffect(player, "slow_falling", 0);
+            return;
+        }
+        // sync initial velocity on entering 0g so residual fall speed gets damped cleanly once
+        state.zeroGTargetMode = "hover";
+        state.zeroGCommandedVy = vy;
+        state.zeroGSyncCooldown = 0;
+        state.zeroGStallRetryCooldown = 0;
+        state.zeroGBlocked = false;
+        state.zeroGCommandedByRetry = false;
+    }
+
+    if (state.zeroGSyncCooldown > 0) state.zeroGSyncCooldown -= 1;
+    if (state.zeroGStallRetryCooldown > 0) state.zeroGStallRetryCooldown -= 1;
+
+    let wantMode = "hover";
+    let wantVy = 0;
+    if (isJumpHeld && !isSneakHeld) {
+        wantMode = "ascent";
+        wantVy = ZERO_G_ASCENT_VY;
+    } else if (isSneakHeld && !isJumpHeld) {
+        wantMode = "descent";
+        wantVy = ZERO_G_DESCENT_VY;
+    }
+
+    state.zeroGMode = wantMode;
+
+    // edge transition: fire one single velocity step so rapid taps cancel cleanly without double-impulse
+    if (wantMode !== state.zeroGTargetMode) {
+        const useCommanded = state.zeroGSyncCooldown > 0 && !state.zeroGBlocked && !state.zeroGCommandedByRetry;
+        const baseVy = useCommanded ? state.zeroGCommandedVy : vy;
+        const delta = clamp(wantVy - baseVy, -ZERO_G_MAX_STEP_IMPULSE, ZERO_G_MAX_STEP_IMPULSE);
+        state.zeroGTargetMode = wantMode;
+        state.zeroGCommandedVy = wantVy;
+        state.zeroGStallRetryCooldown = 0;
+        state.zeroGBlocked = false;
+        state.zeroGCommandedByRetry = false;
+        if (Math.abs(delta) > ZERO_G_STOP_EPSILON) {
+            applyVerticalMicroImpulse(player, delta);
+            state.zeroGSyncCooldown = ZERO_G_SYNC_COOLDOWN_TICKS;
         }
         return;
     }
 
-    // neutral hover: constant counter-gravity inside the deadband and gentle excess braking outside
-    state.zeroGMode = "hover";
-    const imp = computeZeroGHoverImpulse(vy);
-    if (!applyVerticalMicroImpulse(player, imp)) {
-        applyOneTickEffect(player, "slow_falling", 0);
-        if (vy <= ZERO_G_PURE_EFFECT_FLOOR_VY) {
-            applyOneTickEffect(player, "levitation", 0);
-        }
+    // wait for the single transition packet to round-trip before checking live velocity
+    if (state.zeroGSyncCooldown > 0) {
+        return;
     }
+
+    // steady neutral hover: zero packets sent while stationary; single brake if bumped externally
+    if (wantMode === "hover") {
+        state.zeroGBlocked = false;
+        state.zeroGCommandedByRetry = false;
+        if (Math.abs(vy) <= ZERO_G_STOP_EPSILON) {
+            state.zeroGCommandedVy = 0;
+            return;
+        }
+        const brake = clamp(-vy, -ZERO_G_MAX_STEP_IMPULSE, ZERO_G_MAX_STEP_IMPULSE);
+        state.zeroGCommandedVy = 0;
+        applyVerticalMicroImpulse(player, brake);
+        state.zeroGSyncCooldown = ZERO_G_SYNC_COOLDOWN_TICKS;
+        return;
+    }
+
+    // steady ascent or descent: zero packets while cruising at target speed
+    state.zeroGCommandedVy = vy;
+    if (Math.abs(vy - wantVy) <= ZERO_G_CRUISE_TOLERANCE) {
+        state.zeroGBlocked = false;
+        state.zeroGCommandedByRetry = false;
+        return;
+    }
+
+    // stay completely silent while pressed against a ceiling or floor (0 packets until path opens or player shifts sideways)
+    const blocked = Math.abs(currentY - state.prevY) < ZERO_G_STALL_DY_EPSILON && Math.abs(vy) < ZERO_G_STOP_EPSILON;
+    if (blocked) {
+        const curX = Number.isFinite(loc?.x) ? loc.x : 0;
+        const curZ = Number.isFinite(loc?.z) ? loc.z : 0;
+        if (!state.zeroGBlocked) {
+            state.zeroGBlocked = true;
+            state.zeroGBlockedX = curX;
+            state.zeroGBlockedZ = curZ;
+            return;
+        }
+        const dx = curX - state.zeroGBlockedX;
+        const dz = curZ - state.zeroGBlockedZ;
+        const movedSideways = (dx * dx + dz * dz) >= ZERO_G_STALL_MOVE_SQ;
+        if (state.zeroGStallRetryCooldown === 0 && (movedSideways || isVerticalPathClear(player, loc, wantVy))) {
+            state.zeroGBlockedX = curX;
+            state.zeroGBlockedZ = curZ;
+            state.zeroGStallRetryCooldown = ZERO_G_STALL_RETRY_TICKS;
+            state.zeroGCommandedByRetry = true;
+            const nudge = clamp(wantVy - vy, -ZERO_G_MAX_STEP_IMPULSE, ZERO_G_MAX_STEP_IMPULSE);
+            applyVerticalMicroImpulse(player, nudge);
+            state.zeroGCommandedVy = wantVy;
+            state.zeroGSyncCooldown = ZERO_G_SYNC_COOLDOWN_TICKS;
+        }
+        return;
+    }
+
+    state.zeroGBlocked = false;
+    state.zeroGCommandedByRetry = false;
+    const corr = clamp(wantVy - vy, -ZERO_G_MAX_STEP_IMPULSE, ZERO_G_MAX_STEP_IMPULSE);
+    state.zeroGCommandedVy = wantVy;
+    applyVerticalMicroImpulse(player, corr);
+    state.zeroGSyncCooldown = ZERO_G_SYNC_COOLDOWN_TICKS;
 }
 
-// this handles micro-g movement like asteroids with smooth low-g arcs and gentle descent
-function tickMicroG(player, profile, state, isOnGround, vy, isSneakHeld) {
+// this handles micro-g movement like asteroids with long hops and feather descent
+function tickMicroG(player, profile, state, isOnGround, justTookOff, currentY, vy, isJumpHeld, isSneakHeld) {
     const effects = profile.effects;
     const engineG = Number.isFinite(profile.g) ? profile.g : siToEngineG(profile.gSI);
     const drag = Number.isFinite(profile.drag) ? profile.drag : 0.998;
-    state.zeroGGroundJumpTicks = 0;
+    if (state.zeroGPhysicsActive) setZeroGPhysics(player, state, false);
     state.zeroGMode = "inactive";
 
     if (isOnGround) {
         cancelLiftState(state);
-        return;
-    }
-
-    // sneaking steers smoothly downward for landing
-    if (isSneakHeld) {
-        const imp = computeVerticalThrustImpulse(
-            vy,
-            MICRO_G_SNEAK_DESCENT_VY,
-            ZERO_G_THRUST_GAIN,
-            ZERO_G_DESCENT_MIN_IMPULSE,
-            ZERO_G_DESCENT_MAX_IMPULSE
-        );
-        if (!applyVerticalMicroImpulse(player, imp)) {
+        if (effects && effects.jumpBoostAmp !== null && effects.jumpBoostAmp !== undefined) {
+            applyOneTickEffect(player, "jump_boost", effects.jumpBoostAmp);
+        }
+        if (!isSneakHeld) {
             applyOneTickEffect(player, "slow_falling", effects?.slowFallingAmp ?? 0);
         }
         return;
     }
 
-    // integrate true micro-g continuously across both ascent and descent with no slow_falling cliff
-    const driftTerminal = clamp(
-        Math.sqrt(Math.max(engineG, 0.0001) * 2.5),
-        MICRO_G_MIN_DRIFT_SPEED,
-        MICRO_G_MAX_DRIFT_SPEED
-    );
-    const effectiveDrag = vy > 0 ? MICRO_G_ASCENT_DRAG : drag;
-    const targetVy = Math.max(-driftTerminal, (vy - engineG) * effectiveDrag);
-    const imp = clamp(targetVy - (vy - G0) * D0, MICRO_G_MAX_DOWN_IMPULSE, MICRO_G_MAX_UP_IMPULSE);
+    // start jump lift curve when leaving the ground
+    if (justTookOff && (vy > TAKEOFF_VY_THRESHOLD || isJumpHeld) && effects?.lift) {
+        state.liftTicksRemaining = effects.lift.durationTicks;
+        state.liftAmplifier = effects.lift.amplifier;
+        state.liftElapsedTicks = 0;
+    }
 
-    if (!applyVerticalMicroImpulse(player, imp)) {
+    // keep jump boost active
+    if (effects && effects.jumpBoostAmp !== null && effects.jumpBoostAmp !== undefined) {
+        applyOneTickEffect(player, "jump_boost", effects.jumpBoostAmp);
+    }
+
+    // keep slow falling warmed up during micro-g air time unless sneaking
+    if (!isSneakHeld) {
         applyOneTickEffect(player, "slow_falling", effects?.slowFallingAmp ?? 0);
-        if (vy <= -driftTerminal) {
-            applyOneTickEffect(player, "levitation", 0);
+    }
+
+    // pulse levitation while rising and cancel on sneak or ceiling hit
+    if (state.liftTicksRemaining > 0) {
+        if (isSneakHeld || isCeilingStalled(state, currentY, vy)) {
+            cancelLiftState(state);
+        } else {
+            applyOneTickEffect(player, "levitation", state.liftAmplifier);
+            state.liftTicksRemaining -= 1;
+            state.liftElapsedTicks += 1;
+            return;
+        }
+    }
+
+    // sneaking drops faster for landing
+    if (isSneakHeld) {
+        applyOneTickEffect(player, "slow_falling", effects?.slowFallingAmp ?? 0);
+        return;
+    }
+
+    // gentle downward drift under slow_falling without crossing vy >= 0
+    if (vy < 0) {
+        const driftTerminal = -clamp(Math.sqrt(Math.max(engineG, 0.0001) * 2.5), MICRO_G_MIN_DRIFT_SPEED, MICRO_G_MAX_DRIFT_SPEED);
+        const sfPreNext = (vy - SLOW_FALLING_G) * D0;
+        const targetVy = Math.min(ZERO_G_FALLBACK_HOVER_VY, Math.max(driftTerminal, (vy - engineG) * drag));
+        const imp = clamp(targetVy - sfPreNext, 0, MICRO_G_MAX_MICRO_IMPULSE);
+        if (imp > 1e-5 && !applyVerticalMicroImpulse(player, imp)) {
+            if (vy <= driftTerminal) {
+                applyOneTickEffect(player, "levitation", 0);
+            }
         }
     }
 }
@@ -347,7 +484,7 @@ function tickMicroG(player, profile, state, isOnGround, vy, isSneakHeld) {
 // this handles low-g movement like moon, mars, and venus using only 1-tick effects
 function tickLowG(player, profile, state, isOnGround, justTookOff, currentY, vy, isJumpHeld, isSneakHeld) {
     const effects = profile.effects;
-    state.zeroGGroundJumpTicks = 0;
+    if (state.zeroGPhysicsActive) setZeroGPhysics(player, state, false);
     state.zeroGMode = "inactive";
 
     if (isOnGround) {
@@ -401,6 +538,7 @@ function tickLowG(player, profile, state, isOnGround, justTookOff, currentY, vy,
 // this pulls airborne players down faster under high gravity
 function tickHighG(player, profile, state, isOnGround) {
     cancelLiftState(state);
+    if (state.zeroGPhysicsActive) setZeroGPhysics(player, state, false);
     state.zeroGMode = "inactive";
     if (isOnGround) return;
 
@@ -447,6 +585,7 @@ export function tickPlayerPhysics(player, profile) {
     // reset flight state when changing dimensions
     if (state.lastDimensionId !== null && dimId !== null && state.lastDimensionId !== dimId) {
         cancelLiftState(state);
+        if (state.zeroGPhysicsActive) setZeroGPhysics(player, state, false);
         state.zeroGMode = "inactive";
         state.airborne = !isOnGround;
         state.airTicks = 0;
@@ -496,6 +635,7 @@ export function tickPlayerPhysics(player, profile) {
     const exempt = isPlayerMovementExempt(player);
     if (profile.isVanilla || exempt) {
         cancelLiftState(state);
+        if (state.zeroGPhysicsActive) setZeroGPhysics(player, state, false);
         state.zeroGMode = "inactive";
         if (exempt) {
             state.peakDownSpeed = 0;
@@ -513,9 +653,9 @@ export function tickPlayerPhysics(player, profile) {
 
     // pick the right gravity controller for this profile
     if (profile.isZeroG || profile.effects?.zeroG) {
-        tickZeroG(player, state, isOnGround, vy, isJumpHeld, isSneakHeld);
+        tickZeroG(player, state, loc, currentY, vy, isJumpHeld, isSneakHeld);
     } else if (profile.isMicroG || profile.effects?.microG) {
-        tickMicroG(player, profile, state, isOnGround, vy, isSneakHeld);
+        tickMicroG(player, profile, state, isOnGround, justTookOff, currentY, vy, isJumpHeld, isSneakHeld);
     } else if (profile.isLowG) {
         tickLowG(player, profile, state, isOnGround, justTookOff, currentY, vy, isJumpHeld, isSneakHeld);
     } else {

@@ -10,7 +10,8 @@ import {
 } from "./gravity/core.js";
 import {
     tickPlayerPhysics,
-    clearPlayerPhysicsState
+    clearPlayerPhysicsState,
+    disableZeroGPhysics
 } from "./gravity/player_physics.js";
 import {
     initEntityTracking,
@@ -48,8 +49,20 @@ export function initGravitySystem() {
     world.afterEvents.playerLeave.subscribe((event) => {
         const playerId = event?.playerId;
         if (!playerId) return;
-        clearPlayerPhysicsState(playerId);
+        clearPlayerPhysicsState(playerId, true);
         clearFallState(playerId);
+    });
+
+    world.afterEvents.playerSpawn.subscribe((event) => {
+        const player = event?.player;
+        if (!player || !player.isValid) return;
+        try {
+            const profile = getProfileForGravitySI(Gravity.of(player).value);
+            if (!profile.isZeroG && !profile.effects?.zeroG) {
+                disableZeroGPhysics(player, true);
+            }
+        } catch {
+        }
     });
 
     world.afterEvents.playerDimensionChange.subscribe((event) => {
@@ -58,6 +71,7 @@ export function initGravitySystem() {
         try {
             const playerId = player.id;
             if (!playerId) return;
+            disableZeroGPhysics(player, true);
             clearPlayerPhysicsState(playerId);
             clearFallState(playerId);
         } catch {
@@ -96,6 +110,7 @@ export function tickGravitySystem() {
             if (!profile.isVanilla && !isEntityExcludedFromGravity(player)) {
                 tickPlayerPhysics(player, profile);
             } else {
+                disableZeroGPhysics(player);
                 clearPlayerPhysicsState(player.id);
             }
         } catch {
