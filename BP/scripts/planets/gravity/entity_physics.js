@@ -5,7 +5,6 @@ import {
     EFFECT_DURATION_TICKS,
     G0,
     D0,
-    GROUND_SAFE_IMPULSE,
     Gravity,
     getEntityPhysicsSpec,
     isEntityExcludedFromGravity,
@@ -19,9 +18,9 @@ const DRAG_EPSILON = 0.001;
 const STATIONARY_VY_EPSILON = 0.005;
 
 const SLOW_FALLING_G = 0.01;
-const SLOW_FALLING_STEP = SLOW_FALLING_G * D0;
-const ZERO_G_HOVER_DAMP_GAIN = 0.20;
-const ZERO_G_MAX_MICRO_IMPULSE = GROUND_SAFE_IMPULSE * 0.75;
+const ZERO_G_HOVER_DAMP_GAIN = 0.25;
+const ZERO_G_MAX_UP_IMPULSE = 0.24;
+const ZERO_G_MAX_DOWN_IMPULSE = -0.18;
 const LOW_G_MOB_EFFECT_THRESHOLD_SI = 4.5;
 const LUNAR_SLOW_FALL_THRESHOLD_SI = 2.0;
 
@@ -663,26 +662,20 @@ function tickLivingMobPhysics(entity, vel, isOnGround, spec, profile, metrics) {
 
     const isStationaryOnGround = isOnGround && Math.abs(vel.y) < STATIONARY_VY_EPSILON;
 
-    // hover airborne mobs smoothly in 0g using 1-tick slow falling and micro damping
+    // hover airborne mobs smoothly in 0g without slow_falling vy=0 cliffs
     if (metrics.isZeroG) {
         if (isStationaryOnGround) {
             return;
         }
 
-        const hoverEffect = safeAddEffect(entity, "slow_falling", 0);
-        const hasSlowFalling = Boolean(hoverEffect || safeGetEffect(entity, "slow_falling"));
-        if (!hasSlowFalling) {
-            applyZeroGCounterImpulse(entity, vel, spec);
-            return;
-        }
-
         const vy = vel.y;
-        if (vy <= 0) {
-            const imp = clamp(SLOW_FALLING_STEP - ZERO_G_HOVER_DAMP_GAIN * vy, 0, ZERO_G_MAX_MICRO_IMPULSE);
-            safeApplyVerticalImpulse(entity, imp);
-        } else if (vy < spec.g0) {
-            const brakeImp = clamp(spec.g0 * spec.d0 - spec.d0 * vy, 0, ZERO_G_MAX_MICRO_IMPULSE);
-            safeApplyVerticalImpulse(entity, brakeImp);
+        const imp = clamp(
+            spec.g0 * spec.d0 + (1 - spec.d0 - ZERO_G_HOVER_DAMP_GAIN) * vy,
+            ZERO_G_MAX_DOWN_IMPULSE,
+            ZERO_G_MAX_UP_IMPULSE
+        );
+        if (!safeApplyVerticalImpulse(entity, imp)) {
+            safeAddEffect(entity, "slow_falling", 0);
         }
         return;
     }
