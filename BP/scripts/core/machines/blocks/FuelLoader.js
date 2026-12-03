@@ -25,7 +25,7 @@ function get_vehicles(block) {
 
 	return [front, back].map(pad => {
 		if (!pad.permutation.getState("cosmos:center")) return
-		return pad.dimension.getEntities({families: [pads[pad.typeId]], location: pad.center(), maxDistance: 2})[0]
+		return pad.dimension.getEntities({families: [pads[pad.typeId]], location: pad.center(), maxDistance: 2})[0]?.id;
 	}).filter(Boolean)
 }
 
@@ -37,6 +37,7 @@ const data = {
 		const container = block.getComponent('minecraft:inventory').container
 		
 		const variables = load_machine_data(block);
+		let saved_vehicles = variables.saved_vehicles ?? [];
 		let energy = variables.energy ?? 0
 		let fuel = variables.fuel ?? 0
 		
@@ -47,8 +48,9 @@ const data = {
 		fuel = load_from_item(fuel, "fuel", data.fuel.capacity, container, InputSlot)
 
 		if (active && energy > data.energy.rate && fuel >= 2 && block) {
-			const vehicles = system.currentTick % 100 == 0 ? (block.vehicles = get_vehicles(block)) : block.vehicles ?? []
-			vehicles.forEach((vehicle) => {
+			if(system.currentTick % 100 === 0) saved_vehicles = get_vehicles(block);
+			saved_vehicles.forEach((vehicle) => {
+				vehicle = world.getEntity(vehicle);
 				if (!vehicle || !vehicle.isValid) return
 				let vehicle_data = load_dynamic_object(vehicle, "vehicle_data") ?? {}
 				let fuel_level = vehicle_data.fuel ?? 0
@@ -60,7 +62,7 @@ const data = {
 			})
 		}
 
-		save_machine_data(block, {energy, fuel})
+		save_machine_data(block, {energy, fuel, saved_vehicles})
 
 		if(ui_opened || !container.getItem(StatusDisplay)){
 			const status = fuel == 0 ? "§4No Fuel to Load"
