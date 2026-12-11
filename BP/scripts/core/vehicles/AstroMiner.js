@@ -1,8 +1,7 @@
 import { system, world, BlockPermutation, ItemStack } from "@minecraft/server"
-import { load_dynamic_object, save_dynamic_object } from "../../api/utils";
+import { load_dynamic_object, save_dynamic_object, get_entity } from "../../api/utils";
 import { get_multi_block_data } from "../mullti_blocks/MultiBlock";
 import { find_next_target_base } from "../mullti_blocks/blocks/MinerBase";
-import { get_entity } from "../../api/utils";
 
 /*
 MINE_LENGTH = 24;

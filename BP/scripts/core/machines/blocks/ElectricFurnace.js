@@ -9,7 +9,7 @@ const data = {
 		items: {
 			top_input: [0],
 			side_input: [0],
-			output: [2]
+			output: [5]
 		},
 		tier: 1,
 		onTick: onTick
@@ -19,7 +19,7 @@ const data = {
 		items: {
 			top_input: [0],
 			side_input: [0],
-			output: [2]
+			output: [5, 6]
 		},
 		tier: 2,
 		onTick: onTick

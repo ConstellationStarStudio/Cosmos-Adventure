@@ -53,4 +53,8 @@ switch (process.argv[2]) {
         fs.rmSync(`${behavior_packs}/cosmos_bp`, { recursive: true, force: true })
         fs.rmSync(`${resource_packs}/cosmos_rp`, { recursive: true, force: true })
     } break
+
+    default: {
+        log_red('select an option')
+    }
 }

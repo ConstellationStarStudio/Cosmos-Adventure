@@ -1415,8 +1415,6 @@ item.cosmos:switchable_heavy_aluminum_wire=Управляюмый толстый
 
 ##fluids
 fluid.undefined=Пусто
-fluid.oil=Нефть
-fluid.fuel=Топливо
 fluid.air=Атмосферные газы
 fluid.o2_gas=Кислород
 fluid.h2=Водород
@@ -1567,7 +1565,6 @@ tile.cosmos:dark_decoration_slab.name=Тёмная декоративная пл
 tile.cosmos:display_screen.name=Монитор
 tile.cosmos:emergency_box.name=Спасательная станция
 tile.cosmos:emergency_post.name=Спасательная станция (с Самоспасателем)
-tile.cosmos:fallen_meteor.name=Упавший метеорит
 tile.cosmos:pipe_walkway.name=Дорожка с жидкостной трубой
 tile.cosmos:solar_array_controller.name=Контроллер солнечной батареи
 tile.cosmos:solar_array_module.name=Модуль солнечной батареи
@@ -1607,7 +1604,6 @@ tile.cosmos:vapor_spout.name=Серный гейзер
 ## Block with descriptions
 tile.cosmos:arc_lamp.name=Дуговая лампа
 tile.cosmos:arc_lamp.tooltip=Дуговые лампы используются для освещения большой территории,\nтакже заставляют большинство монстров убегать.
-tile.cosmos:buggy_fueling_pad.name=Заправочная платформа для багги
 tile.cosmos:buggy_fueling_pad.tooltip=Заправочная платформа при размещении блоков квадратом 3x3\nпозволит багги на платформе заправиться с помощью Загрузчика топлива.\nНе может быть использована для запуска ракет!
 tile.cosmos:compressor.name=Компрессор
 tile.cosmos:compressor.tooltip=Компрессор будет перерабатывать слитки в их сжатые эквиваленты.\nСамая необходимая машина в Galacticraft!
@@ -1615,7 +1611,6 @@ tile.cosmos:circuit_fabricator.name=Производитель микросхе�
 tile.cosmos:circuit_fabricator.tooltip=Производитель микросхем будет перерабатывать основные материалы в кремниевые пластины,\nкоторые используются для улучшенных механизмов.
 tile.cosmos:electric_compressor.name=Электрический компрессор
 tile.cosmos:electric_compressor.tooltip=Электрический компрессор будет перерабатывать слитки в их сжатые эквиваленты.\nСжимает сразу две пластины, что делает его более эффективным, чем предшественника.
-tile.cosmos:advanced_compressor.name=Улучшенный компрессор
 tile.cosmos:advanced_compressor.tooltip=Более быстрая версия Электрического компрессора.\nМоментально перерабатывает слитки в их сжатые эквиваленты.
 tile.cosmos:nasa_workbench.name=Верстак NASA
 tile.cosmos:nasa_workbench.tooltip=Верстак NASA используется для создания множества улучшенных деталей и техники.\nНовые схемы могут быть добавлены, как только они были найдены.
