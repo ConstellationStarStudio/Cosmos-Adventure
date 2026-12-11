@@ -93,12 +93,6 @@
       },
       "render_controllers": [
         {
-          "controller.render.cosmos_gears": "!variable.is_paperdoll && !variable.is_first_person && !variable.map_face_icon && !query.is_spectator"
-        },
-        {
-          "controller.render.parachute": "!variable.is_paperdoll && !variable.is_first_person && !variable.map_face_icon && !query.is_spectator && query.property('cosmos:parachute') != 16"
-        },
-        {
           "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
         },
         {
@@ -112,6 +106,12 @@
         },
         {
           "controller.render.player.map": "variable.map_face_icon"
+        },
+        {
+          "controller.render.cosmos_gears": "!variable.is_paperdoll && !variable.is_first_person && !variable.map_face_icon && !query.is_spectator"
+        },
+        {
+          "controller.render.parachute": "!variable.is_paperdoll && !variable.is_first_person && !variable.map_face_icon && !query.is_spectator && query.property('cosmos:parachute') != 16"
         }
       ],
       "scripts": {
