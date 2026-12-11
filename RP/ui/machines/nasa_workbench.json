@@ -115,7 +115,7 @@
                         "anchor_to": "top_left",
                         "offset": [ 10, 5 ],
                         "controls": [
-                            {"title_text": {
+                            { "title_text": {
                                 "type": "label",
                                 "color": "$title_text_color",
                                 "layer": 2,

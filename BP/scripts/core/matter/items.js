@@ -8,6 +8,7 @@ import { world } from "@minecraft/server"
 import { update_battery } from "./electricity"
 import { tanks, update_tank } from "../../api/player/oxygen.js"
 import { machine_buttons } from "../machines/MachineButtons.js"
+import { nasa_workbench_on_click } from "../blocks/nasa_workbench.js"
 
 world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, player}) => {
     if (item?.typeId == "cosmos:empty_canister" && item?.getComponent("minecraft:durability").damage != 1000){
@@ -20,8 +21,10 @@ world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, pl
     else if (item?.typeId == "cosmos:ui") player.getComponent("minecraft:inventory").container.setItem(slot)
     else if (item?.typeId == "cosmos:ui_button") {
         // this is for nasa work bench
-        const id = item.getLore()[0]
-        if (!id || !world.getEntity(id)) player.getComponent("minecraft:inventory").container.setItem(slot)
+        const workbench_hash = item.getDynamicProperty('nasa_workbench_button')
+        if (workbench_hash) {
+            nasa_workbench_on_click(player, item, slot, workbench_hash)
+        } else player.getComponent("minecraft:inventory").container.setItem(slot)
         // the behavior of the rest of machines
         // Using this because hoppers can pickup items faster than it takes the script to detect them
         const machine_vec = item.getDynamicProperty('machine') // get the machine location

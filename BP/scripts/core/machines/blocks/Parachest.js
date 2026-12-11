@@ -9,6 +9,7 @@ const Parachest = {
   onTick(parachest) {
     if(system.currentTick % 20) return;
     let entity = world.getEntity(parachest.getComponent("minecraft:dynamic_properties").get("entity_id"))
+    if (!entity) { parachest.setType('air'); return }
     let inventory = entity.getComponent('minecraft:inventory');
     let container = inventory.container;
     let fuel = load_machine_data(parachest)?.fuel || 0;

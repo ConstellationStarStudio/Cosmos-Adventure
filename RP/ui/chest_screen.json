@@ -22,12 +22,6 @@
                 "$screen_background_alpha": 0.4
             },
             {
-                "requires": "(not (($ct - '§n§a§s§a§_§w§o§r§k§b§e§n§c§h') = $ct))",
-                "$screen_content": "nasa_workbench.interface",
-                "$screen_bg_content": "common.screen_background",
-                "$screen_background_alpha": 0.4
-            },
-            {
                 "requires": "(not (($ct - '§f§u§e§l§0') = $ct))",
                 "$screen_content": "rocket.interface",
                 "$storage_tier": 0,

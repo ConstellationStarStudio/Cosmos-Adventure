@@ -2,7 +2,7 @@
   "namespace": "data_driven_container",
 
   "screen@common.inventory_screen_common": {
-     "$ct": "$container_title",
+    "$ct": "$container_title",
     "$debug": false,
     "variables": [
         {
