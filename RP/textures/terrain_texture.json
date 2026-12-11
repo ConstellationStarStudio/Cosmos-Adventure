@@ -698,6 +698,10 @@
     },
     "venus_volcanic_rock": {
       "textures": "textures/blocks/terrain/venus_volcanic_rock"
+    },
+
+    "invisible": {
+      "textures": "textures/empty"
     }
   }
 }

@@ -1,63 +1,29 @@
 {
-    "format_version": "1.20.0",
+    "format_version": "1.26.50",
     "minecraft:entity": {
         "description": {
             "identifier": "cosmos:nasa_workbench",
             "is_summonable": true
         },
         "components": {
-            "minecraft:timer": {
-				"time": 0.1,
-				"time_down_event": {
-					"event":"cosmos:tick"
-				}
-            },
-            "minecraft:damage_sensor": {
-                "triggers": {
-                    "deals_damage": false
-                }
-            },
-            "minecraft:collision_box": {
-                "width": 1,
-                "height": 1
-            },
-			"minecraft:health": {
-				"value": 1,
-				"max": 1,
-				"min": 1
-			},
-            "minecraft:knockback_resistance": {
-                "value": 100,
-                "max": 100
-            },
-            "minecraft:inventory": {
-                "container_type": "container",
-                "inventory_size": 40
-            },
-            "minecraft:pushable": {
-                "is_pushable": false,
-                "is_pushable_by_piston": false
-            },
-            "minecraft:physics": {
-                "has_gravity": false,
-				"has_collision": false
-            }
+            // Invulnerable
+            "minecraft:damage_sensor": { "triggers": { "deals_damage": "no" } },
+            // Immortal
+			"minecraft:health": { "value": 1, "max": 1, "min": 1 },
+            // Immovable
+            "minecraft:knockback_resistance": { "value": 100, "max": 100 },
+            // No Interactions and Shadows
+            "minecraft:collision_box": { "width": 0, "height": 0 },
+            // Persistent
+            "minecraft:persistent": {},
+            // Doesn't fall and Can't be pushed
+            "minecraft:physics": { "has_gravity": false, "has_collision": false }
         },
 		"events": {
-            "cosmos:tick": {
-                "queue_command": {
-                    "command": "scriptevent cosmos:nasa_workbench tick"
-                }
-            },
 			"cosmos:despawn": {
                 "queue_command": {
                     "command": "scriptevent cosmos:nasa_workbench despawn"
                 }
-			},
-			"cosmos:highlight": {
-				"add": {
-					"component_groups": ["highlight"]
-				}
 			}
 		}
     }

@@ -43,6 +43,4 @@ const AllMachines = {
     methane_synthesizer: MethaneSynthesizer,
 	parachest: Parachest
 }
-
-for (const machine in AllMachines) AllMachines[machine].ui = `§${machine.split('').join('§')}`
 export default AllMachines

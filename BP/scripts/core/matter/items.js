@@ -8,6 +8,7 @@ import { world } from "@minecraft/server"
 import { update_battery } from "./electricity"
 import { tanks, update_tank } from "../../api/player/oxygen.js"
 import { machine_buttons } from "../machines/MachineButtons.js"
+import { nasa_workbench_on_click } from "../blocks/nasa_workbench.js"
 
 world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, player}) => {
     if (item?.typeId == "cosmos:empty_canister" && item?.getComponent("minecraft:durability").damage != 1000){
@@ -20,15 +21,17 @@ world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, pl
     else if (item?.typeId == "cosmos:ui") player.getComponent("minecraft:inventory").container.setItem(slot)
     else if (item?.typeId == "cosmos:ui_button") {
         // this is for nasa work bench
-        const id = item.getLore()[0]
-        if (!id || !world.getEntity(id)) player.getComponent("minecraft:inventory").container.setItem(slot)
+        const workbench_hash = item.getDynamicProperty('nasa_workbench_button')
+        if (workbench_hash) {
+            nasa_workbench_on_click(player, item, slot, workbench_hash)
+        } else player.getComponent("minecraft:inventory").container.setItem(slot)
         // the behavior of the rest of machines
         // Using this because hoppers can pickup items faster than it takes the script to detect them
-        const machine_id = item.getDynamicProperty('machine_id') // get the id of the machine entity
+        const machine_vec = item.getDynamicProperty('machine') // get the machine location
         const button_slot = item.getDynamicProperty('slot') // get the slot for that button
-        if (typeof machine_id != 'string' || typeof button_slot != 'number') return // check if the button is linked to a machine
-        const machine = world.getEntity(machine_id) // get the machine entity
-        if (!machine || !machine.isValid) return // check if the entity is still valid
+        if ((typeof machine_vec != 'object' && typeof machine_vec != 'string') || typeof button_slot != 'number') return // check if the button is linked to a machine
+        const machine = typeof machine_vec == "string" ? world.getEntity(machine_vec): player.dimension.getBlock(machine_vec); // get the machine
+        if (!machine || machine.isAir || !machine.isValid) return // check machine
         machine_buttons.get(machine.typeId)[button_slot](machine, item) // run the button function
     }
     else if(item?.typeId && tanks[item.typeId] && !item?.getLore().length){
@@ -54,7 +57,7 @@ world.beforeEvents.entityItemPickup.subscribe(event => {
     const entity = event.item // get the item entity
     if (entity?.typeId != "minecraft:item" || !entity.isValid) return // check if the entity is an item
     const item = entity.getComponent("minecraft:item")?.itemStack // convert the entity into an item stack
-    if (item?.typeId == "cosmos:ui_button") event.cancel = true // cancel the pickup event if that item is a ui button
+    if (["cosmos:ui_button", "cosmos:ui"].includes(item?.typeId)) event.cancel = true // cancel the pickup event if that item is a ui button
 })
 
 // to remove the 'Has Custom Properties' text from UI buttons in other languages

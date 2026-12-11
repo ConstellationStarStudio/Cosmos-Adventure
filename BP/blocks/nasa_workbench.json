@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.100",
+	"format_version": "1.26.60",
 	"minecraft:block": {
 		"description": {
 			"identifier": "cosmos:nasa_workbench",
@@ -11,6 +11,16 @@
 			"minecraft:movable": { "movement_type": "immovable" },
 			"minecraft:destructible_by_mining": {
 				"seconds_to_destroy": 0.5
+			},
+			"minecraft:block_entity": {
+				"dynamic_properties": true,
+				"container": {
+					"slot_count": 40,
+					"title": "§n§a§s§a§_§w§o§r§k§b§e§n§c§h"
+				}
+			},
+			"minecraft:tick": {
+				"interval_range": [2, 2]
 			}
 		}
 	}

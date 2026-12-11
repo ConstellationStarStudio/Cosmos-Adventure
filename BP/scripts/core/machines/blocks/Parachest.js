@@ -1,38 +1,53 @@
-import { system, BlockPermutation } from "@minecraft/server";
+import { system, world, BlockPermutation } from "@minecraft/server";
 import { rocket_nametags } from "../../../api/player/liftoff";
-import { machine_entities } from "../Machine";
 import { load_to_item } from "../../matter/fluids";
-import { load_dynamic_object, save_dynamic_object } from "../../../api/utils";
-
-export function place_parachest(fuel, dimension, parachest_loc, inventory_size, parachute_color) {
-  dimension.getBlock(parachest_loc).setPermutation(BlockPermutation.resolve("cosmos:parachest", {"cosmos:parachute": parachute_color ?? 11}))
-  let parachest_block = dimension.spawnEntity("cosmos:parachest", parachest_loc)
-    
-  const machine_name = parachest_block.typeId.replace('cosmos:', '');
-  machine_entities.set(parachest_block.id, { type: machine_name, location: parachest_block.location});
-  parachest_block.triggerEvent('cosmos:inv' + inventory_size);
-  parachest_block.nameTag = '§f§u§e§l§_§c§h§e§s§t§' + rocket_nametags[inventory_size];
-  save_dynamic_object(parachest_block, {fuel}, "machine_data")
-  return parachest_block;
-}
+import { load_machine_data, save_machine_data } from "../../../api/utils";
 
 const Parachest = {
-  onTick(entity) {
+  has_entity: true,
+	drops_entity_items: true,
+  onTick(parachest) {
     if(system.currentTick % 20) return;
-    let parachest = entity;
-    let inventory = parachest.getComponent('minecraft:inventory');
+    let entity = world.getEntity(parachest.getComponent("minecraft:dynamic_properties").get("entity_id"))
+    if (!entity) { parachest.setType('air'); return }
+    let inventory = entity.getComponent('minecraft:inventory');
     let container = inventory.container;
-    let fuel = load_dynamic_object(parachest, "machine_data")?.fuel || 0;
+    let fuel = load_machine_data(parachest)?.fuel || 0;
     if(fuel > 0){
       fuel = load_to_item(fuel, "fuel", container, 1);
-      save_dynamic_object(parachest, {fuel}, "machine_data")
+      save_machine_data(parachest, {fuel})
     }
     container.add_ui_display(inventory.inventorySize - 4, "", Math.ceil((Math.ceil(fuel/26))))
   },
   
-  onPlace(entity) {
+  onPlace(block){
+    let entity = block.dimension.spawnEntity(block.typeId, block.bottomCenter());
+    block.getComponent("minecraft:dynamic_properties").set("entity_id", entity.id);
     entity.triggerEvent('cosmos:inv' + 0);
     entity.nameTag = '§f§u§e§l§_§c§h§e§s§t§' + rocket_nametags[0];
-    save_dynamic_object(entity, {fuel: 0}, "machine_data")
-  }
+  },
+
+  place(fuel, dimension, parachest_loc, inventory_size, parachute_color) {
+    let parachest = dimension.getBlock(parachest_loc);
+    parachest.setPermutation(BlockPermutation.resolve("cosmos:parachest", {"cosmos:parachute": parachute_color ?? 11}));
+
+    let entity = dimension.spawnEntity("cosmos:parachest", parachest.bottomCenter())
+    parachest.getComponent("minecraft:dynamic_properties").set("entity_id", entity.id);
+    entity.triggerEvent('cosmos:inv' + inventory_size);
+    entity.nameTag = '§f§u§e§l§_§c§h§e§s§t§' + rocket_nametags[inventory_size];
+    save_machine_data(parachest, {fuel});
+    return entity;
+  },
+
 }; export default Parachest
+
+world.afterEvents.entityHitEntity.subscribe((event) => {
+  if(event.hitEntity?.typeId != "cosmos:parachest") return;
+
+  let entity = event.hitEntity;
+  const coords = `${entity.location.x} ${entity.location.y} ${entity.location.z}`;
+  entity.dimension.runCommand(`fill ${coords} ${coords} air destroy`);
+
+  entity.kill();
+  entity.remove();
+}, {entityTypes: ["minecraft:player"]});

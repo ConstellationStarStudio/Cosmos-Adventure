@@ -13,6 +13,7 @@ const rewards = [
     ['cosmos:volcanic_pickaxe', 'cosmos:shield_controller'],
 ]
 
+const paths = ["chests/moon_dungeon", "chests/mars_dungeon", "chests/venus_dungeon"];
 
 let cooldown
 function hint(player, tier) {
@@ -21,44 +22,46 @@ function hint(player, tier) {
     cooldown = system.runTimeout(() => {cooldown = undefined}, 100)
 }
 
-export const treasure_chest_component = {
-    onPlayerInteract({block, player, dimension}) {
-        const chest = block.permutation
-        const equipment = player.getComponent("minecraft:equippable")
-        const item = equipment.getEquipment("Mainhand")
-        if (chest.getState('cosmos:chest_state') != 'locked') return
+world.beforeEvents.playerInteractWithBlock.subscribe((event) =>  {
+    if(!event.block.hasTag("dungeon_chest")) return;
+    let block = event.block; let item = event.itemStack; let player = event.player;
+    if(block.permutation.getState("cosmos:chest_state") == 'locked'){
+        event.cancel = true;
         const tier = +(block.typeId.replace('cosmos:tier', '').replace('_treasure_chest', ''))
         if (tiers[item?.typeId] != block.typeId) {
             hint(player, tier); return
         }
-        world.structureManager.place(`treasures/tier${tier}`, dimension, block.location)
-        system.run(()=> {
-            const entity = dimension.getEntities({type: "cosmos:treasure_chest", closest: 1, location: block.bottomCenter()})[0]
-            if (!entity) return
-            const loot = entity.getComponent('inventory').container
-            const slot = Math.floor(Math.random() * 27)
-            const reward = select_random_item(rewards[tier - 1])
-            loot.setItem(slot, new ItemStack(reward))
-        })
-        block.setPermutation(chest.withState('cosmos:chest_state', 'unlocked'))
-        if (player.getGameMode() != 'Creative') player.runCommand(`clear @s ${item.typeId} 0 1`)
-    }
-}
+        system.run(() => {
+            block.setPermutation(block.permutation.withState('cosmos:chest_state', 'unlocked'));
+            
+            let loot = world.getLootTableManager().getLootTable(paths[tier - 1]);
+            loot = world.getLootTableManager().generateLootFromTable(loot);
+            let indexes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+                25, 26
+            ];
+            const reward = select_random_item(rewards[tier - 1]);
+            loot.push(new ItemStack(reward));
 
-world.afterEvents.playerInteractWithEntity.subscribe(({target:entity})=> {
-    if (entity.typeId != "cosmos:treasure_chest") return
-    const chest = entity.dimension.getBlock(entity.location)
-    if (!Object.values(tiers).includes(chest.typeId)) return
-    if (chest.permutation.getState('cosmos:chest_state') != 'open') {
-        entity.dimension.playSound('random.chestopen', chest.location)
+            //fisher-yates shuffle
+            for(let i = 26; i > 0; i--){
+                let rand = Math.floor(Math.random() * (i + 1));
+                [indexes[i], indexes[rand]] = [indexes[rand], indexes[i]];
+            }
+            let container = block.getComponent("minecraft:inventory").container;
+
+            for(let i = -1; i < (loot.length - 1);){
+                i++;
+                container.setItem(indexes[i], loot[i])
+            }
+
+            if (player.getGameMode() != 'Creative') player.runCommand(`clear @s ${item.typeId} 0 1`)
+        });
+    }
+})
+
+world.afterEvents.blockContainerOpened.subscribe(({block: chest}) => {
+    if(chest.permutation.getState('cosmos:chest_state') == 'unlocked') {
+        chest.dimension.playSound('random.chestopen', chest.location)
         chest.setPermutation(chest.permutation.withState('cosmos:chest_state', 'open'))
     }
-})
-
-world.afterEvents.entityHitEntity.subscribe(({damagingEntity:player, hitEntity:entity})=> {
-    if (player.typeId != "minecraft:player") return
-    if (entity.typeId != "cosmos:treasure_chest") return
-    if (player.getGameMode() != 'Creative') return
-    entity.runCommand(`setblock ~~~ air destroy`)
-    entity.kill(); entity.remove()
-})
+}, {blockFilter: {includeTags: ["dungeon_chest"]}});

@@ -93,12 +93,6 @@
             },
             "volume" : 1.0
          },
-         "cosmos:coal_generator": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
          "cosmos:basic_solar_panel": {
             "events": {
                "death": "none"
@@ -111,133 +105,7 @@
             },
             "volume": 0
          },
-         "cosmos:compressor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:electric_compressor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:advanced_compressor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:dishbase": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:energy_storage_module": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:energy_storage_cluster": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:deconstructor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:oxygen_collector": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:circuit_fabricator": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:refinery": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:water_electrolyzer": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:gas_liquefier": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:fuel_loader": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
          "cosmos:nasa_workbench": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:oxygen_storage_module": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:oxygen_compressor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:oxygen_distributor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:oxygen_decompressor": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:electric_furnace": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:electric_arc_furnace": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:methane_synthesizer": {
-            "events": {
-               "death": "none"
-            },
-            "volume": 0
-         },
-         "cosmos:treasure_chest": {
             "events": {
                "death": "none"
             },

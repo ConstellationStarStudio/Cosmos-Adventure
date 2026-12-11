@@ -1,0 +1,18 @@
+{
+    "format_version": "1.26.70",
+    "minecraft:block": {
+        "description": {
+            "identifier": "cosmos:invisible_collision"
+        },
+        "components": {
+			"minecraft:destructible_by_explosion": false,
+			"minecraft:movable": { "movement_type": "immovable" },
+            "minecraft:destructible_by_mining": false,
+            "minecraft:selection_box": false,
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:material_instances": {
+                "*": { "render_method": "alpha_test", "texture": "invisible"}
+            }
+        }
+    }
+}
