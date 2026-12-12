@@ -9,6 +9,8 @@ const EnergyDisplay = 3, OilDisplay = 4, FuelDisplay = 5
 const StatusDisplay = 6, ButtonSlot = 7
 const ProcessButtonText = (state) => state ? 'Refine' : 'Stop Refining'
 
+const InitialButtonState = true
+
 function make_smoke({dimension, x, y, z}) {
 	const flame = (X, Y, Z) => {dimension.spawnParticle('minecraft:basic_flame_particle', {x: x + X, y: y + Y, z: z + Z})}
 	const smoke = (X, Y, Z) => {dimension.spawnParticle('minecraft:basic_smoke_particle', {x: x + X, y: y + Y, z: z + Z})}
@@ -25,15 +27,21 @@ const data = {
 	energy: {input: "above", capacity: 16000, maxInput: 150, rate: 60},
 	oil: {input: "right", capacity: 24000},
 	fuel: {output: "left", capacity: 24000},
+	ui_slots: [EnergyDisplay, OilDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 	onTick(block, ui_opened) {
 		const container = block.getComponent('minecraft:inventory').container
-		const active = block.getComponent("minecraft:dynamic_properties").get("active")
-		
-		const variables = load_machine_data(block)
-		const tier = load_machine_data(block, "energy_tier")?.level ?? 1;
-		let energy = variables.energy ?? 0
-		let oil = variables.oil ?? 0
-		let fuel = variables.fuel ?? 0
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+
+		const active = dynamics.get("active")
+		const tier = dynamics.get("energy_tier")?.level ?? 1;
+
+		let energy = dynamics.get("energy") ?? 0
+		let oil = dynamics.get("oil") ?? 0
+		let fuel = dynamics.get("fuel") ?? 0
+
+		const initial_energy = energy
+		const initial_oil = oil
+		const initial_fuel = fuel
 		
 		//charge the machine
 		energy = charge_from_machine(block, energy)
@@ -67,27 +75,42 @@ const data = {
 			if (system.currentTick % 20 == 0) make_smoke(block)
 		}
 
-		save_machine_data(block, {energy, oil, fuel})
-		
-		if(ui_opened || !container.getItem(StatusDisplay)){
-            // write the status text
-			const status = !energy ? "§4No Power"
-			: oil == 0 ? "§cNo Oil"
-			: energy < (data.energy.rate * 2) ? "§6Not Enough Power"
-			: fuel == data.fuel.capacity ? "§cFull"
-			: active ? "§6Ready"
-			: "§2Refining"
-			// setup UI display
-			container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
-			container.add_ui_display(OilDisplay, `Oil Storage\n§eOil: ${oil} / ${data.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (data.oil.capacity / 1000)) * 38))
-			container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
-			container.add_ui_display(StatusDisplay, `§rStatus:\n${status}`)
-		}
+		// Update the Machine Data
+		if (energy != initial_energy) dynamics.set("energy", energy)
+		if (oil != initial_oil) dynamics.set("oil", oil)
+		if (fuel != initial_fuel) dynamics.set("fuel", fuel)
 	},
 	onPlace(block) {
-		const initial_state = true
-		block.getComponent("minecraft:dynamic_properties").set('active', initial_state)
-		setup_ui_button(block, ButtonSlot, ProcessButtonText(initial_state))
+		block.getComponent("minecraft:dynamic_properties").set('active', InitialButtonState)
+	},
+
+	onOpen(block) {
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+		const state = dynamics.get('active')
+		setup_ui_button(block, ButtonSlot, ProcessButtonText(state))
+	},
+
+	onWatch(block) {
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+
+		const energy = dynamics.get("energy") ?? 0
+		const oil = dynamics.get("oil") ?? 0
+		const fuel = dynamics.get("fuel") ?? 0
+
+		// write the status text
+		const status = !energy ? "§4No Power"
+		: oil == 0 ? "§cNo Oil"
+		: energy < (data.energy.rate * 2) ? "§6Not Enough Power"
+		: fuel == data.fuel.capacity ? "§cFull"
+		: active ? "§6Ready"
+		: "§2Refining"
+
+		// setup UI display
+		const container = block.getComponent('minecraft:inventory').container
+		container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
+		container.add_ui_display(OilDisplay, `Oil Storage\n§eOil: ${oil} / ${data.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (data.oil.capacity / 1000)) * 38))
+		container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
+		container.add_ui_display(StatusDisplay, `§rStatus:\n${status}`)
 	}
 }; export default data
 

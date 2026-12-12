@@ -22,6 +22,16 @@ export function save_dynamic_object(storage, value, type, name = 'variables'){
 	storage.setDynamicProperty(type, JSON.stringify(entity.entity_data)) 
 }
 
+export function hash_block(block) {
+	return `${block.dimension.id} ${block.x} ${block.y} ${block.z}`
+}
+
+export function parse_block(world, hash) {
+	const [dimension_id, x, y, z] = hash.split(' ')
+	return world.getDimension(dimension_id).getBlock({x: +x, y: +y, z: +z})
+}
+
+
 export function load_machine_data(machine, name = 'variables'){
 	return JSON.parse(machine.getComponent("minecraft:dynamic_properties").get(name) ?? "{}")
 }

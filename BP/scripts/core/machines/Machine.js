@@ -3,6 +3,9 @@ import machines from "./AllMachineBlocks";
 import { detach_wires, attach_to_wires } from "../blocks/aluminum_wire";
 import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
+import { hash_block } from "../../api/utils.js";
+
+const players_in_ui = new Map
 
 export const multi_block_machines = {
 	"cosmos:basic_solar_panel": setSolarPanelBlocks,
@@ -120,7 +123,7 @@ export const machine_component = {
 		const { block } = event;
 		const machine_name = block.typeId.replace('cosmos:', '');
 		const machine_object = machines[machine_name];
-		let ui_opened = block.getComponent("minecraft:dynamic_properties").get("active_ui");
+		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui");
 		machine_object.onTick(event.block, ui_opened);
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},
@@ -140,6 +143,14 @@ export const machine_component = {
 				entity.remove();
 			}
 		}
+
+		// Close the UI when the block is broken
+		const machine_hash = hash_block(block)
+		if (players_in_ui.has(machine_hash)) {
+			const runtime = players_in_ui.get(machine_hash)
+			if (runtime.run) system.clearRun(runtime.run)
+			players_in_ui.delete(machine_hash)
+		}
 	},
 }
 
@@ -150,18 +161,50 @@ world.afterEvents.entitySpawn.subscribe((data) => {
 	}
 });
 
-world.afterEvents.blockContainerOpened.subscribe(({block}) => {
-	let dm = block.getComponent("minecraft:dynamic_properties");
-	let active_ui = dm.get("active_ui");
+world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
+	const machine_name = block.typeId.replace('cosmos:', '')
+	const machine_object = machines[machine_name]
+	const player = openSource.entity
+	const machine_hash = hash_block(block)
+	
+	// Old System
+	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	let active_ui = dynamics.get("active_ui");
 	active_ui = active_ui ? active_ui + 1: 1;
-	dm.set("active_ui", active_ui);
-}, {blockFilter: {includeTags: ["machine"]}});
+	dynamics.set("active_ui", active_ui);
 
-world.afterEvents.blockContainerClosed.subscribe(({block}) => {
-	let dm = block.getComponent("minecraft:dynamic_properties");
-	let active_ui = dm.get("active_ui");
+	// New System
+	if (player) if (!players_in_ui.has(machine_hash)) {
+		machine_object.onOpen?.(block)
+		const runtime = { players: new Set([player.id]) }
+		if (machine_object.onWatch) runtime.run = system.runInterval(() => {
+			if (block?.typeId.replace('cosmos:', '') == machine_name) machine_object.onWatch(block)
+		}, 1),
+		players_in_ui.set(machine_hash, runtime)
+	} else players_in_ui.get(machine_hash).players.add(player.id)
+}, { blockFilter: { includeTags: [ "machine" ] } })
+
+world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
+	const machine_name = block.typeId.replace('cosmos:', '')
+	const machine_object = machines[machine_name]
+	
+	// Old System
+	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	let active_ui = dynamics.get("active_ui");
 	if(active_ui === undefined) return;
 	active_ui -= 1;
 	if(block.active_ui <= 0) active_ui = undefined;
-	dm.set("active_ui", active_ui);
-}, {blockFilter: {includeTags: ["machine"]}});
+	dynamics.set("active_ui", active_ui);
+
+	// New System
+	const machine_hash = hash_block(block)
+	const runtime = players_in_ui.get(machine_hash)
+	if (!runtime) return
+	runtime.players.delete(closeSource.entity?.id)
+	if (runtime.players.size == 0) {
+		if (runtime.run) system.clearRun(runtime.run)
+		players_in_ui.delete(machine_hash)
+		const container = block.getComponent('inventory')?.container
+		if (container) machine_object.ui_slots.forEach(slot => container.setItem(slot))
+	}
+}, { blockFilter: { includeTags: [ "machine" ] } })
