@@ -33,11 +33,13 @@ const data = {
 
 function onTick(block, ui_opened){
 	const container = block.getComponent('minecraft:inventory').container;
+	const dynamics = block.getComponent("minecraft:dynamic_properties")
+
 	const variables = load_machine_data(block);
 	const compressor_data = data[block.typeId.replace('cosmos:', '')];
 	//this is a tier of wires that power machine not the tier of machine itself
-	const tier = load_machine_data(block, "energy_tier")?.level ?? 1;
-    const required_time = Math.floor(compressor_data.required_time / (2 + tier * 2));
+	const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+    const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
 	let energy = variables.energy || 0;
 	let progress = variables.progress || 0;
 	let first_values = [energy, progress]

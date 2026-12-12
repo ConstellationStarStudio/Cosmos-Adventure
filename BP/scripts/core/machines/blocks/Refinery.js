@@ -27,12 +27,12 @@ const data = {
 	oil: {input: "right", capacity: 24000},
 	fuel: {output: "left", capacity: 24000},
 	ui_slots: [EnergyDisplay, OilDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
-	onTick(block, ui_opened) {
+	onTick(block) {
 		const container = block.getComponent('minecraft:inventory').container
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
 
 		const active = dynamics.get("active")
-		const tier = dynamics.get("energy_tier")?.level ?? 1;
+		const energy_tier = dynamics.get("energy_tier")?.level ?? 1
 
 		let energy = dynamics.get("energy") ?? 0
 		let oil = dynamics.get("oil") ?? 0
@@ -69,7 +69,7 @@ const data = {
 
 		// refine oil
 		if (!active && system.currentTick % 2 == 0 && oil > 0 && energy > (data.energy.rate * 2) && fuel < data.fuel.capacity) {
-			let melted_amount = Math.min(data.fuel.capacity - fuel, Math.min(oil, tier));
+			let melted_amount = Math.min(data.fuel.capacity - fuel, Math.min(oil, energy_tier));
             fuel += melted_amount; oil -= melted_amount; energy -= (data.energy.rate * 2);
 			if (system.currentTick % 20 == 0) make_smoke(block)
 		}

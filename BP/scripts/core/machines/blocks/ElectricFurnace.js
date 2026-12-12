@@ -38,6 +38,8 @@ const double_output_items = new Set(["minecraft:raw_iron", "minecraft:raw_gold",
 
 function onTick(block, ui_opened) {
 	const container = block.getComponent('minecraft:inventory').container;
+	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	
 	const variables = load_machine_data(block);
 	const furnace_data = data[block.typeId.replace('cosmos:', '')];
 	let energy = variables.energy || 0
@@ -48,8 +50,8 @@ function onTick(block, ui_opened) {
 
 	let required_time = (furnace_data.tier == 2)? 100: 130;
 	if(furnace_data.tier == 2){
-		const tier = load_machine_data(block, "energy_tier")?.level ?? 1;
-		required_time = Math.floor(required_time / 2 / tier)
+		const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+		required_time = Math.floor(required_time / 2 / energy_tier)
 	}
 
 	if(!(system.currentTick % 80)) energy -= Math.min(1, energy)

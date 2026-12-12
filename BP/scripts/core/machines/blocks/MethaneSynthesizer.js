@@ -16,6 +16,8 @@ const data = {
 	methane: {output: "left", capacity: 2000},
 	onTick(block, ui_opened) {
         const container = block.getComponent('minecraft:inventory').container
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+
         const active = block.getComponent("minecraft:dynamic_properties").get('active')
             
         const variables = load_machine_data(block)
@@ -43,8 +45,8 @@ const data = {
         let can_produce = (h2, methane, co2, coal_item) => (active && h2 > 0 && methane < data.methane.capacity && (co2 > 0 || (coal_item && coal_item.typeId == "cosmos:fragmented_carbon") || coal_partial > 0));
 
         if (can_produce(h2, methane, co2, coal_item) && energy > data.energy.rate) {
-            const tier = load_machine_data(block, "energy_tier")?.level ?? 1;
-            let time = Math.max(1, 4 - tier);
+            const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+            let time = Math.max(1, 4 - energy_tier);
             if(progress <= 0){
                 progress = time;
             }else{

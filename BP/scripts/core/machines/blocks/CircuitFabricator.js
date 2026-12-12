@@ -21,6 +21,8 @@ const data = {
 	},
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+		
 		const materials = IngredientSlots.map(i=> container.getItem(i))
 		const [input_item, output_item] = [InputSlot, OutputSlot].map(i=> container.getItem(i))
 		const recipe = recipes.get(input_item?.typeId)
@@ -28,7 +30,7 @@ const data = {
 		const has_ingredients = compare_lists(materials.map(i=> i?.typeId), IngredientTypes)
 
 		const variables = load_machine_data(block)
-		const tier = load_machine_data(block, "energy_tier")?.level ?? 1;
+		const energy_tier = dynamics.get("energy_tier")?.level ?? 1
 		let energy = variables.energy || 0
 		let progress = variables.progress || 0
 
@@ -43,7 +45,7 @@ const data = {
 		// reset the progress if no ingredients or the recipe changed
 		if (progress && (!has_ingredients || !recipe)) progress = 0
 		// craft the item if progress is full
-		let time_required = MaxProgress / tier;
+		let time_required = MaxProgress / energy_tier;
 		if (progress >= time_required) {
 			progress = 0
 			// decrement the input item
