@@ -106,7 +106,7 @@ function onTick(block, ui_opened){
 			}
 		}
 	}
-	if((ui_opened && !compare_lists(first_values, [energy, progress])) || !container.getItem(EnergyDisplay)){
+	if((ui_opened || !compare_lists(first_values, [energy, progress])) || !container.getItem(EnergyDisplay)){
 		save_machine_data(block, {progress, energy})
 		
 		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${compressor_data.energy.capacity} gJ`

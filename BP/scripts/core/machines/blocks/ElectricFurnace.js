@@ -26,6 +26,15 @@ const data = {
 	}
 }; 
 
+const double_output_items = new Set(["minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper",
+	"cosmos:raw_tin", "cosmos:raw_aluminum", "cosmos:raw_meteoric_iron",
+	"minecraft:copper_ore", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:deepslate_copper_ore",
+	"minecraft:deepslate_diamond_ore", "minecraft:deepslate_emerald_ore", "minecraft:deepslate_gold_ore",
+	"minecraft:deepslate_iron_ore", "minecraft:deepslate_lapis_ore", "minecraft:deepslate_redstone_ore", "minecraft:diamond_ore",
+	"minecraft:emerald_ore", "minecraft:gold_ore", "minecraft:iron_ore", "minecraft:lapis_ore", "minecraft:nether_gold_ore", "minecraft:quartz_ore",
+	"minecraft:redstone_ore", "cosmos:asteroids_iron_ore", "cosmos:moon_sapphire_ore", "cosmos:mars_iron_ore", "cosmos:aluminum_ore",
+	"cosmos:silicon_ore", "cosmos:tin_ore", "cosmos:iron_shard"
+])
 
 function onTick(block, ui_opened) {
 	const container = block.getComponent('minecraft:inventory').container;
@@ -48,7 +57,7 @@ function onTick(block, ui_opened) {
 	if(energy > furnace_data.energy.rate){
 		let input = container.getItem(0);
 		let outputs = [container.getItem(5)];
-		if(furnace_data.tier == 2) outputs.push(container.getItem(6));
+		if(furnace_data.tier == 2 && double_output_items.has(input?.typeId)) outputs.push(container.getItem(6));
 		let outputId = recipes[input?.typeId];
 
 		let condition = false;
@@ -77,7 +86,7 @@ function onTick(block, ui_opened) {
 		if(progress > 0) progress = Math.max(progress - 1, 0);
 	}
 
-	if((ui_opened && !compare_lists(first_values, [energy, progress])) || !container.getItem(4)){
+	if((ui_opened || !compare_lists(first_values, [energy, progress])) || !container.getItem(4)){
 		save_machine_data(block, {energy, progress});
 		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${furnace_data.energy.capacity} gJ`
 		container.add_ui_display(2, energy_hover, Math.round((energy / furnace_data.energy.capacity) * 55))
