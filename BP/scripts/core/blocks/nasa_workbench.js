@@ -21,15 +21,15 @@ const recipe_buttons = {
 const side_button_names = Object.values(recipe_buttons)
 
 let NextSlot = 0
-const InputSlots = Array.from(Array(18).keys(), () => NextSlot++)
-const StorageSlots = Array.from(Array(3).keys(), () => NextSlot++)
-const SchematicSlot = NextSlot++
-const CraftButtonSlot = NextSlot++
-const SideButtonSlots = Array.from(side_button_names, () => NextSlot++)
-const AddSchematicButtonSlot = NextSlot++
-const UnlockButtonSlot = NextSlot++
-const SchematicSlots = Array.from(schematic_items, () => NextSlot++)
-const RecipeSlot = NextSlot++
+const InputSlots = Array.from(Array(18).keys(), () => NextSlot++) // 0..17
+const StorageSlots = Array.from(Array(3).keys(), () => NextSlot++) // 18, 19, 20
+const SchematicSlot = NextSlot++ // 21
+const CraftButtonSlot = NextSlot++ // 22
+const SideButtonSlots = Array.from(side_button_names, () => NextSlot++) // 23..28
+const AddSchematicButtonSlot = NextSlot++ // 29
+const UnlockButtonSlot = NextSlot++ // 30
+const SchematicSlots = Array.from(schematic_items, () => NextSlot++) // 31..35
+const RecipeSlot = NextSlot++ // 36
 
 function get_arm_blocks(block) {
     const arms = [block.offset({x: 0, y: 1, z: 0})]
@@ -51,17 +51,17 @@ function parse_workbench(hash) {
     return world.getDimension(dimension_id).getBlock({x: +x, y: +y, x: +z})
 }
 
-function select_recipe(recipe_name, block, dimension, inventory, dynamics, player) {
+function change_page(recipe_name, block, dimension, inventory, dynamics, player) {
     // set the current recipe
     if (dynamics.get('recipe') != recipe_name) dynamics.set('recipe', recipe_name)
     const location = player ? player.location : block.above().bottomCenter()
     const recipe_length = recipes[recipe_name]?.length ?? 0
-    for (const slot of InputSlots.concat(StorageSlots)) {
+    for (const slot of [...InputSlots, ...StorageSlots, SchematicSlot]) {
         // drop every non-ui item in input and storage slots
         const item = inventory.getItem(slot)
         if (item && item.typeId != 'cosmos:ui') dimension.spawnItem(item, location)
-        // clear input slots and storage slots and fill the unused slots with ui items
-        const should_clear = recipe_length ? slot < recipe_length || slot >= InputSlots.length : false
+        // clear or block every input slot
+        const should_clear = recipe_name ? StorageSlots.includes(slot) || slot < recipe_length : slot == SchematicSlot
         inventory.setItem(slot, should_clear ? undefined : new ItemStack('cosmos:ui'))
     }
 }
@@ -88,30 +88,33 @@ export const nasa_workbench_component = {
         const { dimension, block } = event
         const arms = get_arm_blocks(block)
         // check if there is enough space to place the block
-        if (!arms.find(arm => arm.typeId != "minecraft:air")) system.run(() => {
-            // place the invisible collision blocks
+        if (arms.every(arm => arm.typeId == "minecraft:air")) system.run(() => {
+            const dynamics = block.getComponent("dynamic_properties")
+            const container = block.getComponent('minecraft:inventory').container
+            // place invisible collision blocks
             arms.forEach(block => block.setType("cosmos:invisible_collision"))
             // spawn the visual entity
             const entity = dimension.spawnEntity("cosmos:nasa_workbench", block.above().bottomCenter())
-            const dynamics = block.getComponent("dynamic_properties")
-            const inventory = block.getComponent('minecraft:inventory').container
             // save it to the block
             dynamics.set("visual_entity", entity.id)
             // set the recipe and clear the slots
-            select_recipe('cosmos:rocket_tier_1_item', block, dimension, inventory, dynamics)
-            for (const slot of [CraftButtonSlot, ...SideButtonSlots, AddSchematicButtonSlot, ...SchematicSlots]) {
-                inventory.setItem(slot, new ItemStack('cosmos:ui'))
-            }
+            change_page('cosmos:rocket_tier_1_item', block, dimension, container, dynamics)
             // set up the Unlock Button
             const unlock_button = new ItemStack('cosmos:ui')
             unlock_button.nameTag = 'Unlock'
-            inventory.setItem(UnlockButtonSlot, unlock_button)
+            container.setItem(UnlockButtonSlot, unlock_button)
             // set the ui to the first slot
-            inventory.add_ui_display(RecipeSlot, side_button_names[0], 1)
+            container.add_ui_display(RecipeSlot, side_button_names[0], 1)
+            // block the remaining slots
+            for (let slot = CraftButtonSlot; slot < container.size; slot++) {
+                if (container.getItem(slot)) continue
+                container.setItem(slot, new ItemStack('cosmos:ui'))
+            }
         }); else event.cancel = true
     },
     onTick({block, dimension}) {
         // obtain the block data
+        if (block.typeId != 'cosmos:nasa_workbench') return
         const inventory = block.getComponent('minecraft:inventory').container
         const dynamics = block.getComponent("dynamic_properties")
         const selected_recipe = dynamics.get('recipe')
@@ -168,7 +171,7 @@ export const nasa_workbench_component = {
             const side_button = inventory.getItem(slot); if (!side_button) {
                 // take the button from the player
                 dimension.runCommand('clear @a cosmos:ui_button')
-                select_recipe(Object.keys(recipe_buttons)[i], block, dimension, inventory, dynamics, nearest_player)
+                change_page(Object.keys(recipe_buttons)[i], block, dimension, inventory, dynamics, nearest_player)
                 inventory.add_ui_display(RecipeSlot, side_button_names[i], i + 1)
             }
             
@@ -183,7 +186,7 @@ export const nasa_workbench_component = {
         // "Add New Schematics"
         const schematic_button = inventory.getItem(AddSchematicButtonSlot); if (!schematic_button) {
             dimension.runCommand('clear @a cosmos:ui_button')
-            select_recipe(undefined, block, dimension, inventory, dynamics, nearest_player)
+            change_page(undefined, block, dimension, inventory, dynamics, nearest_player)
             inventory.add_ui_display(RecipeSlot, 'Add New Schematics', SideButtonSlots.length + 1)
         }
         const schematic_button_name = unlocked_schematics.includes(false) ? `§side_button:Add Schemas` : ''
