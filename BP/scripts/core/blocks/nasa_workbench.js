@@ -23,7 +23,7 @@ const side_button_names = Object.values(recipe_buttons)
 let NextSlot = 0
 const InputSlots = Array.from(Array(18).keys(), () => NextSlot++) // 0..17
 const StorageSlots = Array.from(Array(3).keys(), () => NextSlot++) // 18, 19, 20
-const SchematicSlot = NextSlot++ // 21
+const SchematicInputSlot = NextSlot++ // 21
 const CraftButtonSlot = NextSlot++ // 22
 const SideButtonSlots = Array.from(side_button_names, () => NextSlot++) // 23..28
 const AddSchematicButtonSlot = NextSlot++ // 29
@@ -45,42 +45,99 @@ function hash_workbench(block) {
     return `${block.dimension.id} ${block.x} ${block.y} ${block.z}`
 }
 
-// will be used later in main
 function parse_workbench(hash) {
     const [dimension_id, x, y, z] = hash.split(' ')
-    return world.getDimension(dimension_id).getBlock({x: +x, y: +y, x: +z})
+    return world.getDimension(dimension_id).getBlock({x: +x, y: +y, z: +z})
 }
 
-function change_page(recipe_name, block, dimension, inventory, dynamics, player) {
-    // set the current recipe
-    if (dynamics.get('recipe') != recipe_name) dynamics.set('recipe', recipe_name)
+function change_page(recipe, block, player) {
+    const dynamics = block.getComponent("dynamic_properties")
+    // skip if already on the same page
+    if (dynamics.get('recipe') == recipe) return
+    // change the page to the current recipe
+    dynamics.set('recipe', recipe)
+    // fetch common variables before entering the loop
+    const container = block.getComponent('inventory').container
     const location = player ? player.location : block.above().bottomCenter()
-    const recipe_length = recipes[recipe_name]?.length ?? 0
-    for (const slot of [...InputSlots, ...StorageSlots, SchematicSlot]) {
+    const dimension = block.dimension
+    // clear or block every slot
+    for (const slot of [...InputSlots, ...StorageSlots, SchematicInputSlot]) {
         // drop every non-ui item in input and storage slots
-        const item = inventory.getItem(slot)
+        const item = container.getItem(slot)
         if (item && item.typeId != 'cosmos:ui') dimension.spawnItem(item, location)
         // clear or block every input slot
-        const should_clear = recipe_name ? StorageSlots.includes(slot) || slot < recipe_length : slot == SchematicSlot
-        inventory.setItem(slot, should_clear ? undefined : new ItemStack('cosmos:ui'))
+        const should_clear = recipe ? StorageSlots.includes(slot) || slot < recipes[recipe].length : slot == SchematicInputSlot
+        container.setItem(slot, should_clear ? undefined : new ItemStack('cosmos:ui'))
     }
 }
+
 
 export function nasa_workbench_on_click(player, ui_button, slot, hash) {
-    nasa_workbench_craft(player, ui_button, slot)
-    // TODO: implement the other buttons in main
-}
-
-function nasa_workbench_craft(player, ui_button, slot) {
-    const inventory = player.getComponent('inventory')
-    const rocket_type = ui_button.getDynamicProperty('item_id')
-    const storage_space = ui_button.getDynamicProperty('storage_size')
-    const crafted_item = rocket_type ? new ItemStack(rocket_type) : undefined
-    if (crafted_item && storage_space) {
-        crafted_item.setLore([`§r§7Storage Space: ${storage_space}`])
-        crafted_item.setDynamicProperty("inventory_size", storage_space)
+    const action = ui_button.getDynamicProperty('action')
+    const player_inventory = player.getComponent('inventory')
+    player_inventory.container.setItem(slot)
+    const block = parse_workbench(hash)
+    const container = block.getComponent('inventory').container
+    switch (action) {
+        case 'craft': { // inputs are consumed in onTick
+            // read the crafted item info
+            const rocket_type = ui_button.getDynamicProperty('item_id')
+            const storage_space = ui_button.getDynamicProperty('storage_size')
+            // skip if there is nothing to craft
+            if (!rocket_type) break
+            // create the item
+            const crafted_item = new ItemStack(rocket_type)
+            // if it has storage set it to the item lore and properties
+            if (storage_space) {
+                crafted_item.setLore([`§r§7Storage Space: ${storage_space}`])
+                crafted_item.setDynamicProperty("inventory_size", storage_space)
+            }
+            // give the item to the player
+            player_inventory.container.setItem(slot, crafted_item)
+        } break
+        case 'change_page': {
+            const index = ui_button.getDynamicProperty('index')
+            const [recipe, title] = Object.entries(recipe_buttons)[index]
+            // select the right recipe
+            change_page(recipe, block, player)
+            // create a ui item for Title and Background
+            const display = new ItemStack('cosmos:ui')
+            // set the title
+            display.nameTag = title
+            // set the background
+            const damage = index + 1
+            const durability = display.getComponent('durability')
+            durability.damage = durability.maxDurability - damage
+            // add the ui item to the container
+            container.setItem(RecipeSlot, display)
+        } break
+        case 'add_schematics': {
+            // clear every slot and unlock the schematics input
+            change_page(undefined, block, player)
+            // create a ui item for Title and Background
+            const display = new ItemStack('cosmos:ui')
+            // set the title
+            display.nameTag = 'Add New Schematics'
+            // set the background
+            const damage = SideButtonSlots.length + 1 // 7
+            const durability = display.getComponent('durability')
+            durability.damage = durability.maxDurability - damage
+            // add the ui item to the container
+            container.setItem(RecipeSlot, display)
+        } break
+        case 'unlock': {
+            // get the item in the schematic slot
+            const schematic = container.getItem(SchematicInputSlot)
+            // skip if there is no item, or the item is not a schematic
+            if (!schematic || !schematic_items.includes(schematic.typeId)) break
+            // get the slot that this schematic should be stored at
+            const schematic_slot = SchematicSlots[schematic_items.indexOf(schematic.typeId)]
+            // skip if there is a schematic in that slot already
+            if (container.getItem(schematic_slot)?.typeId == schematic.typeId) break
+            // move the schematic to its slot
+            container.moveItem(SchematicInputSlot, schematic_slot, container);
+        } break
     }
-    inventory.container.setItem(slot, crafted_item)
 }
 
 export const nasa_workbench_component = {
@@ -98,11 +155,7 @@ export const nasa_workbench_component = {
             // save it to the block
             dynamics.set("visual_entity", entity.id)
             // set the recipe and clear the slots
-            change_page('cosmos:rocket_tier_1_item', block, dimension, container, dynamics)
-            // set up the Unlock Button
-            const unlock_button = new ItemStack('cosmos:ui')
-            unlock_button.nameTag = 'Unlock'
-            container.setItem(UnlockButtonSlot, unlock_button)
+            change_page('cosmos:rocket_tier_1_item', block)
             // set the ui to the first slot
             container.add_ui_display(RecipeSlot, side_button_names[0], 1)
             // block the remaining slots
@@ -112,15 +165,14 @@ export const nasa_workbench_component = {
             }
         }); else event.cancel = true
     },
-    onTick({block, dimension}) {
+    onTick({block}) {
         // obtain the block data
         if (block.typeId != 'cosmos:nasa_workbench') return
         const inventory = block.getComponent('minecraft:inventory').container
         const dynamics = block.getComponent("dynamic_properties")
         const selected_recipe = dynamics.get('recipe')
-        const nearest_player = dimension.getPlayers({closest: 1, location: block.location})[0]
         const recipe = recipes[selected_recipe]
-        const schematic = inventory.getItem(SchematicSlot)
+        
 
         // read the recipe inputs
         const inputs = InputSlots.map(slot => inventory.getItem(slot)?.typeId)
@@ -134,7 +186,7 @@ export const nasa_workbench_component = {
         const unlocked_schematics = [true, ...schematic_items.map((schema, i) => inventory.getItem(SchematicSlots[i])?.typeId == schema)]
         
         // detect craft button press
-        const craft_button = inventory.getItem(CraftButtonSlot); if (!craft_button) {
+        const craft_button = inventory.getItem(CraftButtonSlot); if (!craft_button) { // Output is given in onClick
             // reset the button
             inventory.setItem(CraftButtonSlot, new ItemStack('cosmos:ui_button'))
             // consume the crafting materials
@@ -150,67 +202,59 @@ export const nasa_workbench_component = {
         }
 
         // change the craft button depending on the recipe
-        if (recipe_matches && !(selected_recipe == 'cosmos:cargo_rocket_item' && storage_size == 0)) {
+        const cargo_rocket_has_storage = selected_recipe != 'cosmos:cargo_rocket_item' || storage_size
+        if (recipe_matches && cargo_rocket_has_storage) { // if the recipe matches
             const button_name = `§craft_button:size${storage_size}${selected_recipe}`
-            if (!craft_button || craft_button.nameTag != button_name) {
+            if (!craft_button || craft_button.nameTag != button_name) { // if missing or the name changed
                 const button_item = new ItemStack('cosmos:ui_button')
                 button_item.nameTag = button_name
                 button_item.setDynamicProperty('nasa_workbench_button', hash_workbench(block))
+                button_item.setDynamicProperty('action', 'craft')
                 button_item.setDynamicProperty('item_id', selected_recipe)
                 button_item.setDynamicProperty('storage_size', storage_size)
                 inventory.setItem(CraftButtonSlot, button_item)
             }
         } else {
-            // add a blank ui button if there is no recipe and the button is missing or blank
-            if (!craft_button || (craft_button.typeId == 'cosmos:ui_button' && craft_button.nameTag)) inventory.setItem(CraftButtonSlot, new ItemStack('cosmos:ui_button'))
+            // disable the craft button otherwise
+            if (!craft_button || (craft_button.typeId == 'cosmos:ui_button' && craft_button.nameTag)) {
+                inventory.setItem(CraftButtonSlot, new ItemStack('cosmos:ui_button'))
+            }
         }
 
         // Side Buttons
         for (let i = 0; i < SideButtonSlots.length; i++) {
             const slot = SideButtonSlots[i]
-            const side_button = inventory.getItem(slot); if (!side_button) {
-                // take the button from the player
-                dimension.runCommand('clear @a cosmos:ui_button')
-                change_page(Object.keys(recipe_buttons)[i], block, dimension, inventory, dynamics, nearest_player)
-                inventory.add_ui_display(RecipeSlot, side_button_names[i], i + 1)
-            }
-            
+            const page_button = inventory.getItem(slot)
             const button_name = unlocked_schematics[i] ? `§side_button:${side_button_names[i]}` : ''
-            if (!side_button || side_button.nameTag != button_name) {
+            if (!page_button || page_button.nameTag != button_name) { // if missing or the name changed
                 const button_item = new ItemStack('cosmos:ui_button')
                 button_item.nameTag = button_name
+                button_item.setDynamicProperty('nasa_workbench_button', hash_workbench(block))
+                button_item.setDynamicProperty('action', 'change_page')
+                button_item.setDynamicProperty('index', i)
                 inventory.setItem(slot, button_item)
             }
         }
 
-        // "Add New Schematics"
-        const schematic_button = inventory.getItem(AddSchematicButtonSlot); if (!schematic_button) {
-            dimension.runCommand('clear @a cosmos:ui_button')
-            change_page(undefined, block, dimension, inventory, dynamics, nearest_player)
-            inventory.add_ui_display(RecipeSlot, 'Add New Schematics', SideButtonSlots.length + 1)
-        }
+        // Add New Schematics
+        const schematic_button = inventory.getItem(AddSchematicButtonSlot)
         const schematic_button_name = unlocked_schematics.includes(false) ? `§side_button:Add Schemas` : ''
         if (!schematic_button || schematic_button.nameTag != schematic_button_name) {
             const button_item = new ItemStack('cosmos:ui_button')
             button_item.nameTag = schematic_button_name
+            button_item.setDynamicProperty('nasa_workbench_button', hash_workbench(block))
+            button_item.setDynamicProperty('action', 'add_schematics')
             inventory.setItem(AddSchematicButtonSlot, button_item)
         }
 
         // Unlock Button
-        const unlock_button = inventory.getItem(UnlockButtonSlot); if (!unlock_button) {
-            dimension.runCommand('clear @a cosmos:ui_button')
+        const unlock_button = inventory.getItem(UnlockButtonSlot)
+        if (!unlock_button || unlock_button.typeId == 'cosmos:ui') {
             const button_item = new ItemStack('cosmos:ui_button')
             button_item.nameTag = 'Unlock'
+            button_item.setDynamicProperty('nasa_workbench_button', hash_workbench(block))
+            button_item.setDynamicProperty('action', 'unlock')
             inventory.setItem(UnlockButtonSlot, button_item)
-            // get the placed schematic and make sure its new
-            if (schematic && schematic_items.includes(schematic.typeId)) {
-                const schematic_slot = SchematicSlots[schematic_items.indexOf(schematic.typeId)]
-                if (inventory.getItem(schematic_slot)?.typeId != schematic.typeId) {
-                    // move the schematic to its permanent slot
-                    inventory.setItem(schematic_slot, schematic)
-                    inventory.setItem(SchematicSlot)
-                }
-            }
         }
     }
 }
@@ -230,6 +274,7 @@ world.beforeEvents.playerBreakBlock.subscribe(({block}) => {
     })
 })
 
+// for deleting the entity with commands
 system.afterEvents.scriptEventReceive.subscribe(({id, sourceEntity:workbench, message}) => {
     if (id == "cosmos:nasa_workbench") return
     if (message == "despawn" ) workbench.remove()
