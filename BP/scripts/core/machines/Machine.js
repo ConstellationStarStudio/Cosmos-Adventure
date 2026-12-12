@@ -123,6 +123,7 @@ export const machine_component = {
 		const { block } = event;
 		const machine_name = block.typeId.replace('cosmos:', '');
 		const machine_object = machines[machine_name];
+		if (!machine_object) return
 		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui");
 		machine_object.onTick(event.block, ui_opened);
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
@@ -190,7 +191,7 @@ world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
 	
 	// Old System
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
-	let active_ui = dynamics.get("active_ui");
+	let active_ui = dynamics?.get("active_ui");
 	if(active_ui === undefined) return;
 	active_ui -= 1;
 	if(block.active_ui <= 0) active_ui = undefined;
@@ -204,7 +205,7 @@ world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
 	if (runtime.players.size == 0) {
 		if (runtime.run) system.clearRun(runtime.run)
 		players_in_ui.delete(machine_hash)
-		const container = block.getComponent('inventory')?.container
-		if (container) machine_object.ui_slots.forEach(slot => container.setItem(slot))
+		// const container = block.getComponent('inventory')?.container
+		// if (container) for (const slot of machine_object.ui_slots) container.setItem(slot)
 	}
 }, { blockFilter: { includeTags: [ "machine" ] } })

@@ -1,7 +1,6 @@
 import { system } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { output_fluid, load_to_item, load_from_item } from "../../matter/fluids.js";
-import { load_machine_data, save_machine_data } from "../../../api/utils.js";
 import { machine_buttons, setup_ui_button } from "../MachineButtons.js";
 
 const InputSlot = 0, BatterySlot = 1, OutputSlot = 2
@@ -82,6 +81,8 @@ const data = {
 	},
 	onPlace(block) {
 		block.getComponent("minecraft:dynamic_properties").set('active', InitialButtonState)
+		const container = block.getComponent('minecraft:inventory').container
+		for (const slot of data.ui_slots) container.add_ui_display(slot)
 	},
 
 	onOpen(block) {
@@ -93,6 +94,7 @@ const data = {
 	onWatch(block) {
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
 
+		const active = dynamics.get("active")
 		const energy = dynamics.get("energy") ?? 0
 		const oil = dynamics.get("oil") ?? 0
 		const fuel = dynamics.get("fuel") ?? 0
@@ -105,7 +107,7 @@ const data = {
 		: active ? "§6Ready"
 		: "§2Refining"
 
-		// setup UI display
+		// UI display
 		const container = block.getComponent('minecraft:inventory').container
 		container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
 		container.add_ui_display(OilDisplay, `Oil Storage\n§eOil: ${oil} / ${data.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (data.oil.capacity / 1000)) * 38))
