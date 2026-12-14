@@ -159,13 +159,6 @@ export const machine_component = {
 	},
 }
 
-//remove the ui item entities
-world.afterEvents.entitySpawn.subscribe((data) => {
-	if (data.entity.isValid && data.entity.typeId == "minecraft:item" && ["cosmos:ui", "cosmos:ui_button"].includes(data.entity.getComponent("minecraft:item")?.itemStack.typeId)) {
-		data.entity.remove();
-	}
-});
-
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 	const machine_name = block.typeId.replace('cosmos:', '')
 	const machine_object = machines[machine_name]

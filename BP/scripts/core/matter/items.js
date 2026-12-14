@@ -4,7 +4,7 @@ import "../items/grapple.js"
 import "../items/dungeon_finder"
 import "../items/desh_pickaxe.js"
 
-import { world } from "@minecraft/server"
+import { world, system } from "@minecraft/server"
 import { update_battery } from "./electricity"
 import { tanks, update_tank } from "../../api/player/oxygen.js"
 import { machine_buttons } from "../machines/MachineButtons.js"
@@ -62,3 +62,34 @@ world.beforeEvents.entityItemPickup.subscribe(event => {
 
 // to remove the 'Has Custom Properties' text from UI buttons in other languages
 world.afterEvents.worldLoad.subscribe(() => world.gameRules.showTags = false)
+
+
+
+// Remove the ui item entities
+world.afterEvents.entitySpawn.subscribe(({entity}) => {
+    if (!entity.isValid || entity.typeId != "minecraft:item") return
+    const item = entity.getComponent("minecraft:item").itemStack
+    if (item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button") return
+    entity.has_been_removed = true; entity.remove()
+})
+
+// Remove UI Items from Hoppers
+world.beforeEvents.entityRemove.subscribe(({removedEntity}) => {
+    if (removedEntity.typeId != "minecraft:item") return
+    if (removedEntity.has_been_removed) return
+    const item = removedEntity.getComponent("minecraft:item").itemStack
+    if (item && item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button") return
+    const { location, dimension } = removedEntity; location.y--
+    // find the hopper and remove UI items from it
+    system.run(() => {
+        const hopper = dimension.getBlock(location)
+        if (hopper.typeId != 'minecraft:hopper') return
+        // get the hopper container
+        const container = hopper.getComponent('inventory').container
+        for (let i = 0; i < container.size; i++) {
+            const item = container.getItem(i)
+            if (!item || (item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button")) return
+            container.setItem(i)
+        }
+    })
+})

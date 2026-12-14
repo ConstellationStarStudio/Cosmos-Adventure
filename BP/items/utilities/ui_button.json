@@ -8,10 +8,8 @@
            }
       },
       "components": {
-         "minecraft:display_name": {
-            "value": "§."
-         },
          "minecraft:icon": "none",
+         "minecraft:display_name": { "value": "§." },
          // "minecraft:icon": "iron_nugget", // DEBUG
          "minecraft:max_stack_size": 1,
          "minecraft:durability": {
