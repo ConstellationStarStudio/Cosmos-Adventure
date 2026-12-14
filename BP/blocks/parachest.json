@@ -9,7 +9,7 @@
 	}
 	},
 	"components": {
-        "minecraft:tags": ["cosmos", "machine"],
+        "minecraft:tags": ["machine"],
         "minecraft:movable": { "movement_type": "immovable" },
         "minecraft:tick": {
             "interval_range": [1, 1]

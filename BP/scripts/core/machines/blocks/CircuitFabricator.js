@@ -13,7 +13,7 @@ const IngredientTypes = ["minecraft:diamond", "cosmos:raw_silicon", "cosmos:raw_
 const MaxProgress = 150
 
 const data = {
-	energy: {input: "right", capacity: 16000, maxInput: 45, rate: 20},
+	energy: { input: "right", capacity: 16000, maxInput: 45, rate: 20 },
 	items: {
 		top_input: [InputSlot],
 		side_input: IngredientSlots,

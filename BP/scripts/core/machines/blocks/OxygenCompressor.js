@@ -8,8 +8,8 @@ const CanisterSlot = 0, BatterySlot = 1,  TankSlot = 2
 const EnergyDisplay = 3, OxygenDisplay = 4, StatusDisplay = 5
 
 const data = {
-    energy: {input: "right", capacity: 16000, maxInput: 37, rate: 15},
-    o2: {input: "left", capacity: 1200, maxInput: 16},
+    energy: { input: "right", capacity: 16000, maxInput: 37, rate: 15 },
+    o2: { input: "left", capacity: 1200, maxInput: 16 },
     onTick(block, ui_opened) {
         const container = block.getComponent('minecraft:inventory').container
         let tank = container.getItem(TankSlot);

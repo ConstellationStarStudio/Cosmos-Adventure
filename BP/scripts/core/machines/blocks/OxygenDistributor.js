@@ -9,8 +9,8 @@ const OxygenDisplay = 2, EnergyDisplay = 3, StatusDisplay = 4
 const ButtonSlot = 5
 
 const data = {
-    energy: {input: "right", capacity: 16000, maxInput: 25, rate: 10},
-    o2: {input: "left", capacity: 6000, maxInput: 8},
+    energy: { input: "right", capacity: 16000, maxInput: 25, rate: 10 },
+    o2: { input: "left", capacity: 6000, maxInput: 8 },
     has_entity: true,
     onTick(block, ui_opened) {
         let distributor = block;

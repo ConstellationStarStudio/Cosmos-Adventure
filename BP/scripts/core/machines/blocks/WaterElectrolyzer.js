@@ -10,10 +10,10 @@ const StatusDisplay = 8, ButtonSlot = 9
 const ProcessButtonText = (state) => state ? 'Stop' : 'Process'
 
 const data = {
-	energy: {input: "below", capacity: 16000, maxInput: 300},
-	water: {input: "right", capacity: 4000},
-	o2: {output: "front", capacity: 4000},
-	h2: {output: "left", capacity: 4000},
+	energy: { input: "below", capacity: 16000, maxInput: 300 },
+	water: { input: "right", capacity: 4000 },
+	o2: { output: "front", capacity: 4000 },
+	h2: { output: "left", capacity: 4000 },
 	onTick(block, ui_opened) {
         const container = block.getComponent('minecraft:inventory').container
         const active = block.getComponent("minecraft:dynamic_properties").get('active')

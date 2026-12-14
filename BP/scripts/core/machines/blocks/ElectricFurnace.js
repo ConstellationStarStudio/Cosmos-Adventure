@@ -5,7 +5,7 @@ import { charge_from_battery, charge_from_machine } from "../../matter/electrici
 
 const data = {
 	electric_furnace: {
-		energy: {input: "right", capacity: 16000, maxInput: 112, rate: 45},
+		energy: { input: "right", capacity: 16000, maxInput: 112, rate: 45 },
 		items: {
 			top_input: [0],
 			side_input: [0],
@@ -15,7 +15,7 @@ const data = {
 		onTick: onTick
 	},
 	electric_arc_furnace: {
-		energy: {input: "right", capacity: 25000, maxInput: 150, rate: 60},
+		energy: { input: "right", capacity: 25000, maxInput: 150, rate: 60 },
 		items: {
 			top_input: [0],
 			side_input: [0],

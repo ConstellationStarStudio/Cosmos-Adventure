@@ -10,7 +10,7 @@ const EnergyDisplay = 12, ProgressDisplay = 13, StatusDisplay = 14
 const data = {
 	electric_compressor: {
 		onTick: onTick,
-		energy: {input: "right", capacity: 16000, maxInput: 187, rate: 75},
+		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
 			top_input: InputSlots,
 			side_input: InputSlots,
@@ -20,16 +20,15 @@ const data = {
 	},
 	advanced_compressor: {
 		onTick: onTick,
-		energy: {input: "right", capacity: 16000, maxInput: 187, rate: 75},
+		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
 			top_input: InputSlots,
 			side_input: InputSlots,
 			output: OutputSlots
 		},
 		required_time: 120
-	},
-    
-};
+	},    
+}
 
 function onTick(block, ui_opened){
 	const container = block.getComponent('minecraft:inventory').container;

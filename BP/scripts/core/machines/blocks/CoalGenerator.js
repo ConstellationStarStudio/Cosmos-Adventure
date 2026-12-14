@@ -6,7 +6,7 @@ const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:co
 const FuelSlot = 0, StatusDisplay = 1
 
 const data = {
-	energy: {output: "right", maxPower: 120},
+	energy: { output: "right", maxPower: 120 },
 	items: {
 		top_input: [0],
 		side_input: [0],

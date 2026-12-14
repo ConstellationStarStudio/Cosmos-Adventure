@@ -117,7 +117,7 @@ export function machinesSearch(foundMachines, dimension){
 		let finalConnectedInputSide = (connectedInputSide)? connectedInputSide.filter((i) => !compare_position(i, element[0])): undefined;
 		let finalConnectedOutputSide = (connectedOutputSide)? connectedOutputSide.filter((o) => !compare_position(o, element[0])): undefined;
 		
-		final.getComponent("dynamic_properties").set("energy_tier", element[2])
+		save_machine_data(final, element[2], "energy_tier")
 		
 		try{save_machine_data(final, finalConnectedInputSide, "input_connected_machines")}
 		catch(undefined){}

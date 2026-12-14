@@ -3,7 +3,7 @@ import { load_machine_data, save_machine_data } from "../../../api/utils.js";
 import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluids.js";
 
 const data = {
-	o2: {input: "right", "output": "left", capacity: 60000, maxInput: 16},
+	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container;
 		const canister = container.getItem(0)

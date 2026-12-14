@@ -14,7 +14,7 @@
     "components": {
       // Scripts
       "cosmos:machine": { "type": "advanced_compressor" },
-      "minecraft:tags": ["cosmos", "power", "machine", "has_power_input"],
+      "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,

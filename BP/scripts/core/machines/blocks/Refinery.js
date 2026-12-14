@@ -23,9 +23,9 @@ function make_smoke({dimension, x, y, z}) {
 }
 
 const data = {
-	energy: {input: "above", capacity: 16000, maxInput: 150, rate: 60},
-	oil: {input: "right", capacity: 24000},
-	fuel: {output: "left", capacity: 24000},
+	energy: { input: "above", capacity: 16000, maxInput: 150, rate: 60 },
+	oil: { input: "right", capacity: 24000 },
+	fuel: { output: "left", capacity: 24000 },
 	ui_slots: [EnergyDisplay, OilDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 	onTick(block) {
 		const container = block.getComponent('minecraft:inventory').container
