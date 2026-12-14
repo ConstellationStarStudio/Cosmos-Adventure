@@ -1,9 +1,9 @@
 {
-	"format_version": "1.26.60",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "cosmos:refinery",
-			"menu_category": { "category": "items" },
+      "menu_category": { "category": "items" },
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": ["minecraft:cardinal_direction"],
@@ -12,6 +12,7 @@
       }
     },
     "components": {
+      // Scripts
       "cosmos:machine": { "type": "refinery" },
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input", "has_fuel_output", "has_oil_input"],
       "minecraft:tick": { "interval_range": [1, 1] },
@@ -22,11 +23,11 @@
           "slot_count": 8
         }
       },
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
       "minecraft:destructible_by_explosion": false,
       "minecraft:movable": { "movement_type": "immovable" },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.5
-      },
+      // Appearance
       "minecraft:geometry": "minecraft:geometry.full_block_v1",
       "minecraft:material_instances": {
         "up": { "render_method": "opaque", "texture": "energy_input" },
@@ -38,24 +39,24 @@
       }
     },
     "permutations": [
-        {
-          "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-          "components": {
-            "minecraft:transformation": { "rotation": [0, 180, 0] }
-          }
-        },
-        {
-          "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-          "components": {
-            "minecraft:transformation": { "rotation": [0, 90, 0] }
-          }
-        },
-        {
-          "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-          "components": {
-            "minecraft:transformation": { "rotation": [0, -90, 0] }
-          }
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 180, 0] }
         }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 90, 0] }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, -90, 0] }
+        }
+      }
     ]
   }
 }

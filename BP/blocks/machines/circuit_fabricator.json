@@ -1,34 +1,33 @@
 {
-	"format_version": "1.26.60",
+  "format_version": "1.26.60",
   "minecraft:block": {
-	  "description": {
-	    "identifier": "cosmos:circuit_fabricator",
-			"menu_category": { "category": "items" },
+    "description": {
+      "identifier": "cosmos:circuit_fabricator",
+      "menu_category": { "category": "items" },
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": ["minecraft:cardinal_direction"],
           "y_rotation_offset": 180
         }
       }
-	  },
+    },
     "components": {
+      // Scripts
+      "cosmos:machine": {},
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input"],
-      "minecraft:tick": {
-        "interval_range": [1, 1]
-      },
+      "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,
         "container": {
-          "slot_count": 13,
-          "title": "cosmos:circuit_fabricator"
+          "title": "cosmos:circuit_fabricator",
+          "slot_count": 13
         }
       },
-      "cosmos:machine": {},
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
       "minecraft:destructible_by_explosion": false,
-			"minecraft:movable": { "movement_type": "immovable" },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.5
-      },
+      "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
       "minecraft:geometry": "minecraft:geometry.full_block_v1",
       "minecraft:material_instances": {
         "up": { "render_method": "opaque", "texture": "machine_blank" },

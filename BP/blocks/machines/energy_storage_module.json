@@ -10,273 +10,272 @@
           "y_rotation_offset": 180
         }
       },
-	  "states": {
-		"cosmos:fill_level": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-		"cosmos:full": [false, true]
-	  }
+      "states": {
+        "cosmos:fill_level": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        "cosmos:full": [false, true]
+      }
     },
     "components": {
-		"minecraft:tags": ["cosmos", "power", "machine", "energy_storage", "has_power_input",  "has_power_output"],
-		"minecraft:tick": {
-			"interval_range": [1, 1]
-		},
-		"minecraft:block_entity": {
-			"dynamic_properties": true,
-			"container": {
-			"slot_count": 5,
-			"title": "cosmos:energy_storage_module"
-			}
-		},
-		"cosmos:machine": {},
-		"minecraft:destructible_by_explosion": false,
-		"minecraft:movable": { "movement_type": "immovable" },
-		"minecraft:geometry": "minecraft:geometry.full_block_v1",
-		"minecraft:material_instances": {},
-		"minecraft:destructible_by_mining": {
-			"seconds_to_destroy": 0.5
-		}
-	},
-	"permutations": [
-		{
-			"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-			"components": {
-				"minecraft:transformation": { "rotation": [0, 180, 0] }
-			}
-		},
-		{
-			"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-			"components": {
-				"minecraft:transformation": { "rotation": [0, 90, 0] }
-			}
-		},
-		{
-			"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-			"components": {
-				"minecraft:transformation": { "rotation": [0, -90, 0] }
-			}
-		},
-	  
+      // Scripts
+      "cosmos:machine": {},
+      "minecraft:tags": ["cosmos", "power", "machine", "energy_storage", "has_power_input",  "has_power_output"],
+      "minecraft:tick": { "interval_range": [1, 1] },
+      "minecraft:block_entity": {
+        "dynamic_properties": true,
+        "container": {
+          "title": "cosmos:energy_storage_module",
+          "slot_count": 5
+        }
+      },
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
+      "minecraft:geometry": "minecraft:geometry.full_block_v1",
+      "minecraft:material_instances": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 180, 0] }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 90, 0] }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, -90, 0] }
+        }
+      },
+      
       {
         "condition": "q.block_state('cosmos:fill_level') == 0 && !q.block_state('cosmos:full')",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_00" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_00" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_00" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_00" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 1",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_01" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_01" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_01" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_01" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 2",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_02" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_02" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_02" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_02" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 3",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_03" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_03" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_03" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_03" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 4",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_04" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_04" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_04" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_04" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 5",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_05" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_05" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_05" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_05" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 6",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_06" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_06" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_06" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_06" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 7",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_07" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_07" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_07" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_07" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 8",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_08" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_08" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_08" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_08" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 9",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_09" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_09" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_09" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_09" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 10",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_10" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_10" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_10" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_10" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 11",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_11" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_11" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_11" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_11" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 12",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_12" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_12" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_12" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_12" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 13",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_13" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_13" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_13" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_13" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 14",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_14" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_14" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_14" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_14" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:fill_level') == 15",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_15" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_15" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_15" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_15" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       },
       {
         "condition": "q.block_state('cosmos:full')",
         "components": {
-		  "minecraft:material_instances": {
-		    "up": { "render_method": "opaque", "texture": "machine_blank" },
-		    "down": { "render_method": "opaque", "texture": "machine_blank" },
-		    "north": { "render_method": "opaque", "texture": "energy_storage_module_16" },
-		    "east": { "render_method": "opaque", "texture": "energy_output" },
-		    "south": { "render_method": "opaque", "texture": "energy_storage_module_16" },
-		    "west": { "render_method": "opaque", "texture": "energy_input" }
-		  }
+          "minecraft:material_instances": {
+            "up": { "render_method": "opaque", "texture": "machine_blank" },
+            "down": { "render_method": "opaque", "texture": "machine_blank" },
+            "north": { "render_method": "opaque", "texture": "energy_storage_module_16" },
+            "east": { "render_method": "opaque", "texture": "energy_output" },
+            "south": { "render_method": "opaque", "texture": "energy_storage_module_16" },
+            "west": { "render_method": "opaque", "texture": "energy_input" }
+          }
         }
       }
-	]
+    ]
   }
 }

@@ -12,21 +12,22 @@
       }
     },
     "components": {
+      // Scripts
+      "cosmos:machine": { "type": "advanced_compressor" },
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input"],
-      "minecraft:movable": { "movement_type": "immovable" },
-      "minecraft:tick": {
-        "interval_range": [1, 1]
-      },
+      "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,
         "container": {
-          "slot_count": 17,
-          "title": "cosmos:advanced_compressor"
+          "title": "cosmos:advanced_compressor",
+          "slot_count": 17
         }
       },
-      "cosmos:machine": {},
+      // Behaviors
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
       "minecraft:destructible_by_explosion": false,
+      "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "up": { "render_method": "opaque", "texture": "advanced_machine_blank" },

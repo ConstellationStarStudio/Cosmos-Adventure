@@ -1,51 +1,50 @@
 {
-	"format_version": "1.26.60",
+  "format_version": "1.26.60",
   "minecraft:block": {
-	"description": {
-	  "identifier": "cosmos:compressor",
-			"menu_category": { "category": "items" },
-      "traits": {
-        "minecraft:placement_direction": {
-          "enabled_states": ["minecraft:cardinal_direction"],
-          "y_rotation_offset": 180
+    "description": {
+      "identifier": "cosmos:compressor",
+        "menu_category": { "category": "items" },
+        "traits": {
+          "minecraft:placement_direction": {
+            "enabled_states": ["minecraft:cardinal_direction"],
+            "y_rotation_offset": 180
+          }
         }
-      }
-	},
-	"components": {
-    "minecraft:tags": ["cosmos", "machine"],
-    "minecraft:tick": {
-      "interval_range": [1, 1]
     },
-    "minecraft:block_entity": {
-      "dynamic_properties": true,
-      "container": {
-        "slot_count": 14,
-        "title": "cosmos:compressor"
-      }
-    },
-    "cosmos:machine": {},
-    "minecraft:destructible_by_explosion": false,
-    "minecraft:movable": { "movement_type": "immovable" },
-	  "minecraft:destructible_by_mining": {
-		  "seconds_to_destroy": 0.5
-	  },
-	  "minecraft:geometry": "minecraft:geometry.full_block_v1",
-	  "minecraft:material_instances": {
-		  "up": { "render_method": "opaque", "texture": "machine_blank" },
-		  "down": { "render_method": "opaque", "texture": "machine_blank" },
-		  "north": { "render_method": "opaque", "texture": "compressor" },
-		  "east": { "render_method": "opaque", "texture": "machine_side" },
-		  "south": { "render_method": "opaque", "texture": "machine_side" },
-		  "west": { "render_method": "opaque", "texture": "machine_side" }
-	  }
-	},
-	"permutations": [
-    {
-      "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-      "components": {
-        "minecraft:transformation": { "rotation": [0, 180, 0] }
+    "components": {
+      // Scripts
+      "cosmos:machine": {},
+      "minecraft:tags": ["cosmos", "machine"],
+      "minecraft:tick": { "interval_range": [1, 1] },
+      "minecraft:block_entity": {
+        "dynamic_properties": true,
+        "container": {
+          "title": "cosmos:compressor",
+          "slot_count": 14
+        }
+      },
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
+      "minecraft:geometry": "minecraft:geometry.full_block_v1",
+      "minecraft:material_instances": {
+        "up": { "render_method": "opaque", "texture": "machine_blank" },
+        "down": { "render_method": "opaque", "texture": "machine_blank" },
+        "north": { "render_method": "opaque", "texture": "compressor" },
+        "east": { "render_method": "opaque", "texture": "machine_side" },
+        "south": { "render_method": "opaque", "texture": "machine_side" },
+        "west": { "render_method": "opaque", "texture": "machine_side" }
       }
     },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 180, 0] }
+        }
+      },
       {
         "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
         "components": {
@@ -58,6 +57,6 @@
           "minecraft:transformation": { "rotation": [0, -90, 0] }
         }
       }
-	]
+    ]
   }
 }

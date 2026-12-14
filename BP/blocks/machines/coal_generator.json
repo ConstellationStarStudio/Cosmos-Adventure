@@ -12,21 +12,22 @@
       }
     },
     "components": {
+      // Scripts
+      "cosmos:machine": { "type": "coal_generator" },
       "minecraft:tags": ["machine"],
-      "cosmos:machine": {},
-      "minecraft:destructible_by_explosion": false,
-      "minecraft:movable": { "movement_type": "immovable" },
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,
         "container": {
-          "slot_count": 2,
-          "title": "cosmos:coal_generator"
+          "title": "cosmos:coal_generator",
+          "slot_count": 2
         }
       },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.5
-      },
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
       "minecraft:geometry": "minecraft:geometry.full_block_v1",
       "minecraft:material_instances": {
         "up": { "render_method": "opaque", "texture": "machine_blank" },

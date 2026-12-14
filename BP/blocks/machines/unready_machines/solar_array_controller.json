@@ -14,11 +14,10 @@
 	  "components": {
       "tag:machine": {},
       // "cosmos:machine": {},
+      // Behaviors
+      "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
       "minecraft:destructible_by_explosion": false,
       "minecraft:movable": { "movement_type": "immovable" },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.5
-      },
       "minecraft:collision_box":{
         "origin":[-8, 4, -8],
         "size":[16, 8.5, 16]
