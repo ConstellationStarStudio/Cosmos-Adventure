@@ -13,7 +13,7 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": {},
+      "cosmos:machine": { "type": "oxygen_decompressor" },
       "minecraft:tags": ["cosmos", "power", "machine", "oxygen", "has_power_input", "has_o2_output"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

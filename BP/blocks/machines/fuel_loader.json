@@ -13,7 +13,7 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": {},
+      "cosmos:machine": { "type": "fuel_loader" },
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input", "has_fuel_input"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

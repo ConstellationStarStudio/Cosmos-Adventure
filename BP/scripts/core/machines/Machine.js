@@ -14,7 +14,7 @@ export const multi_block_machines = {
 }
 
 export function get_data(block) {
-	return machines[block.typeId.replace('cosmos:', '')]
+	return machines[block.getComponent('cosmos:machine').customComponentParameters.params.type]
 }
 
 function hopper_interactions(block, data) {
@@ -105,9 +105,9 @@ function hopper_interactions(block, data) {
 }
 
 export const machine_component = {
-	beforeOnPlayerPlace(event) {
+	beforeOnPlayerPlace(event, { params: parameters }) {
 		const { block, permutationToPlace: perm } = event;
-		const machine_name = perm.type.id.replace('cosmos:', '');
+		const machine_name = parameters.type;
 		const machine_object = machines[machine_name];
 		if(machine_object.multi_block && !multi_block_machines[perm.type.id](block)){event.cancel = true; return;}
 		
@@ -123,18 +123,18 @@ export const machine_component = {
 	},
 	onTick(event){
 		const { block } = event;
-		const machine_name = block.typeId.replace('cosmos:', '');
+		const machine_name = block.getComponent('cosmos:machine').customComponentParameters.params.type;
 		const machine_object = machines[machine_name];
 		if (!machine_object) return
 		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui");
 		machine_object.onTick(event.block, ui_opened);
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},
-	onPlayerBreak({ block, dimension, brokenBlockPermutation: perm }) {
+	onPlayerBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
 		detach_wires(block);
 		detach_pipes(block, perm, undefined, "machine");
 
-		const machine_name = perm.type.id.replace('cosmos:', '');
+		const machine_name = parameters.type;
 		if(machines[machine_name].multi_block) multi_block_machines[perm.type.id](block, true);
 
 		if(machines[machine_name].has_entity){
@@ -160,7 +160,7 @@ export const machine_component = {
 }
 
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
-	const machine_name = block.typeId.replace('cosmos:', '')
+	const machine_name = block.getComponent('cosmos:machine').customComponentParameters.params.type
 	const machine_object = machines[machine_name]
 	const player = openSource.entity
 	const machine_hash = hash_block(block)
@@ -176,7 +176,7 @@ world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 		machine_object.onOpen?.(block)
 		const runtime = { players: new Set([player.id]) }
 		if (machine_object.onWatch) runtime.run = system.runInterval(() => {
-			if (block?.typeId.replace('cosmos:', '') == machine_name) machine_object.onWatch(block)
+			if (block?.getComponent('cosmos:machine').customComponentParameters.params.type == machine_name) machine_object.onWatch(block)
 		}, 1),
 		watched_machines.set(machine_hash, runtime)
 	} else watched_machines.get(machine_hash).players.add(player.id)

@@ -13,7 +13,7 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": {},
+      "cosmos:machine": { "type": "electric_furnace" },
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

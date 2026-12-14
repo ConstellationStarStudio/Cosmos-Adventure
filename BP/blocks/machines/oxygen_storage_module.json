@@ -13,7 +13,7 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": {},
+      "cosmos:machine": { "type": "oxygen_storage_module" },
       "minecraft:tags": ["cosmos", "machine", "oxygen", "has_o2_input", "has_o2_output"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

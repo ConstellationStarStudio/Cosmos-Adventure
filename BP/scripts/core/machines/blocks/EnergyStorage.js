@@ -27,7 +27,7 @@ const data = {
 function onTick(block, ui_opened) {
 	// retrieve data
 	const container = block.getComponent('minecraft:inventory').container;
-	const store_data = data[block.typeId.replace('cosmos:', '')]
+	const store_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type]
 	const variables = load_machine_data(block);
 	let energy = variables.energy || 0;
 	let power = variables.power || 0;

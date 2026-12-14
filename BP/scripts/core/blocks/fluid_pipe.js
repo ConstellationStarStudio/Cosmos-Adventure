@@ -76,7 +76,7 @@ export function detach_pipes(block, perm, id, type = "pipe"){
 	});
 }
 export function attach_pipes(block){
-	const data = Object.entries(machines[block.typeId.replace('cosmos:', '')]);
+	const data = Object.entries(machines[block.getComponent('cosmos:machine').customComponentParameters.params.type]);
 	data.forEach((slot) => {
 		if(slot[0] == 'energy' || slot[0] == 'items') return;
 		if(slot[1].input){
@@ -98,7 +98,7 @@ export function attach_to_machine(pipe){
 	for(let block in sides){
 		if(!blocks[block] || !sides[block]) continue;
 		const machine = pipe.dimension.getBlock(blocks[block]);
-		if(!machine || machine.isAir || !machines[machine.typeId.replace('cosmos:', '')]) continue;
+		if(!machine || machine.isAir || !machines[machine.getComponent('cosmos:machine').customComponentParameters.params.type]) continue;
 		sides[block] = (sides[block] == 1)? 2: 1;
 	}
 	let network_id = pipe.getComponent("minecraft:dynamic_properties").get("network_id");

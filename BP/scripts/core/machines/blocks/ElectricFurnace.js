@@ -41,7 +41,7 @@ function onTick(block, ui_opened) {
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
 	
 	const variables = load_machine_data(block);
-	const furnace_data = data[block.typeId.replace('cosmos:', '')];
+	const furnace_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
 	let energy = variables.energy || 0
 	let progress = variables.progress || 0
 	let first_values = [energy, progress]

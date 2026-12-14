@@ -36,7 +36,7 @@ function onTick(block, ui_opened){
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
 
 	const variables = load_machine_data(block);
-	const compressor_data = data[block.typeId.replace('cosmos:', '')];
+	const compressor_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
 	//this is a tier of wires that power machine not the tier of machine itself
 	const energy_tier = dynamics.get("energy_tier")?.level ?? 1
     const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));

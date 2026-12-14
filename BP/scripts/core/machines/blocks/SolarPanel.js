@@ -77,7 +77,7 @@ function onTick(block, ui_opened) {
 	let stopped = dm.get("stopped");
 	if (stopped == undefined) stopped = true;
 	const container = block.getComponent('minecraft:inventory').container;
-	const panel_data = data[block.typeId.replace('cosmos:', '')];
+	const panel_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
 
 	let entity = dm.get("entity_id");
 	entity = entity ? world.getEntity(entity): undefined;
