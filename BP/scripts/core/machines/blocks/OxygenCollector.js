@@ -1,5 +1,4 @@
 import { system, BlockVolume} from "@minecraft/server";
-import { get_data } from "../Machine";
 import { load_machine_data, save_machine_data } from "../../../api/utils"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity";
 import { output_fluid } from "../../matter/fluids";
@@ -22,7 +21,6 @@ const data = {
     o2: {output: "left", capacity: 6000},
     onTick(block, ui_opened) {
         const dimension_id = block.dimension.id;
-        const data = get_data(block);
         const container = block.getComponent('minecraft:inventory').container;
         const variables = load_machine_data(block);
 

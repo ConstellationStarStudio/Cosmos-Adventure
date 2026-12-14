@@ -1,5 +1,4 @@
 import { system } from "@minecraft/server";
-import { get_data } from "../Machine.js";
 import { load_machine_data, save_machine_data } from "../../../api/utils.js";
 import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluids.js";
 
@@ -7,7 +6,6 @@ const data = {
 	o2: {input: "right", "output": "left", capacity: 60000, maxInput: 16},
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container;
-		const store_data = get_data(block)
 		const canister = container.getItem(0)
 		const variables = load_machine_data(block, "machine_data");
 		let o2 = variables.o2 || 0;
@@ -35,8 +33,8 @@ const data = {
 		if(ui_opened || !container.getItem(1)){
 			const text_offset = (o2 < 100)? "   ": "";
 			save_machine_data(block, {o2}, "machine_data");
-			container.add_ui_display(1, text_offset + `§r${o2} of\n  ${store_data.o2.capacity}`)
-			container.add_ui_display(2, '', Math.ceil((o2 / store_data.o2.capacity) * 75 ))
+			container.add_ui_display(1, text_offset + `§r${o2} of\n  ${data.o2.capacity}`)
+			container.add_ui_display(2, '', Math.ceil((o2 / data.o2.capacity) * 75 ))
 		}
 	}
 }; export default data

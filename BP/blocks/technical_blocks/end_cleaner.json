@@ -5,7 +5,7 @@
       "identifier": "cosmos:end_cleaner"
     },
     "components": {
-      "minecraft:display_name": "§4Dangerous (Don't place)",
+      "minecraft:display_name": "§4Dangerous (Don't Place)",
       "minecraft:destructible_by_mining": false,
       "minecraft:destructible_by_explosion": false,
       "minecraft:custom_components": ["cosmos:end_cleaner"],
