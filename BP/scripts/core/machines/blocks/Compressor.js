@@ -23,6 +23,8 @@ const data = {
 		side_input: [FuelSlot],
 		output: [OutputSlot]
 	},
+	ui_slots: [BurnDisplay, ProgressDisplay, StatusDisplay],
+
 	onTick(block, ui_opened) {
 		const container = block.getComponent('minecraft:inventory').container;
 		const items = InputSlots.map(slot => container.getItem(slot))

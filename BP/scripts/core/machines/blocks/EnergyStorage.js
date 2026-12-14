@@ -11,6 +11,7 @@ const data = {
 			maxPower: 300,
 			maxInput: 750
 		},
+		ui_slots: [], // TODO: Find them
 	},
 	energy_storage_cluster: {
 		onTick: onTick,
@@ -21,6 +22,7 @@ const data = {
 			maxPower: 1800,
 			maxInput: 4500
 		},
+		ui_slots: [], // TODO: Find them
 	}
 }
 

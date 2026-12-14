@@ -19,6 +19,8 @@ const valid_oxygen_blocks = ["minecraft:oak_leaves",
 const data = {
     energy: { input: "right", capacity: 16000, maxInput: 25, rate: 10 },
     o2: { output: "left", capacity: 6000 },
+	ui_slots: [], // TODO: find them
+
     onTick(block, ui_opened) {
         const dimension_id = block.dimension.id;
         const container = block.getComponent('minecraft:inventory').container;

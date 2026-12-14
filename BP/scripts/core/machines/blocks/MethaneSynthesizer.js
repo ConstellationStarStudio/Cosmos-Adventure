@@ -4,7 +4,7 @@ import { charge_from_machine, charge_from_battery } from "../../matter/electrici
 import { machine_buttons, setup_ui_button } from "../MachineButtons"
 import { input_fluid, load_from_item, load_to_canister, output_fluid } from "../../matter/fluids"
 
-const InputSlot = 0, BatterySlot = 1, Co2Input = 2, MethaneOutput = 3, CoalItem = 4
+const InputSlot = 0, BatterySlot = 1, Co2Input = 2, MethaneOutput = 3, CoalInput = 4
 const HydrogenDisplay = 5, CO2Display = 6, MethaneDisplay = 7, EnergyDisplay = 8
 const StatusDisplay = 9, ButtonSlot = 10
 const ProcessButtonText = (state) => state ? 'Stop' : 'Process'
@@ -14,6 +14,8 @@ const data = {
     co2: { capacity: 2000 },
 	h2: { input: "right", capacity: 4000 },
 	methane: { output: "left", capacity: 2000 },
+	ui_slots: [HydrogenDisplay, CO2Display, MethaneDisplay, EnergyDisplay, StatusDisplay, ButtonSlot],
+
 	onTick(block, ui_opened) {
         const container = block.getComponent('minecraft:inventory').container
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
@@ -40,7 +42,7 @@ const data = {
         h2 = input_fluid({type: "h2", slot: "h2", liquid_type: "g"}, block, h2)[0]
         methane = output_fluid({type: 'methane', slot: 'methane', liquid_type: "g"}, block, methane);
 
-        let coal_item = container.getItem(CoalItem);
+        let coal_item = container.getItem(CoalInput);
         let can_produce = (h2, methane, co2, coal_item) => (active && h2 > 0 && methane < data.methane.capacity && (co2 > 0 || (coal_item && coal_item.typeId == "cosmos:fragmented_carbon") || coal_partial > 0));
 
         if (can_produce(h2, methane, co2, coal_item) && energy > data.energy.rate) {
@@ -55,7 +57,7 @@ const data = {
                     let produced = produce_methane(co2, h2, methane, coal_partial, coal_item);
                     co2 = produced[0]; h2 = produced[1]; methane = produced[2]; coal_partial = produced[3]; coal_item = produced[4];
                     progress = can_produce(h2, methane, co2, coal_item) ? time: 0;
-                    container.setItem(CoalItem, coal_item);
+                    container.setItem(CoalInput, coal_item);
                 }
             }
         }else{

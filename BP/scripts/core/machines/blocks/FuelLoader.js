@@ -32,6 +32,8 @@ function get_vehicles(block) {
 const data = {
 	energy: { input: "right", capacity: 16000, maxInput: 75, rate: 30 },
 	fuel: { input: "left", capacity: 12000 },
+	ui_slots: [EnergyDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
+
 	onTick(block, ui_opened) {
 		const active = block.getComponent("minecraft:dynamic_properties").get('active')
 		const container = block.getComponent('minecraft:inventory').container

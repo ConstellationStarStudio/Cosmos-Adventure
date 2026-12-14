@@ -16,7 +16,8 @@ const data = {
 			side_input: InputSlots,
 			output: OutputSlots
 		},
-		required_time: 200
+		required_time: 200,
+		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},
 	advanced_compressor: {
 		onTick: onTick,
@@ -26,7 +27,8 @@ const data = {
 			side_input: InputSlots,
 			output: OutputSlots
 		},
-		required_time: 120
+		required_time: 120,
+		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},    
 }
 

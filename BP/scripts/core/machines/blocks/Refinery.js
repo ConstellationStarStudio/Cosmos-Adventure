@@ -27,6 +27,7 @@ const data = {
 	oil: { input: "right", capacity: 24000 },
 	fuel: { output: "left", capacity: 24000 },
 	ui_slots: [EnergyDisplay, OilDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
+	
 	onTick(block) {
 		const container = block.getComponent('minecraft:inventory').container
 		const dynamics = block.getComponent("minecraft:dynamic_properties")

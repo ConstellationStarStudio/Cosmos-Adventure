@@ -19,6 +19,8 @@ const data = {
 		side_input: IngredientSlots,
 		output: [OutputSlot]
 	},
+	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
+	
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container
 		const dynamics = block.getComponent("minecraft:dynamic_properties")

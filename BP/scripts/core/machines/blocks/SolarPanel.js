@@ -47,7 +47,7 @@ export const solar_panel_component = {
 }
 
 const data = {
-	"basic_solar_panel": {
+	basic_solar_panel: {
 		energy: { output: "back", capacity: 16000, maxPower: 200 },
 	    items: {
 		    top_input: [0],
@@ -57,8 +57,9 @@ const data = {
 		onTick: onTick,
 		tier: 1,
 		has_entity: true,
+		ui_slots: [], // TODO: find them
 	},
-    "advanced_solar_panel": {
+    advanced_solar_panel: {
 	    energy: { output: "back", capacity: 30000, maxPower: 200 },
 	    items: {
 		    top_input: [0],
@@ -68,6 +69,7 @@ const data = {
 		onTick: onTick,
 		tier: 2,
 		has_entity: true,
+		ui_slots: [], // TODO: find them
 	}
 	
 }; 

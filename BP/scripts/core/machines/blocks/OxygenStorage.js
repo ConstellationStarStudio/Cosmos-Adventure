@@ -4,6 +4,8 @@ import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluid
 
 const data = {
 	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
+	ui_slots: [], // Find them
+
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container;
 		const canister = container.getItem(0)

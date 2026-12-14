@@ -14,6 +14,8 @@ const data = {
 	water: { input: "right", capacity: 4000 },
 	o2: { output: "front", capacity: 4000 },
 	h2: { output: "left", capacity: 4000 },
+	ui_slots: [WaterDisplay, OxygenDisplay, HydrogenDisplay, EnergyDisplay, StatusDisplay, ButtonSlot],
+
 	onTick(block, ui_opened) {
         const container = block.getComponent('minecraft:inventory').container
         const active = block.getComponent("minecraft:dynamic_properties").get('active')

@@ -8,6 +8,8 @@ const EnergyDisplay = 11, ProgressDisplay = 12, StatusDisplay = 13
 
 const data = {
 	energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
+	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
+
 	onTick(block, ui_opened){
 		const container = block.getComponent('minecraft:inventory').container;
 		const variables = load_machine_data(block);

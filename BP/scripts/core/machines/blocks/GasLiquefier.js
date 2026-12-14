@@ -14,6 +14,8 @@ const data = {
 	energy: { input: "below", capacity: 16000, maxInput: 150, rate: 60 },
 	gas: { input: "right", capacity: 4000 },
 	liquid: { output: "left", capacity: 2000 },
+	ui_slots: [GasDisplay, GasTexture, LiquidDisplay, LiquidTexture, EnergyDisplay, StatusDisplay, ButtonSlot],
+
 	onTick(block, ui_opened) {
 		const container = block.getComponent('minecraft:inventory').container
 		const active = block.getComponent("minecraft:dynamic_properties").get('active')

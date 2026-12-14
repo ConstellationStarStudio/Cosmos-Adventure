@@ -11,6 +11,8 @@ const data = {
 		top_input: [0],
 		side_input: [0],
 	},
+	ui_slots: [StatusDisplay],
+
 	onTick(block, ui_opened) {
 		const container = block.getComponent('minecraft:inventory').container
 		const fuel = container.getItem(FuelSlot)

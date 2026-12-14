@@ -5,6 +5,7 @@ import { charge_from_battery, charge_from_machine } from "../../matter/electrici
 
 const data = {
 	electric_furnace: {
+		onTick: onTick,
 		energy: { input: "right", capacity: 16000, maxInput: 112, rate: 45 },
 		items: {
 			top_input: [0],
@@ -12,9 +13,10 @@ const data = {
 			output: [5]
 		},
 		tier: 1,
-		onTick: onTick
+		ui_slots: [], // TODO: find them!
 	},
 	electric_arc_furnace: {
+		onTick: onTick,
 		energy: { input: "right", capacity: 25000, maxInput: 150, rate: 60 },
 		items: {
 			top_input: [0],
@@ -22,7 +24,7 @@ const data = {
 			output: [5, 6]
 		},
 		tier: 2,
-		onTick: onTick
+		ui_slots: [], // TODO: find them.
 	}
 }; 
 
