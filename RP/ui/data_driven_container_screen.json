@@ -71,7 +71,7 @@
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§r§e§f§i§n§e§r§y') = $ct))",
+            "requires": "(not (($ct - 'cosmos:refinery') = $ct))",
             "$screen_content": "refinery.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4

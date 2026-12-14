@@ -23,7 +23,6 @@ const data = {
         const variables = load_machine_data(block)
 
         let energy = variables.energy || 0
-        let water = variables.water || 0
         let co2 = variables.co2 || 0
         let h2 = variables.h2 || 0
         let progress = variables.progress || -8;

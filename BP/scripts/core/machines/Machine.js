@@ -5,15 +5,16 @@ import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
 import { hash_block } from "../../api/utils.js";
 
-const players_in_ui = new Map
+const watched_machines = new Map
+const machines_breaking = new Set
 
 export const multi_block_machines = {
 	"cosmos:basic_solar_panel": setSolarPanelBlocks,
 	"cosmos:advanced_solar_panel": setSolarPanelBlocks
 }
 
-export function get_data(machine) {
-	return machines[machine.typeId.replace('cosmos:', '')]
+export function get_data(block) {
+	return machines[block.typeId.replace('cosmos:', '')]
 }
 
 function hopper_interactions(block, data) {
@@ -21,7 +22,7 @@ function hopper_interactions(block, data) {
 		let hopper; try { hopper = block.below()} catch {} // makes sure it doesn't try pick a block below the world bottom 
 		if (hopper?.typeId != "minecraft:hopper") return // it's a hopper
 		if (hopper.permutation.getState("toggle_bit")) return // hopper isn't locked
-		if (!data.items.output) return // the machine has outputs
+		if (!data.items?.output) return // the machine has items and outputs
 
 		// get the outputs of the machine
 		const machine_container = block.getComponent("inventory").container
@@ -111,7 +112,8 @@ export const machine_component = {
 		if(machine_object.multi_block && !multi_block_machines[perm.type.id](block)){event.cancel = true; return;}
 		
 		system.run(() => {
-			if (typeof machine_object.onPlace == 'function') machine_object.onPlace(block)
+			if (machine_object.onPlace) machine_object.onPlace(block)
+			if (machine_object.prepareUI) machine_object.prepareUI(block)
 			if (perm.getState("cosmos:full")) {
 				event.permutationToPlace = perm.withState("cosmos:full", false);
 			}
@@ -147,11 +149,13 @@ export const machine_component = {
 
 		// Close the UI when the block is broken
 		const machine_hash = hash_block(block)
-		if (players_in_ui.has(machine_hash)) {
-			const runtime = players_in_ui.get(machine_hash)
+		if (watched_machines.has(machine_hash)) {
+			const runtime = watched_machines.get(machine_hash)
 			if (runtime.run) system.clearRun(runtime.run)
-			players_in_ui.delete(machine_hash)
+			watched_machines.delete(machine_hash)
 		}
+
+		machines_breaking.delete(machine_hash)
 	},
 }
 
@@ -175,20 +179,17 @@ world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 	dynamics.set("active_ui", active_ui);
 
 	// New System
-	if (player) if (!players_in_ui.has(machine_hash)) {
+	if (player) if (!watched_machines.has(machine_hash)) {
 		machine_object.onOpen?.(block)
 		const runtime = { players: new Set([player.id]) }
 		if (machine_object.onWatch) runtime.run = system.runInterval(() => {
 			if (block?.typeId.replace('cosmos:', '') == machine_name) machine_object.onWatch(block)
 		}, 1),
-		players_in_ui.set(machine_hash, runtime)
-	} else players_in_ui.get(machine_hash).players.add(player.id)
+		watched_machines.set(machine_hash, runtime)
+	} else watched_machines.get(machine_hash).players.add(player.id)
 }, { blockFilter: { includeTags: [ "machine" ] } })
 
-world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
-	const machine_name = block.typeId.replace('cosmos:', '')
-	const machine_object = machines[machine_name]
-	
+world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {	
 	// Old System
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
 	let active_ui = dynamics?.get("active_ui");
@@ -199,13 +200,36 @@ world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
 
 	// New System
 	const machine_hash = hash_block(block)
-	const runtime = players_in_ui.get(machine_hash)
+	const runtime = watched_machines.get(machine_hash)
 	if (!runtime) return
 	runtime.players.delete(closeSource.entity?.id)
 	if (runtime.players.size == 0) {
 		if (runtime.run) system.clearRun(runtime.run)
-		players_in_ui.delete(machine_hash)
-		// const container = block.getComponent('inventory')?.container
-		// if (container) for (const slot of machine_object.ui_slots) container.setItem(slot)
+		watched_machines.delete(machine_hash)
 	}
-}, { blockFilter: { includeTags: [ "machine" ] } })
+}, { blockFilter: { includeTags: ["machine"] } })
+
+world.afterEvents.playerStartBreakingBlock.subscribe(({block, blockPermutation: permutation}) => {
+	// Skip if the block is broken instantly
+	if (block.typeId != permutation.type.id) return
+	const machine_hash = hash_block(block)
+	// Skip if the machine has viewers or another player has already started breaking it
+	if (watched_machines.has(machine_hash) || machines_breaking.has(machine_hash)) return
+	// Mark this machine as being broken
+	machines_breaking.add(machine_hash)
+	// Get the machine data
+	const container = block.getComponent('inventory')?.container
+	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
+	const machine_object = machines[machine_type]
+	// Clear the UI items
+	if (container) for (const slot of machine_object.ui_slots) container.setItem(slot)
+}, { blockFilter: { includeTags: ["machine"] }})
+
+world.afterEvents.playerCancelBreakingBlock.subscribe(({block}) => {
+	// Unmark this machine
+	machines_breaking.delete(hash_block(block))
+	// Return the UI Items
+	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
+	const machine_object = machines[machine_type]
+	machine_object.prepareUI(block)
+}, { blockFilter: { includeTags: ["machine"]}})

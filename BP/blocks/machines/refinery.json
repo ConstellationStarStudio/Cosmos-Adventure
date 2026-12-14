@@ -12,18 +12,16 @@
       }
     },
     "components": {
+      "cosmos:machine": { "type": "refinery" },
       "minecraft:tags": ["cosmos", "power", "machine", "has_power_input", "has_fuel_output", "has_oil_input"],
-      "minecraft:tick": {
-        "interval_range": [1, 1]
-      },
+      "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,
         "container": {
-          "slot_count": 8,
-          "title": "§r§e§f§i§n§e§r§y"
+          "title": "cosmos:refinery",
+          "slot_count": 8
         }
       },
-      "cosmos:machine": {},
       "minecraft:destructible_by_explosion": false,
       "minecraft:movable": { "movement_type": "immovable" },
       "minecraft:destructible_by_mining": {

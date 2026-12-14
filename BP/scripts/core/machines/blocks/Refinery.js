@@ -81,14 +81,14 @@ const data = {
 	},
 	onPlace(block) {
 		block.getComponent("minecraft:dynamic_properties").set('active', InitialButtonState)
-		const container = block.getComponent('minecraft:inventory').container
-		for (const slot of data.ui_slots) container.add_ui_display(slot)
 	},
 
-	onOpen(block) {
+	prepareUI(block) {
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
-		const state = dynamics.get('active')
-		setup_ui_button(block, ButtonSlot, ProcessButtonText(state))
+		const container = block.getComponent('minecraft:inventory').container
+		
+		for (const slot of data.ui_slots) container.add_ui_display(slot)
+		setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
 	},
 
 	onWatch(block) {
