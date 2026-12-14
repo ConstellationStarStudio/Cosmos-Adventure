@@ -23,43 +23,43 @@
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§c§o§a§l§_§g§e§n§e§r§a§t§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:coal_generator') = $ct))",
             "$screen_content": "coal_generator.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§e§n§e§r§g§y§_§s§t§o§r§a§g§e§_§m§o§d§u§l§e') = $ct))",
+            "requires": "(not (($ct - 'cosmos:energy_storage_module') = $ct))",
             "$screen_content": "energy_storage.module_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§e§n§e§r§g§y§_§s§t§o§r§a§g§e§_§c§l§u§s§t§e§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:energy_storage_cluster') = $ct))",
             "$screen_content": "energy_storage.cluster_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§c§o§m§p§r§e§s§s§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:compressor') = $ct))",
             "$screen_content": "compressor.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§c§i§r§c§u§i§t§_§f§a§b§r§i§c§a§t§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:circuit_fabricator') = $ct))",
             "$screen_content": "circuit_fabricator.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§e§l§e§c§t§r§i§c§_§c§o§m§p§r§e§s§s§o§r') = $ct))",
-            "$screen_content": "electric_compressor.standart_interface",
+            "requires": "(not (($ct - 'cosmos:electric_compressor') = $ct))",
+            "$screen_content": "electric_compressor.standard_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§a§d§v§a§n§c§e§d§_§c§o§m§p§r§e§s§s§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:advanced_compressor') = $ct))",
             "$screen_content": "electric_compressor.advanced_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
@@ -77,67 +77,67 @@
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§f§u§e§l§_§l§o§a§d§e§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:fuel_loader') = $ct))",
             "$screen_content": "fuel_loader.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§o§x§y§g§e§n§_§c§o§l§l§e§c§t§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:oxygen_collector') = $ct))",
             "$screen_content": "oxygen_collector.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§o§x§y§g§e§n§_§c§o§m§p§r§e§s§s§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:oxygen_compressor') = $ct))",
             "$screen_content": "oxygen_compressor.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§o§x§y§g§e§n§_§d§e§c§o§m§p§r§e§s§s§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:oxygen_decompressor') = $ct))",
             "$screen_content": "oxygen_decompressor.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§w§a§t§e§r§_§e§l§e§c§t§r§o§l§y§z§e§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:water_electrolyzer') = $ct))",
             "$screen_content": "water_electrolyzer.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§g§a§s§_§l§i§q§u§e§f§i§e§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:gas_liquefier') = $ct))",
             "$screen_content": "gas_liquefier.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§e§l§e§c§t§r§i§c§_§f§u§r§n§a§c§e') = $ct))",
+            "requires": "(not (($ct - 'cosmos:electric_furnace') = $ct))",
             "$screen_content": "electric_furnace.furnace_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§e§l§e§c§t§r§i§c§_§a§r§c§_§f§u§r§n§a§c§e') = $ct))",
+            "requires": "(not (($ct - 'cosmos:electric_arc_furnace') = $ct))",
             "$screen_content": "electric_furnace.arc_furnace_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§o§x§y§g§e§n§_§d§i§s§t§r§i§b§u§t§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:oxygen_distributor') = $ct))",
             "$screen_content": "oxygen_distributor.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§o§x§y§g§e§n§_§s§t§o§r§a§g§e') = $ct))",
+            "requires": "(not (($ct - 'cosmos:oxygen_storage_module') = $ct))",
             "$screen_content": "oxygen_storage.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§d§e§c§o§n§s§t§r§u§c§t§o§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:deconstructor') = $ct))",
             "$screen_content": "deconstructor.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
@@ -199,19 +199,19 @@
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§b§a§s§i§c§_§s§o§l§a§r§_§p§a§n§e§l') = $ct))",
+            "requires": "(not (($ct - 'cosmos:basic_solar_panel') = $ct))",
             "$screen_content": "solar_panel.standart_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§a§d§v§a§n§c§e§d§_§s§o§l§a§r§_§p§a§n§e§l') = $ct))",
+            "requires": "(not (($ct - 'cosmos:advanced_solar_panel') = $ct))",
             "$screen_content": "solar_panel.advanced_interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
-            "requires": "(not (($ct - '§m§e§t§h§a§n§e§_§s§y§n§t§h§e§s§i§z§e§r') = $ct))",
+            "requires": "(not (($ct - 'cosmos:methane_synthesizer') = $ct))",
             "$screen_content": "methane_synthesizer.interface",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4

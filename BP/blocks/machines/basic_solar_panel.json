@@ -20,7 +20,7 @@
         "dynamic_properties": true,
         "container": {
           "slot_count": 7,
-          "title": "§b§a§s§i§c§_§s§o§l§a§r§_§p§a§n§e§l"
+          "title": "cosmos:basic_solar_panel"
         }
       },
       "cosmos:machine": {},

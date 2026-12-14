@@ -20,7 +20,7 @@
       "dynamic_properties": true,
       "container": {
         "slot_count": 17,
-        "title": "§e§l§e§c§t§r§i§c§_§c§o§m§p§r§e§s§s§o§r"
+        "title": "cosmos:electric_compressor"
       }
     },
     "minecraft:destructible_by_explosion": false,

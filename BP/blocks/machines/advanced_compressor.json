@@ -21,7 +21,7 @@
         "dynamic_properties": true,
         "container": {
           "slot_count": 17,
-          "title": "§a§d§v§a§n§c§e§d§_§c§o§m§p§r§e§s§s§o§r"
+          "title": "cosmos:advanced_compressor"
         }
       },
       "cosmos:machine": {},

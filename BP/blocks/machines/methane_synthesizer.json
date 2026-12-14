@@ -20,7 +20,7 @@
         "dynamic_properties": true,
         "container": {
           "slot_count": 11,
-          "title": "§m§e§t§h§a§n§e§_§s§y§n§t§h§e§s§i§z§e§r"
+          "title": "cosmos:methane_synthesizer"
         }
       },
       "cosmos:machine": {},

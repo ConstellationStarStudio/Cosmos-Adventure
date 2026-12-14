@@ -20,7 +20,7 @@
         "dynamic_properties": true,
         "container": {
           "slot_count": 3,
-          "title": "§o§x§y§g§e§n§_§s§t§o§r§a§g§e"
+          "title": "cosmos:oxygen_storage_module"
         }
       },
       "cosmos:machine": {},

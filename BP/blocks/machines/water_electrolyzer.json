@@ -20,7 +20,7 @@
         "dynamic_properties": true,
         "container": {
           "slot_count": 10,
-          "title": "§w§a§t§e§r§_§e§l§e§c§t§r§o§l§y§z§e§r"
+          "title": "cosmos:water_electrolyzer"
         }
       },
       "cosmos:machine": {},

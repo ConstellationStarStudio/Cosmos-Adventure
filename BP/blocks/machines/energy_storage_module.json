@@ -24,7 +24,7 @@
 			"dynamic_properties": true,
 			"container": {
 			"slot_count": 5,
-			"title": "§e§n§e§r§g§y§_§s§t§o§r§a§g§e§_§m§o§d§u§l§e"
+			"title": "cosmos:energy_storage_module"
 			}
 		},
 		"cosmos:machine": {},

@@ -20,7 +20,7 @@
       "dynamic_properties": true,
       "container": {
         "slot_count": 14,
-        "title": "§d§e§c§o§n§s§t§r§u§c§t§o§r"
+        "title": "cosmos:deconstructor"
       }
     },
     "cosmos:machine": {},

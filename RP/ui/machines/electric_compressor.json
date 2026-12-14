@@ -1,7 +1,7 @@
 {
     "namespace": "electric_compressor",
 
-	"standart_interface@electric_compressor.interface": {
+	"standard_interface@electric_compressor.interface": {
 		"$title": "Electric Compressor"
     },
     "advanced_interface@electric_compressor.interface": {
