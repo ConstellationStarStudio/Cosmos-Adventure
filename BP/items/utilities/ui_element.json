@@ -8,11 +8,10 @@
            }
       },
       "components": {
-         "minecraft:display_name": {
-            "value": "§."
-         },
          "minecraft:icon": "none",
          // "minecraft:icon": "clock_item", // DEBUG
+         "minecraft:display_name": { "value": "§." },
+         "minecraft:tags": { "tags": ["cosmos:technical_item"] },
          "minecraft:max_stack_size": 1,
          "minecraft:durability": {
             "max_durability": 1000

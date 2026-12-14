@@ -57,7 +57,7 @@ world.beforeEvents.entityItemPickup.subscribe(event => {
     const entity = event.item // get the item entity
     if (entity?.typeId != "minecraft:item" || !entity.isValid) return // check if the entity is an item
     const item = entity.getComponent("minecraft:item")?.itemStack // convert the entity into an item stack
-    if (["cosmos:ui_button", "cosmos:ui"].includes(item?.typeId)) event.cancel = true // cancel the pickup event if that item is a ui button
+    if (item?.hasTag("cosmos:technical_item")) event.cancel = true // cancel the pickup event if that item is a ui button
 })
 
 // to remove the 'Has Custom Properties' text from UI buttons in other languages
@@ -69,7 +69,7 @@ world.afterEvents.worldLoad.subscribe(() => world.gameRules.showTags = false)
 world.afterEvents.entitySpawn.subscribe(({entity}) => {
     if (!entity.isValid || entity.typeId != "minecraft:item") return
     const item = entity.getComponent("minecraft:item").itemStack
-    if (item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button") return
+    if (!item.hasTag("cosmos:technical_item")) return
     entity.has_been_removed = true; entity.remove()
 })
 
@@ -78,7 +78,7 @@ world.beforeEvents.entityRemove.subscribe(({removedEntity}) => {
     if (removedEntity.typeId != "minecraft:item") return
     if (removedEntity.has_been_removed) return
     const item = removedEntity.getComponent("minecraft:item").itemStack
-    if (item && item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button") return
+    if (item && !item.hasTag("cosmos:technical_item")) return
     const { location, dimension } = removedEntity; location.y--
     // find the hopper and remove UI items from it
     system.run(() => {
@@ -88,7 +88,7 @@ world.beforeEvents.entityRemove.subscribe(({removedEntity}) => {
         const container = hopper.getComponent('inventory').container
         for (let i = 0; i < container.size; i++) {
             const item = container.getItem(i)
-            if (!item || (item.typeId != "cosmos:ui" && item.typeId != "cosmos:ui_button")) return
+            if (!item?.hasTag("cosmos:technical_item")) return
             container.setItem(i)
         }
     })

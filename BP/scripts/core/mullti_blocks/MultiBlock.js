@@ -76,8 +76,8 @@ export const multi_block_component = {
         const container = entity.getComponent('minecraft:inventory')?.container;
         if (container) {
             for (let i = 0; i < container.size; i++) {
-                const itemId = container.getItem(i)?.typeId;
-                if (!['cosmos:ui', 'cosmos:ui_button'].includes(itemId)) continue;
+                const item = container.getItem(i);
+                if (!item?.hasTag("cosmos:technical_item")) continue;
                 container.setItem(i);
             }
         }
