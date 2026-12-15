@@ -21,7 +21,7 @@ const data = {
 	},
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	
-	onTick(block, ui_opened){
+	onTick(block){
 		const container = block.getComponent('minecraft:inventory').container
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
 		
@@ -62,13 +62,18 @@ const data = {
 			block.dimension.playSound("random.anvil_land", block.location)
 		}
 
-		save_machine_data(block, {energy, progress})
-		if((ui_opened && !compare_lists(first_values, [energy, progress])) || !container.getItem(EnergyDisplay)){
-			const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`
-			container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
-			container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / time_required) * 100)}%`, Math.round((progress / time_required) * 51))
-			container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= data.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
+		if (!compare_lists(first_values, [energy, progress])) {
+			save_machine_data(block, {energy, progress})
 		}
+	},
+
+	onWatch(_block, container, dynamics) {
+		const energy = dynamics.get("energy") ?? 0
+		const progress = dynamics.get("progress") ?? 0
+
+		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`
+		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
+		container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / time_required) * 100)}%`, Math.round((progress / time_required) * 51))
+		container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= data.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
 	}
 }; export default data
-

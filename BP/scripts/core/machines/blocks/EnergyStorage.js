@@ -1,9 +1,10 @@
 import { charge_from_machine, charge_from_battery, charge_battery } from "../../matter/electricity.js";
 import { load_machine_data, save_machine_data } from "../../../api/utils.js";
+import { get_data } from "../Machine.js";
 
 const data = {
 	energy_storage_module: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: {
 			input: "left",
 			output: "right", 
@@ -14,7 +15,7 @@ const data = {
 		ui_slots: [], // TODO: Find them
 	},
 	energy_storage_cluster: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: {
 			input: "left",
 			output: "right", 
@@ -24,12 +25,12 @@ const data = {
 		},
 		ui_slots: [], // TODO: Find them
 	}
-}
+}; export default data
 
 function onTick(block, ui_opened) {
 	// retrieve data
 	const container = block.getComponent('minecraft:inventory').container;
-	const store_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type]
+	const store_data = get_data(block)
 	const variables = load_machine_data(block);
 	let energy = variables.energy || 0;
 	let power = variables.power || 0;
@@ -46,10 +47,6 @@ function onTick(block, ui_opened) {
 	// store and display data
 
 	save_machine_data(block, {energy, power});
-	if(ui_opened|| !container.getItem(2)){
-		container.add_ui_display(2, `§r ${energy} gJ\nof ${store_data.energy.capacity} gJ`)
-	    container.add_ui_display(3, '', Math.ceil((energy/ store_data.energy.capacity) * 75 ))
-	}
 	
 	// change the block look
 	try { if (block?.typeId != "minecraft:air") {
@@ -63,4 +60,13 @@ function onTick(block, ui_opened) {
 			.withState("cosmos:full", false)
 		)
 	}} catch { null }
-}; export default data
+}
+
+function onWatch(block, container, dynamics) {
+	const store_data = get_data(block)
+
+	const energy = dynamics.get("energy") ?? 0
+
+	container.add_ui_display(2, `§r ${energy} gJ\nof ${store_data.energy.capacity} gJ`)
+	container.add_ui_display(3, '', Math.ceil((energy/ store_data.energy.capacity) * 75 ))
+}

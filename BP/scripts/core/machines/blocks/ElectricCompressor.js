@@ -2,6 +2,7 @@ import { system, ItemStack } from "@minecraft/server";
 import { compare_lists, load_machine_data, save_machine_data} from "../../../api/utils";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js"
 import { find_recipe } from "./Compressor.js";
+import { get_data } from "../Machine.js";
 
 const InputSlots = Array.from(Array(9).keys()) // 0 to 8
 const BatterySlot = 9, OutputSlots = [10, 11]
@@ -9,7 +10,7 @@ const EnergyDisplay = 12, ProgressDisplay = 13, StatusDisplay = 14
 
 const data = {
 	electric_compressor: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
 			top_input: InputSlots,
@@ -20,7 +21,7 @@ const data = {
 		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},
 	advanced_compressor: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
 			top_input: InputSlots,
@@ -30,14 +31,14 @@ const data = {
 		required_time: 120,
 		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},    
-}
+}; export default data
 
-function onTick(block, ui_opened){
+function onTick(block){
 	const container = block.getComponent('minecraft:inventory').container;
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
 
 	const variables = load_machine_data(block);
-	const compressor_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
+	const compressor_data = get_data(block)
 	//this is a tier of wires that power machine not the tier of machine itself
 	const energy_tier = dynamics.get("energy_tier")?.level ?? 1
     const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
@@ -109,12 +110,19 @@ function onTick(block, ui_opened){
 			}
 		}
 	}
-	if((ui_opened || !compare_lists(first_values, [energy, progress])) || !container.getItem(EnergyDisplay)){
+	if (!compare_lists(first_values, [energy, progress])) {
 		save_machine_data(block, {progress, energy})
-		
-		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${compressor_data.energy.capacity} gJ`
-		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / compressor_data.energy.capacity) * 55))
-		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
-		container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= compressor_data.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
 	}
-}; export default data;
+}
+
+function onWatch(block, container, dynamics) {
+	const compressor_data = get_data(block)
+
+	const energy = dynamics.get("energy") ?? 0
+	const progress = dynamics.get("progress") ?? 0
+
+	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${compressor_data.energy.capacity} gJ`
+	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / compressor_data.energy.capacity) * 55))
+	container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
+	container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= compressor_data.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
+}

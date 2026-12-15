@@ -8,7 +8,7 @@ const EnergyDisplay = 3, OilDisplay = 4, FuelDisplay = 5
 const StatusDisplay = 6, ButtonSlot = 7
 const ProcessButtonText = (state) => state ? 'Refine' : 'Stop Refining'
 
-const InitialButtonState = true
+const InitialState = true
 
 function make_smoke({dimension, x, y, z}) {
 	const flame = (X, Y, Z) => {dimension.spawnParticle('minecraft:basic_flame_particle', {x: x + X, y: y + Y, z: z + Z})}
@@ -81,26 +81,21 @@ const data = {
 		if (fuel != initial_fuel) dynamics.set("fuel", fuel)
 	},
 	onPlace(block) {
-		block.getComponent("minecraft:dynamic_properties").set('active', InitialButtonState)
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+		dynamics.set('active', InitialState)
 	},
 
 	prepareUI(block) {
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
-		const container = block.getComponent('minecraft:inventory').container
-		
-		for (const slot of data.ui_slots) container.add_ui_display(slot)
 		setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
 	},
-
-	onWatch(block) {
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
-
+	onWatch(_block, container, dynamics) {
 		const active = dynamics.get("active")
 		const energy = dynamics.get("energy") ?? 0
 		const oil = dynamics.get("oil") ?? 0
 		const fuel = dynamics.get("fuel") ?? 0
 
-		// write the status text
+		// Write the status text
 		const status = !energy ? "§4No Power"
 		: oil == 0 ? "§cNo Oil"
 		: energy < (data.energy.rate * 2) ? "§6Not Enough Power"
@@ -109,7 +104,6 @@ const data = {
 		: "§2Refining"
 
 		// UI display
-		const container = block.getComponent('minecraft:inventory').container
 		container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
 		container.add_ui_display(OilDisplay, `Oil Storage\n§eOil: ${oil} / ${data.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (data.oil.capacity / 1000)) * 38))
 		container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))

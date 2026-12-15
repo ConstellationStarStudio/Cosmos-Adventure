@@ -2,10 +2,11 @@ import { system, ItemStack } from "@minecraft/server";
 import { compare_lists, load_machine_data, save_machine_data} from "../../../api/utils";
 import recipes from "../../../recipes/electric_furnace"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
+import { get_data } from "../Machine.js";
 
 const data = {
 	electric_furnace: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 112, rate: 45 },
 		items: {
 			top_input: [0],
@@ -16,7 +17,7 @@ const data = {
 		ui_slots: [], // TODO: find them!
 	},
 	electric_arc_furnace: {
-		onTick: onTick,
+		onTick, onWatch,
 		energy: { input: "right", capacity: 25000, maxInput: 150, rate: 60 },
 		items: {
 			top_input: [0],
@@ -26,7 +27,7 @@ const data = {
 		tier: 2,
 		ui_slots: [], // TODO: find them.
 	}
-}; 
+}; export default data
 
 const double_output_items = new Set(["minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper",
 	"cosmos:raw_tin", "cosmos:raw_aluminum", "cosmos:raw_meteoric_iron",
@@ -38,12 +39,12 @@ const double_output_items = new Set(["minecraft:raw_iron", "minecraft:raw_gold",
 	"cosmos:silicon_ore", "cosmos:tin_ore", "cosmos:iron_shard"
 ])
 
-function onTick(block, ui_opened) {
+function onTick(block) {
 	const container = block.getComponent('minecraft:inventory').container;
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	const furnace_data = get_data(block)
 	
 	const variables = load_machine_data(block);
-	const furnace_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
 	let energy = variables.energy || 0
 	let progress = variables.progress || 0
 	let first_values = [energy, progress]
@@ -90,11 +91,19 @@ function onTick(block, ui_opened) {
 		if(progress > 0) progress = Math.max(progress - 1, 0);
 	}
 
-	if((ui_opened || !compare_lists(first_values, [energy, progress])) || !container.getItem(4)){
+	if (!compare_lists(first_values, [energy, progress])) {
 		save_machine_data(block, {energy, progress});
-		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${furnace_data.energy.capacity} gJ`
-		container.add_ui_display(2, energy_hover, Math.round((energy / furnace_data.energy.capacity) * 55))
-		container.add_ui_display(3, '', Math.ceil((progress / required_time) * 24))
-		container.add_ui_display(4, '§rStatus: ' + (energy <= furnace_data.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
 	}
-}; export default data;
+}
+
+function onWatch(block, container, dynamics) {
+	const furnace_data = get_data(block)
+
+	const energy = dynamics.get("energy") ?? 0
+	const progress = dynamics.get("progress") ?? 0
+	
+	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${furnace_data.energy.capacity} gJ`
+	container.add_ui_display(2, energy_hover, Math.round((energy / furnace_data.energy.capacity) * 55))
+	container.add_ui_display(3, '', Math.ceil((progress / required_time) * 24))
+	container.add_ui_display(4, '§rStatus: ' + (energy <= furnace_data.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
+}

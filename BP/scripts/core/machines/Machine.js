@@ -112,22 +112,32 @@ export const machine_component = {
 		if(machine_object.multi_block && !multi_block_machines[perm.type.id](block)){event.cancel = true; return;}
 		
 		system.run(() => {
-			if (machine_object.onPlace) machine_object.onPlace(block)
-			if (machine_object.prepareUI) machine_object.prepareUI(block)
+			// Run the initialization function
+			machine_object.onPlace?.(block)
+			// Run the common UI setup
+			const container = block.getComponent('inventory').container
+			for (const slot of machine_object.ui_slots) container.setItem(slot, new ItemStack('cosmos:ui'))
+			// Run the machine specific UI setup
+			machine_object.prepareUI?.(block)
+			// This shouldn't be here   TODO: move it to the onPlace of the machine that use this state
 			if (perm.getState("cosmos:full")) {
 				event.permutationToPlace = perm.withState("cosmos:full", false);
 			}
-			attach_to_wires(block);
-			attach_pipes(block)
+			// Connect to Wires and Pipes
+			attach_to_wires(block), attach_pipes(block)
 		});
 	},
-	onTick(event){
-		const { block } = event;
-		const machine_name = block.getComponent('cosmos:machine').customComponentParameters.params.type;
-		const machine_object = machines[machine_name];
-		if (!machine_object) return
-		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui");
-		machine_object.onTick(event.block, ui_opened);
+	onTick({ block }){
+		// Get the machine component of the machine in this current tick
+		const machine_type = block.getComponent('cosmos:machine')?.customComponentParameters.params.type
+		// Skip if the block is no longer a machine (was broken at the start of the tick)
+		if (!machine_type) return
+		const machine_object = machines[machine_type]
+		// Legacy code: TODO: Remove before merge
+		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui")
+		// Run tick the machine block
+		machine_object.onTick(block, ui_opened)
+		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},
 	onPlayerBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
@@ -160,30 +170,32 @@ export const machine_component = {
 }
 
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
-	const machine_name = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines[machine_name]
+	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
+	const machine_object = machines[machine_type]
 	const player = openSource.entity
 	const machine_hash = hash_block(block)
 	
-	// Old System
+	// Old System // TODO: Remove
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	const container = block.getComponent('minecraft:inventory').container
 	let active_ui = dynamics.get("active_ui");
 	active_ui = active_ui ? active_ui + 1: 1;
 	dynamics.set("active_ui", active_ui);
 
 	// New System
 	if (player) if (!watched_machines.has(machine_hash)) {
-		machine_object.onOpen?.(block)
 		const runtime = { players: new Set([player.id]) }
 		if (machine_object.onWatch) runtime.run = system.runInterval(() => {
-			if (block?.getComponent('cosmos:machine').customComponentParameters.params.type == machine_name) machine_object.onWatch(block)
+			const machine_component = block?.getComponent('cosmos:machine')
+			if (!machine_component) return // block is unloaded or the block broke
+			machine_object.onWatch(block, container, dynamics)
 		}, 1),
 		watched_machines.set(machine_hash, runtime)
 	} else watched_machines.get(machine_hash).players.add(player.id)
 }, { blockFilter: { includeTags: [ "machine" ] } })
 
 world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {	
-	// Old System
+	// Old System // TODO: Remove
 	const dynamics = block.getComponent("minecraft:dynamic_properties")
 	let active_ui = dynamics?.get("active_ui");
 	if(active_ui === undefined) return;

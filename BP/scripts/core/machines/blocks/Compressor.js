@@ -25,7 +25,7 @@ const data = {
 	},
 	ui_slots: [BurnDisplay, ProgressDisplay, StatusDisplay],
 
-	onTick(block, ui_opened) {
+	onTick(block) {
 		const container = block.getComponent('minecraft:inventory').container;
 		const items = InputSlots.map(slot => container.getItem(slot))
 		const ingredients = items.map(item => item?.typeId).filter(i => i).sort()
@@ -65,11 +65,18 @@ const data = {
 			else container.setItem(OutputSlot, new ItemStack(recipe))
 		}
 
-		save_machine_data(block, {progress, burnDuration, burnTime})
-		if((ui_opened && !compare_lists(first_values, [burnTime, burnDuration, progress])) || !container.getItem(BurnDisplay)){
-			container.add_ui_display(BurnDisplay, '', Math.round((burnTime / burnDuration) * 13))
-			container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
-			container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
+		if (!compare_lists(first_values, [burnTime, burnDuration, progress])) {
+			save_machine_data(block, {progress, burnDuration, burnTime})
 		}
+	},
+
+	onWatch(_block, container, dynamics) {
+		const burnTime = dynamics.get("burnTime") ?? 0
+		const burnDuration = dynamics.get("burnDuration") ?? 0
+		const progress = dynamics.get("progress") ?? 0
+
+		container.add_ui_display(BurnDisplay, '', Math.round((burnTime / burnDuration) * 13))
+		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
+		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
 	}
 }; export default data

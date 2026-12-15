@@ -8,12 +8,12 @@ const FuelSlot = 0, StatusDisplay = 1
 const data = {
 	energy: { output: "right", maxPower: 120 },
 	items: {
-		top_input: [0],
-		side_input: [0],
+		top_input: [FuelSlot],
+		side_input: [FuelSlot],
 	},
 	ui_slots: [StatusDisplay],
 
-	onTick(block, ui_opened) {
+	onTick(block) {
 		const container = block.getComponent('minecraft:inventory').container
 		const fuel = container.getItem(FuelSlot)
 		const variables = load_machine_data(block);
@@ -37,10 +37,16 @@ const data = {
 		if (burnTime === 0 && system.currentTick % 3 === 0 && power > 0) power--
 
 		// Save and Update UI 
-		if ((ui_opened || !compare_lists(first_values, [burnTime, heat, power])) || !container.getItem(StatusDisplay)) {
+		if (!compare_lists(first_values, [burnTime, heat, power])) {
 			save_machine_data(block, { burnTime, heat, power })
-			const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
-			container.add_ui_display(StatusDisplay, display_text)
 		}
+	},
+
+	onWatch(_block, container, dynamics) {
+		const heat = dynamics.get("heat") ?? 0
+		const power = dynamics.get("power") ?? 0
+
+		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
+		container.add_ui_display(StatusDisplay, display_text)
 	}
 }; export default data
