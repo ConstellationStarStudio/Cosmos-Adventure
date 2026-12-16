@@ -31,12 +31,13 @@ const data = {
 		const has_space = !output_item || (recipe && output_item.typeId == recipe.item && recipe.amount + output_item.amount <= 64)
 		const has_ingredients = compare_lists(materials.map(i=> i?.typeId), IngredientTypes)
 
-		const variables = load_machine_data(block)
-		const energy_tier = dynamics.get("energy_tier")?.level ?? 1
-		let energy = variables.energy || 0
-		let progress = variables.progress || 0
+		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1;
+		
+		let energy = dynamics.get("energy") ?? 0
+		let progress = dynamics.get("progress") ?? 0
 
-		let first_values = [energy, progress]
+		const initial_energy = energy
+		const initial_progress = progress
 		
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot)
@@ -62,18 +63,20 @@ const data = {
 			block.dimension.playSound("random.anvil_land", block.location)
 		}
 
-		if (!compare_lists(first_values, [energy, progress])) {
-			save_machine_data(block, {energy, progress})
-		}
+		if (energy != initial_energy) dynamics.set('energy', energy)
+		if (progress != initial_progress) dynamics.set('progress', progress)
 	},
 
-	onWatch(_block, container, dynamics) {
+	onWatch(block, container, dynamics) {
 		const energy = dynamics.get("energy") ?? 0
 		const progress = dynamics.get("progress") ?? 0
+		
+		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+		const required_time = MaxProgress / energy_tier
 
 		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`
 		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
-		container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / time_required) * 100)}%`, Math.round((progress / time_required) * 51))
+		container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / required_time) * 100)}%`, Math.round((progress / required_time) * 51))
 		container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= data.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
 	}
 }; export default data

@@ -7,6 +7,17 @@ import { hash_block } from "../../api/utils.js";
 
 const watched_machines = new Map
 const machines_breaking = new Set
+const machine_properties = {}
+
+// Cache the machine properties
+system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines)) {
+	if (!machine_object.properties) continue
+	machine_properties[machine_type] = Object.keys(machine_object.properties)
+}})
+
+// TODO: Move most machine data to the custom component parameters (do not move data slot numbers)
+// TODO: Use object parameters rather than ordered parameters: onTick({ block, container, dynamics, parameters, (the variables), (the machine object properties) })
+// TODO: Make beforeOnPlayerPlace automatically initialize the machine variables to zeros before running onPlace
 
 export const multi_block_machines = {
 	"cosmos:basic_solar_panel": setSolarPanelBlocks,
@@ -120,34 +131,58 @@ function prepare_ui(block) {
 
 export const machine_component = {
 	beforeOnPlayerPlace(event, { params: parameters }) {
-		const { block, permutationToPlace: perm } = event;
-		const machine_type = parameters.type;
-		const machine_object = machines[machine_type];
-		if(machine_object.multi_block && !multi_block_machines[perm.type.id](block)){event.cancel = true; return;}
-		
-		system.run(() => {
+		const { block, permutationToPlace: permutation } = event
+		const machine_object = machines[parameters.type]
+		if (machine_object.multi_block && !multi_block_machines[permutation.type.id](block)) { event.cancel = true; return }
+
+		// add placement restrictions or change the permutation to place
+		machine_object.beforePlace?.(event)
+		if (!event.cancel) system.run(() => {
+			// Get the block components
+			const dynamics = block.getComponent('dynamic_properties')
+			// Initialize the machine properties
+			const properties = machine_object.properties
+			if (properties) for (const property in properties) {
+				dynamics.set(property, properties[property])
+			}
 			// Run the initialization function
 			machine_object.onPlace?.(block)
 			// Run the UI setup functions
 			prepare_ui(block)
-			// This shouldn't be here   TODO: move it to the onPlace of the machine that use this state
-			if (perm.getState("cosmos:full")) {
-				event.permutationToPlace = perm.withState("cosmos:full", false);
-			}
 			// Connect to Wires and Pipes
 			attach_to_wires(block), attach_pipes(block)
 		});
 	},
-	onTick({ block }){
-		// Get the machine component of the machine in this current tick
-		const machine_type = block.getComponent('cosmos:machine')?.customComponentParameters.params.type
+	onTick({ block }, { params: parameters }){
 		// Skip if the block is no longer a machine (was broken at the start of the tick)
-		if (!machine_type) return
-		const machine_object = machines[machine_type]
-		// Legacy code: TODO: Remove before merge
-		let ui_opened = block.getComponent("minecraft:dynamic_properties")?.get("active_ui")
-		// Run tick the machine block
-		machine_object.onTick(block, ui_opened)
+		if (block.isAir) return
+		// Get the machine object
+		const machine_object = machines[parameters.type]
+
+		const container = block.getComponent('inventory').container
+		const dynamics = block.getComponent('dynamic_properties')
+
+		// Create the object this machine mutates in this tick and get the names of the properties of this object
+		const properties = {}, property_names = machine_properties[parameters.type]
+		// Get the number of properties of this object
+		const properties_length = property_names ? property_names.length : 0
+		// Allocate an array to hold the initial value for each property
+		const initial_values = property_names ? new Array(properties_length) : undefined
+		// Populate the properties object from the dynamic properties
+		for (let i = 0; i < properties_length; i++) {
+			const property = property_names[i]
+			properties[property] = initial_values[i] = dynamics.get(property)
+		}
+
+		// Tick the machine block
+		machine_object.onTick({block, container, dynamics, properties})
+
+		// Update the dynamic properties of the values that changed
+		for (let i = 0; i < properties_length; i++) {
+			const property = property_names[i], value = properties[property]
+			if (value != initial_values[i]) dynamics.set(property, value)
+		}
+
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},

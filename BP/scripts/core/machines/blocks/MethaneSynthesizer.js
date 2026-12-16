@@ -46,7 +46,7 @@ const data = {
         let can_produce = (h2, methane, co2, coal_item) => (active && h2 > 0 && methane < data.methane.capacity && (co2 > 0 || (coal_item && coal_item.typeId == "cosmos:fragmented_carbon") || coal_partial > 0));
 
         if (can_produce(h2, methane, co2, coal_item) && energy > data.energy.rate) {
-            const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+            const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
             let time = Math.max(1, 4 - energy_tier);
             if(progress <= 0){
                 progress = time;

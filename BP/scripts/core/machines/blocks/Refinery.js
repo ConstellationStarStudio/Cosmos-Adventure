@@ -2,6 +2,7 @@ import { system } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { output_fluid, load_to_item, load_from_item } from "../../matter/fluids.js";
 import { machine_buttons, setup_ui_button } from "../MachineUI.js";
+import { load_machine_data } from "../../../api/utils.js";
 
 const InputSlot = 0, BatterySlot = 1, OutputSlot = 2
 const EnergyDisplay = 3, OilDisplay = 4, FuelDisplay = 5
@@ -33,7 +34,7 @@ const data = {
 		const dynamics = block.getComponent("minecraft:dynamic_properties")
 
 		const active = dynamics.get("active")
-		const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
 
 		let energy = dynamics.get("energy") ?? 0
 		let oil = dynamics.get("oil") ?? 0

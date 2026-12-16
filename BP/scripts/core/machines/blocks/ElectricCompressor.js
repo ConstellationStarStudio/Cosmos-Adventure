@@ -40,11 +40,12 @@ function onTick(block){
 	const variables = load_machine_data(block);
 	const compressor_data = get_data(block)
 	//this is a tier of wires that power machine not the tier of machine itself
-	const energy_tier = dynamics.get("energy_tier")?.level ?? 1
+	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
     const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
 	let energy = variables.energy || 0;
 	let progress = variables.progress || 0;
 	let first_values = [energy, progress]
+
 	energy = charge_from_machine(block, energy)
 	energy = charge_from_battery(block, energy, BatterySlot);
 	if(!(system.currentTick % 80)) energy -= Math.min(1, energy)
@@ -120,6 +121,9 @@ function onWatch(block, container, dynamics) {
 
 	const energy = dynamics.get("energy") ?? 0
 	const progress = dynamics.get("progress") ?? 0
+	
+	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+    const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
 
 	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${compressor_data.energy.capacity} gJ`
 	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / compressor_data.energy.capacity) * 55))

@@ -1,16 +1,21 @@
 import { system } from "@minecraft/server";
-import { load_machine_data, save_machine_data } from "../../../api/utils.js";
 import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluids.js";
+
+const CanisterSlot = 0
+const OxygenText = 1, OxygenDisplay = 2
 
 const data = {
 	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
-	ui_slots: [], // Find them
+	ui_slots: [OxygenText, OxygenDisplay], // Find them
 
 	onTick(block, ui_opened){
-		const container = block.getComponent('minecraft:inventory').container;
-		const canister = container.getItem(0)
-		const variables = load_machine_data(block, "machine_data");
-		let o2 = variables.o2 || 0;
+		const container = block.getComponent('minecraft:inventory').container
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+
+		const canister = container.getItem(CanisterSlot)
+
+		let o2 = dynamics.get("o2") ?? 0
+		const initial_o2 = o2
 
 		o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2)[0];
 		o2 = output_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2);
@@ -31,12 +36,15 @@ const data = {
 				rate: data.o2.maxInput * 10
 			})
 		} 
+		if (o2 != initial_o2) dynamics.set("o2", o2)
+	},
+
+	onWatch(_block, container, dynamics) {
+		const o2 = dynamics.get("o2") ?? 0
 		
-		if(ui_opened || !container.getItem(1)){
-			const text_offset = (o2 < 100)? "   ": "";
-			save_machine_data(block, {o2}, "machine_data");
-			container.add_ui_display(1, text_offset + `§r${o2} of\n  ${data.o2.capacity}`)
-			container.add_ui_display(2, '', Math.ceil((o2 / data.o2.capacity) * 75 ))
-		}
+		const text_offset = (o2 < 100)? "   ": ""
+
+		container.add_ui_display(OxygenText, text_offset + `§r${o2} of\n  ${data.o2.capacity}`)
+		container.add_ui_display(OxygenDisplay, '', Math.ceil((o2 / data.o2.capacity) * 75 ))
 	}
 }; export default data

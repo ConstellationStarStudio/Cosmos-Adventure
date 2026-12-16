@@ -5,7 +5,8 @@ const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:co
 
 const FuelSlot = 0, StatusDisplay = 1
 
-const data = {
+const Machine = {
+	properties: { burnTime: 0, heat: 0, power: 0 },
 	energy: { output: "right", maxPower: 120 },
 	items: {
 		top_input: [FuelSlot],
@@ -13,33 +14,29 @@ const data = {
 	},
 	ui_slots: [StatusDisplay],
 
-	onTick(block) {
-		const container = block.getComponent('minecraft:inventory').container
+	onTick({ container, properties }) {
 		const fuel = container.getItem(FuelSlot)
-		const variables = load_machine_data(block);
 
-		let burnTime = variables.burnTime || 0
-		let heat = variables.heat || 0
-		let power = variables.power || 0
+		let { burnTime, heat, power } = properties
 
-		let first_values = [burnTime, heat, power]
-
-		if (burnTime === 0 && fuelTypes.has(fuel?.typeId)) {
-			container.setItem(0, fuel.decrementStack())
+		// Consume coal and set burnTime 
+		if (burnTime == 0 && fuelTypes.has(fuel?.typeId)) {
+			container.setItem(FuelSlot, fuel.decrementStack())
 			burnTime = fuel?.typeId === 'minecraft:coal_block' ? 3200 : 320
 		}
+
+		// BurnTime goes down every tick
 		if (burnTime > 0) burnTime--
 
 		// Adjust heat and power based on burnTime.
 		if (burnTime > 0 && heat < 100) heat++
-		if (burnTime === 0 && heat > 0 && power === 0) heat--
-		if (burnTime > 0 && heat === 100 && burnTime % 3 === 0 && power < 120) power++
-		if (burnTime === 0 && system.currentTick % 3 === 0 && power > 0) power--
+		if (burnTime == 0 && heat > 0 && power == 0) heat--
+		if (burnTime > 0 && heat == 100 && burnTime % 3 == 0 && power < 120) power++
+		if (burnTime == 0 && system.currentTick % 3 == 0 && power > 0) power--
 
-		// Save and Update UI 
-		if (!compare_lists(first_values, [burnTime, heat, power])) {
-			save_machine_data(block, { burnTime, heat, power })
-		}
+		properties.burnTime = burnTime
+		properties.heat = heat
+		properties.power = power
 	},
 
 	onWatch(_block, container, dynamics) {
@@ -49,4 +46,4 @@ const data = {
 		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
 		container.add_ui_display(StatusDisplay, display_text)
 	}
-}; export default data
+}; export default Machine
