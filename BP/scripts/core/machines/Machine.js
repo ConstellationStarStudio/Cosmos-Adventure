@@ -104,21 +104,32 @@ function hopper_interactions(block, data) {
 	;["north", "east", "south", "west"].forEach(direction => send_to_side(direction))
 }
 
+function prepare_ui(block) {
+	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
+	const machine_object = machines[machine_type]	
+	const container = block.getComponent('inventory').container
+	// Run the common UI setup
+	if (machine_object.ui_slots) for (const slot of machine_object.ui_slots) {
+		container.setItem(slot, new ItemStack('cosmos:ui'))
+	}
+	// Run the machine specific UI setup
+	if (!machine_object.prepareUI) return
+	const dynamics = block.getComponent("dynamic_properties")
+	machine_object.prepareUI(block, container, dynamics)
+}
+
 export const machine_component = {
 	beforeOnPlayerPlace(event, { params: parameters }) {
 		const { block, permutationToPlace: perm } = event;
-		const machine_name = parameters.type;
-		const machine_object = machines[machine_name];
+		const machine_type = parameters.type;
+		const machine_object = machines[machine_type];
 		if(machine_object.multi_block && !multi_block_machines[perm.type.id](block)){event.cancel = true; return;}
 		
 		system.run(() => {
 			// Run the initialization function
 			machine_object.onPlace?.(block)
-			// Run the common UI setup
-			const container = block.getComponent('inventory').container
-			for (const slot of machine_object.ui_slots) container.setItem(slot, new ItemStack('cosmos:ui'))
-			// Run the machine specific UI setup
-			machine_object.prepareUI?.(block)
+			// Run the UI setup functions
+			prepare_ui(block)
 			// This shouldn't be here   TODO: move it to the onPlace of the machine that use this state
 			if (perm.getState("cosmos:full")) {
 				event.permutationToPlace = perm.withState("cosmos:full", false);
@@ -234,7 +245,5 @@ world.afterEvents.playerCancelBreakingBlock.subscribe(({block}) => {
 	// Unmark this machine
 	machines_breaking.delete(hash_block(block))
 	// Return the UI Items
-	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines[machine_type]
-	machine_object.prepareUI(block)
+	prepare_ui(block)
 }, { blockFilter: { includeTags: ["machine"]}})

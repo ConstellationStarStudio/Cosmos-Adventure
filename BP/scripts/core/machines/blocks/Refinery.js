@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { output_fluid, load_to_item, load_from_item } from "../../matter/fluids.js";
-import { machine_buttons, setup_ui_button } from "../MachineButtons.js";
+import { machine_buttons, setup_ui_button } from "../MachineUI.js";
 
 const InputSlot = 0, BatterySlot = 1, OutputSlot = 2
 const EnergyDisplay = 3, OilDisplay = 4, FuelDisplay = 5
@@ -85,8 +85,7 @@ const data = {
 		dynamics.set('active', InitialState)
 	},
 
-	prepareUI(block) {
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
+	prepareUI(block, _container, dynamics) {
 		setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
 	},
 	onWatch(_block, container, dynamics) {

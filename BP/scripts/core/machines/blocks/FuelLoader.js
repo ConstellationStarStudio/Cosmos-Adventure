@@ -1,14 +1,16 @@
 import { system, world } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine} from "../../matter/electricity.js";
 import { load_dynamic_object, location_of_side, save_dynamic_object, load_machine_data, save_machine_data } from "../../../api/utils.js";
-import { pads, vehicles } from "../../vehicles/Vehicle.js";
+import { pads } from "../../vehicles/Vehicle.js";
 import { input_fluid, load_from_item } from "../../matter/fluids.js";
-import { machine_buttons, setup_ui_button } from "../MachineButtons"
+import { machine_buttons, setup_ui_button } from "../MachineUI.js"
 
 const InputSlot = 0, BatterySlot = 1
 const EnergyDisplay = 2, FuelDisplay = 3
 const StatusDisplay = 4, ButtonSlot = 5
 const LoadButtonText = (status) => status ? 'Stop Loading' : 'Load Fuel'
+
+const InitialState = true
 
 function get_vehicles(block) {
 	if(!block.isValid) return;
@@ -34,7 +36,7 @@ const data = {
 	fuel: { input: "left", capacity: 12000 },
 	ui_slots: [EnergyDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 
-	onTick(block, ui_opened) {
+	onTick(block) {
 		const active = block.getComponent("minecraft:dynamic_properties").get('active')
 		const container = block.getComponent('minecraft:inventory').container
 		
@@ -65,23 +67,29 @@ const data = {
 		}
 
 		save_machine_data(block, {energy, fuel, saved_vehicles})
-
-		if(ui_opened || !container.getItem(StatusDisplay)){
-			const status = fuel == 0 ? "§4No Fuel to Load"
-			: energy <= data.energy.rate ? "§4Not Enough Power"
-		    : active ? "§2Active"
-		    : "§6Ready"
-		
-		    container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
-		    container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
-		    container.add_ui_display(StatusDisplay, `§rStatus: ${status}`)
-		}
 	},
 	onPlace(block) {
-		const initial_state = true
-		block.getComponent("minecraft:dynamic_properties").set('active', initial_state)
-		setup_ui_button(block, ButtonSlot, LoadButtonText(initial_state))
-	}
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+		dynamics.set('active', InitialState)
+	},
+
+	prepareUI(block, _container, dynamics) {
+		setup_ui_button(block, ButtonSlot, LoadButtonText(dynamics.get('active')))
+	},
+	onWatch(_block, container, dynamics) {
+		const active = dynamics.get('active')
+		const energy = dynamics.get('energy') ?? 0
+		const fuel = dynamics.get('fuel') ?? 0
+
+		const status = fuel == 0 ? "§4No Fuel to Load"
+		: energy <= data.energy.rate ? "§4Not Enough Power"
+		: active ? "§2Active"
+		: "§6Ready"
+	
+		container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
+		container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
+		container.add_ui_display(StatusDisplay, `§rStatus: ${status}`)
+	},
 }; export default data
 
 const buttons = []; machine_buttons.set('cosmos:fuel_loader', buttons)

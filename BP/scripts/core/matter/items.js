@@ -7,7 +7,7 @@ import "../items/desh_pickaxe.js"
 import { world, system } from "@minecraft/server"
 import { update_battery } from "./electricity"
 import { tanks, update_tank } from "../../api/player/oxygen.js"
-import { machine_buttons } from "../machines/MachineButtons.js"
+import { click_ui_button } from "../machines/MachineUI.js"
 import { nasa_workbench_on_click } from "../blocks/nasa_workbench.js"
 
 world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, player}) => {
@@ -26,13 +26,7 @@ world.afterEvents.playerInventoryItemChange.subscribe(({itemStack:item, slot, pl
             nasa_workbench_on_click(player, item, slot, workbench_hash)
         } else player.getComponent("minecraft:inventory").container.setItem(slot)
         // the behavior of the rest of machines
-        // Using this because hoppers can pickup items faster than it takes the script to detect them
-        const machine_vec = item.getDynamicProperty('machine') // get the machine location
-        const button_slot = item.getDynamicProperty('slot') // get the slot for that button
-        if ((typeof machine_vec != 'object' && typeof machine_vec != 'string') || typeof button_slot != 'number') return // check if the button is linked to a machine
-        const machine = typeof machine_vec == "string" ? world.getEntity(machine_vec): player.dimension.getBlock(machine_vec); // get the machine
-        if (!machine || machine.isAir || !machine.isValid) return // check machine
-        machine_buttons.get(machine.typeId)[button_slot](machine, item) // run the button function
+        click_ui_button(item)
     }
     else if(item?.typeId && tanks[item.typeId] && !item?.getLore().length){
         player.getComponent("minecraft:inventory").container.setItem(slot, update_tank(item, 0));

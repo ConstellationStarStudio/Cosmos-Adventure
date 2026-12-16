@@ -1,3 +1,4 @@
+import { Block } from "@minecraft/server";
 import { compare_position, load_machine_data, save_machine_data, location_of_side } from "../../api/utils";
 import { get_data } from "../machines/Machine";
 import { get_multi_block_data } from "../mullti_blocks/MultiBlock";
@@ -68,7 +69,7 @@ export function charge_from_machine(block, energy) {
 	} return energy
 }
 export function charge_from_battery(machine, energy, slot) {
-	const data = get_data(machine) ?? get_multi_block_data(machine);
+	const data = machine instanceof Block ? get_data(machine) : get_multi_block_data(machine);
 	const container = machine.getComponent('minecraft:inventory').container
 	const battery = container.getItem(slot);
 	if (battery && energy < data.energy.capacity){

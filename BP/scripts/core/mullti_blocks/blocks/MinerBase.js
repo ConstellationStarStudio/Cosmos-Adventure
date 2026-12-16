@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { load_dynamic_object, save_dynamic_object } from "../../../api/utils.js";
-import { machine_buttons, setup_ui_button } from "../../machines/MachineButtons.js";
+import { machine_buttons, setup_ui_button } from "../../machines/MachineUI.js";
 import { reload_vehicle } from "../../vehicles/Vehicle.js";
 
 const BatterySlot = 72;

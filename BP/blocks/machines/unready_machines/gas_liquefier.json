@@ -12,19 +12,22 @@
       }
     },
     "components": {
+      // Scripts
+      "cosmos:machine": { "type": "gas_liquefier" },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,
         "container": {
-          "slot_count": 10,
-          "title": "cosmos:gas_liquefier"
+          "title": "cosmos:gas_liquefier",
+          "slot_count": 10
         }
       },
-      "cosmos:machine": {},
+      // Behaviors
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
       "minecraft:destructible_by_explosion": false,
       "minecraft:movable": { "movement_type": "immovable" },
+      // Appearance
       "minecraft:geometry": "minecraft:geometry.full_block_v1",
       "minecraft:material_instances": {
         "up": { "render_method": "opaque", "texture": "advanced_machine_blank" },
