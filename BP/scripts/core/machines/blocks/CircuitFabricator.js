@@ -12,7 +12,8 @@ const IngredientTypes = ["minecraft:diamond", "cosmos:raw_silicon", "cosmos:raw_
 
 const MaxProgress = 150
 
-const data = {
+const Machine = {
+	properties: { energy: 0, progress: 0 },
 	energy: { input: "right", capacity: 16000, maxInput: 45, rate: 20 },
 	items: {
 		top_input: [InputSlot],
@@ -21,10 +22,11 @@ const data = {
 	},
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	
-	onTick(block){
+	onTick({block, container, properties}){
 		const container = block.getComponent('minecraft:inventory').container
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
 		
+		let { energy, progress } = properties;
+
 		const materials = IngredientSlots.map(i=> container.getItem(i))
 		const [input_item, output_item] = [InputSlot, OutputSlot].map(i=> container.getItem(i))
 		const recipe = recipes.get(input_item?.typeId)
@@ -33,18 +35,13 @@ const data = {
 
 		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1;
 		
-		let energy = dynamics.get("energy") ?? 0
-		let progress = dynamics.get("progress") ?? 0
-
-		const initial_energy = energy
-		const initial_progress = progress
-		
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot)
+		
 		// increase the progress if has ingredients, the recipe matches, has space, and energy
-		if (has_ingredients && recipe && has_space && energy > data.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, data.energy.rate)
+		if (has_ingredients && recipe && has_space && energy > Machine.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, Machine.energy.rate)
 		// regress the progress if no space or no energy
-		if (progress && (!has_space || energy <= data.energy.rate)) progress--
+		if (progress && (!has_space || energy <= Machine.energy.rate)) progress--
 		// reset the progress if no ingredients or the recipe changed
 		if (progress && (!has_ingredients || !recipe)) progress = 0
 		// craft the item if progress is full
@@ -63,20 +60,20 @@ const data = {
 			block.dimension.playSound("random.anvil_land", block.location)
 		}
 
-		if (energy != initial_energy) dynamics.set('energy', energy)
-		if (progress != initial_progress) dynamics.set('progress', progress)
+		properties.energy = energy;
+		properties.progress = progress;
 	},
 
-	onWatch(block, container, dynamics) {
+	onWatch({block, container, dynamics}) {
 		const energy = dynamics.get("energy") ?? 0
 		const progress = dynamics.get("progress") ?? 0
 		
 		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
 		const required_time = MaxProgress / energy_tier
 
-		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`
-		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
+		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${Machine.energy.capacity} gJ`
+		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / Machine.energy.capacity) * 55))
 		container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / required_time) * 100)}%`, Math.round((progress / required_time) * 51))
-		container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= data.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
+		container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= Machine.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
 	}
-}; export default data
+}; export default Machine

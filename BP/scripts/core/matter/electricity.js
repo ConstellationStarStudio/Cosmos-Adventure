@@ -37,16 +37,17 @@ export function charge_from_machine(block, energy) {
 			if(outputs?.length > 0 && data.energy.output && get_data(input_machine).energy.input && outputs.every(element => compare_position(input_vector[0], element[0]))){
 				continue;
 			}
-			let dynamic_object = load_machine_data(input_machine);
-			let power = dynamic_object.power ?? 0;
+			let dynamics = input_machine.getComponent("minecraft:dynamic_properties")
+			let power = dynamics.get("power");
+			let input_energy = dynamics.get("energy")
 			
 			power = (inputs.length > 0) ? Math.floor(power/inputs.length) : power;
 			const space = data.energy.capacity - energy
 			if (power > 0){ 
 				energy += Math.min(data.energy.maxInput, power, space);
-				if(dynamic_object.energy){ 
-					dynamic_object.energy -= Math.min(data.energy.maxInput, power, space);
-					save_machine_data(input_machine, dynamic_object);
+				if(input_energy){ 
+					input_energy -= Math.min(data.energy.maxInput, power, space);
+					dynamics.set("energy", input_energy)
 				}
 			}
 		}
@@ -55,15 +56,17 @@ export function charge_from_machine(block, energy) {
 		const input_machine = block.dimension.getBlock(input_location);
 		if(!input_machine || input_machine.isAir || !input_machine.hasTag("has_power_output")) return energy;
 		const input_data = get_data(input_machine);
-		let dynamic_object = load_machine_data(input_machine);
-		const power = dynamic_object.power ?? 0
+		let dynamics = input_machine.getComponent("minecraft:dynamic_properties");
+		let power = dynamics.get("power");
+		let input_energy = dynamics.get("energy");
+		
 		const space = data.energy.capacity - energy
 		const io = location_of_side(input_machine, input_data.energy.output)
 		if (compare_position(block.location, io) && power > 0) {
 			energy += Math.min(data.energy.maxInput, power, space)
-			if (input_data.energy) {
-				dynamic_object.energy -= Math.min(data.energy.maxInput, power, space);
-				save_machine_data(input_machine, dynamic_object)
+			if(input_energy) {
+				input_energy -= Math.min(data.energy.maxInput, power, space);
+				dynamics.set("energy", input_energy);
 			}
 		}
 	} return energy
