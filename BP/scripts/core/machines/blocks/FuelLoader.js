@@ -37,14 +37,12 @@ const data = {
 	fuel: { input: "left", capacity: 12000 },
 	ui_slots: [EnergyDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 
-	onTick({block}) {
-		const active = block.getComponent("minecraft:dynamic_properties").get('active')
-		const container = block.getComponent('minecraft:inventory').container
+	onTick({block, properties, container}) {
+		const active = properties.active
+		let { energy, fuel } = properties
 		
 		const variables = load_machine_data(block);
 		let saved_vehicles = variables.saved_vehicles ?? [];
-		let energy = variables.energy ?? 0
-		let fuel = variables.fuel ?? 0
 		
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot)
@@ -67,7 +65,10 @@ const data = {
 			})
 		}
 
-		save_machine_data(block, {energy, fuel, saved_vehicles})
+		save_machine_data(block, {saved_vehicles})
+
+		properties.energy = energy
+		properties.fuel = fuel
 	},
 
 	prepareUI(block, _container, dynamics) {

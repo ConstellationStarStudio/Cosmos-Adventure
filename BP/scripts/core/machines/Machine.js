@@ -158,6 +158,7 @@ export const machine_component = {
 		if (block.isAir) return
 		// Get the machine object
 		const machine_object = machines[parameters.type]
+		const block_hash = hash_block(block)
 
 		const container = block.getComponent('inventory').container
 		const dynamics = block.getComponent('dynamic_properties')
@@ -184,7 +185,7 @@ export const machine_component = {
 		}
 
 		// Run the UI loop
-		if (watched_machines.has(hash_block(block))) machine_object.onWatch(({block, container, dynamics, properties}))
+		if (watched_machines.has(block_hash)) machine_object.onWatch(({block, container, dynamics, properties}))
 
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
