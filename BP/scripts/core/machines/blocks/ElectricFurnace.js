@@ -11,7 +11,7 @@ const properties = { energy: 0, progress: 0 }
 const ui_slots = [ EnergyDisplay, ProgressDisplay, StatusDisplay ]
 
 export default {
-	electric_furnace: {
+	basic: {
 		properties, ui_slots,
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 112, rate: 45 },
@@ -22,7 +22,7 @@ export default {
 		},
 		tier: 1,
 	},
-	electric_arc_furnace: {
+	advanced: {
 		properties, ui_slots,
 		onTick, onWatch,
 		energy: { input: "right", capacity: 25000, maxInput: 150, rate: 60 },

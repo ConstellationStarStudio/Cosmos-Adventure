@@ -1,45 +1,45 @@
-import CoalGenerator from './blocks/CoalGenerator'
-import EnergyStorage from './blocks/EnergyStorage'
-import OxygenCollector from './blocks/OxygenCollector'
-import Compressor from './blocks/Compressor'
-import CircuitFabricator from './blocks/CircuitFabricator'
-import Refinery from './blocks/Refinery'
-import ElectricCompressor from './blocks/ElectricCompressor'
-import OxygenCompressor from './blocks/OxygenCompressor'
-import OxygenDecompressor from './blocks/OxygenDecompressor'
-import OxygenStorage from './blocks/OxygenStorage'
-import FuelLoader from './blocks/FuelLoader'
-import WaterElectrolyzer from './blocks/WaterElectrolyzer'
-import GasLiquefier from './blocks/GasLiquefier'
-import ElectricFurnace from './blocks/ElectricFurnace'
-import Parachest from './blocks/Parachest'
-import OxygenDistributor from './blocks/OxygenDistributor'
-import SolarPanel from './blocks/SolarPanel'
-import Deconstructor from './blocks/Deconstructor'
-import MethaneSynthesizer from './blocks/MethaneSynthesizer'
+import coal_generator from './blocks/CoalGenerator'
+import energy_storage from './blocks/EnergyStorage'
+import oxygen_collector from './blocks/OxygenCollector'
+import compressor from './blocks/Compressor'
+import circuit_fabricator from './blocks/CircuitFabricator'
+import refinery from './blocks/Refinery'
+import electric_compressor from './blocks/ElectricCompressor'
+import oxygen_compressor from './blocks/OxygenCompressor'
+import oxygen_decompressor from './blocks/OxygenDecompressor'
+import oxygen_storage_module from './blocks/OxygenStorage'
+import fuel_loader from './blocks/FuelLoader'
+import water_electrolyzer from './blocks/WaterElectrolyzer'
+import gas_liquefier from './blocks/GasLiquefier'
+import electric_furnace from './blocks/ElectricFurnace'
+import parachest from './blocks/Parachest'
+import oxygen_distributor from './blocks/OxygenDistributor'
+import basic_solar from './blocks/SolarPanel'
+import deconstructor from './blocks/Deconstructor'
+import methane_synthesizer from './blocks/MethaneSynthesizer'
 
 export default {
-	coal_generator: CoalGenerator,
-	compressor: Compressor,
-	energy_storage_module: EnergyStorage.energy_storage_module,
-	energy_storage_cluster: EnergyStorage.energy_storage_cluster,
-	electric_compressor: ElectricCompressor.electric_compressor,
-	advanced_compressor: ElectricCompressor.advanced_compressor,
-	electric_furnace: ElectricFurnace.electric_furnace,
-	electric_arc_furnace: ElectricFurnace.electric_arc_furnace,
-	basic_solar_panel: SolarPanel.basic_solar_panel,
-	advanced_solar_panel: SolarPanel.advanced_solar_panel,
-	oxygen_collector: OxygenCollector,
-	oxygen_compressor: OxygenCompressor,
-	oxygen_distributor: OxygenDistributor,
-	oxygen_decompressor: OxygenDecompressor,
-	oxygen_storage_module: OxygenStorage,
-	circuit_fabricator: CircuitFabricator,
-	refinery: Refinery,
-	fuel_loader: FuelLoader,
-	water_electrolyzer: WaterElectrolyzer,
-	gas_liquefier: GasLiquefier,
-	deconstructor: Deconstructor,
-    methane_synthesizer: MethaneSynthesizer,
-	parachest: Parachest
+	coal_generator,
+	compressor,
+	energy_storage_module: energy_storage.module,
+	energy_storage_cluster: energy_storage.cluster,
+	electric_compressor: electric_compressor.basic,
+	advanced_compressor: electric_compressor.advanced,
+	electric_furnace: electric_furnace.basic,
+	electric_arc_furnace: electric_furnace.advanced,
+	basic_solar_panel: basic_solar.basic_solar_panel,
+	advanced_solar_panel: basic_solar.advanced_solar_panel,
+	oxygen_collector,
+	oxygen_compressor,
+	oxygen_distributor,
+	oxygen_decompressor,
+	oxygen_storage_module,
+	circuit_fabricator,
+	refinery,
+	fuel_loader,
+	water_electrolyzer,
+	gas_liquefier,
+	deconstructor,
+    methane_synthesizer,
+	parachest,
 }

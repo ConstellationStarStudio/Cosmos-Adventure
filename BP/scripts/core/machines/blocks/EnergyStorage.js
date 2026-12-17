@@ -8,7 +8,7 @@ const properties = { energy: 0, power: 0 }
 const ui_slots = [EnergyText, EnergyDisplay]
 
 export default  {
-	energy_storage_module: {
+	module: {
 		onTick, beforePlace, onWatch,
 		properties, ui_slots,
 		energy: {
@@ -19,7 +19,7 @@ export default  {
 			maxInput: 750
 		},
 	},
-	energy_storage_cluster: {
+	cluster: {
 		onTick, beforePlace, onWatch,
 		properties, ui_slots,
 		energy: {

@@ -189,13 +189,17 @@ export const machine_component = {
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, object.items)
 	},
-	onBreak({ block, dimension, brokenBlockPermutation: permutation }) {
+	onBreak(event) {
+		const { block, dimension, brokenBlockPermutation: permutation } = event 
 		// Load the machine from cache
 		const machine_hash = hash_block(block)
 		const object = machines_cache.get(machine_hash).instance.object
 		// Manage wires and pipes
 		detach_wires(block);
 		detach_pipes(block, permutation, undefined, "machine");
+
+		// Run the machine finalizer function
+		object.onBreak?.(event)
 		// Manage multi-blocks
 		if (object.multi_block) multi_block_machines[permutation.type.id](block, true);
 		// Manage entities

@@ -9,7 +9,7 @@ const BatterySlot = 9, OutputSlots = [10, 11]
 const EnergyDisplay = 12, ProgressDisplay = 13, StatusDisplay = 14
 
 const data = {
-	electric_compressor: {
+	basic: {
 		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
@@ -21,7 +21,7 @@ const data = {
 		required_time: 200,
 		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},
-	advanced_compressor: {
+	advanced: {
 		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
