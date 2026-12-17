@@ -189,18 +189,18 @@ export const machine_component = {
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, object.items)
 	},
-	onBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
+	onBreak({ block, dimension, brokenBlockPermutation: permutation }) {
 		// Load the machine from cache
 		const machine_hash = hash_block(block)
 		const object = machines_cache.get(machine_hash).instance.object
 		// Manage wires and pipes
 		detach_wires(block);
-		detach_pipes(block, perm, undefined, "machine");
+		detach_pipes(block, permutation, undefined, "machine");
 		// Manage multi-blocks
-		if (object.multi_block) multi_block_machines[perm.type.id](block, true);
+		if (object.multi_block) multi_block_machines[permutation.type.id](block, true);
 		// Manage entities
 		if (object.has_entity) {
-			const entity = dimension.getEntities({type: perm.type.id, location: {
+			const entity = dimension.getEntities({type: permutation.type.id, location: {
 				x: Math.floor(block.location.x) + 0.5,
 				y: Math.floor(block.location.y) + 0.5,
 				z: Math.floor(block.location.z) + 0.5,
