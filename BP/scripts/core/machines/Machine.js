@@ -5,14 +5,6 @@ import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
 import { hash_block } from "../../api/utils.js";
 
-const watched_machines = new Map
-const machines_breaking = new Set
-const machine_properties = {}
-
-// Cache the machine properties
-system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines_objects)) {
-	machine_properties[machine_type] = Object.keys(machine_object.properties ?? [])
-}})
 
 // TODO: Move most machine data to the custom component parameters (do not move data slot numbers)
 // TODO: Use object parameters rather than ordered parameters: onTick({ block, container, dynamics, parameters, (the variables), (the machine object properties) })
@@ -26,6 +18,13 @@ export function get_data(block) {
 	return machines_objects[block.getComponent('cosmos:machine').customComponentParameters.params.type]
 }
 
+// Cache the machine properties
+const machine_properties = {}
+system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines_objects)) {
+	machine_properties[machine_type] = Object.keys(machine_object.properties ?? [])
+}})
+
+// Cache for each individual machine
 const machines_cache = new Map
 function cache_machine(block) {
 	const machine_hash = hash_block(block)
@@ -34,9 +33,9 @@ function cache_machine(block) {
 	const dynamics = block.getComponent("dynamic_properties")
 	const parameters = block.getComponent('cosmos:machine').customComponentParameters.params // declared in the blocks/.json file
 	const object = machines_objects[parameters.type] // declared in the properties of AllMachineBlocks
-	const instance = { block, container, dynamics, object, parameters, properties: {} } // passed to onTick and onWatch
+	const instance = { block, container, dynamics, object, parameters, properties: {} } // passed to onTick and onWatch of each machine
 	const initial_values = new Array(machine_properties[parameters.type].length) // for comparing dynamic properties before updating them
-	const machine_cache = { instance, machine_hash, initial_values } // passed the Machines.onTick
+	const machine_cache = { instance, initial_values, watchers: new Set } // passed the Machines.onTick
 	machines_cache.set(machine_hash, machine_cache); return machine_cache
 }
 
@@ -127,18 +126,12 @@ function hopper_interactions(block, item_slots) {
 	;["north", "east", "south", "west"].forEach(direction => send_to_side(direction))
 }
 
-function prepare_ui(block) {
-	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines_objects[machine_type]	
-	const container = block.getComponent('inventory').container
+function prepare_ui(instance) {
+	const { object, container } = instance
 	// Run the common UI setup
-	if (machine_object.ui_slots) for (const slot of machine_object.ui_slots) {
-		container.setItem(slot, new ItemStack('cosmos:ui'))
-	}
+	object.ui_slots?.forEach(slot => container.setItem(slot, new ItemStack('cosmos:ui')))
 	// Run the machine specific UI setup
-	if (!machine_object.prepareUI) return
-	const dynamics = block.getComponent("dynamic_properties")
-	machine_object.prepareUI(block, container, dynamics)
+	object.prepareUI?.(instance)
 }
 
 export const machine_component = {
@@ -150,17 +143,16 @@ export const machine_component = {
 		// add placement restrictions or change the permutation to place
 		machine_object.beforePlace?.(event)
 		if (!event.cancel) system.run(() => {
-			// Get the block components
-			const dynamics = block.getComponent('dynamic_properties')
+			const instance = cache_machine(block).instance
 			// Initialize the machine properties
 			const properties = machine_object.properties
 			if (properties) for (const property in properties) {
-				dynamics.set(property, properties[property])
+				instance.dynamics.set(property, properties[property])
 			}
 			// Run the initialization function
-			machine_object.onPlace?.(block)
+			machine_object.onPlace?.(instance)
 			// Run the UI setup functions
-			prepare_ui(block)
+			prepare_ui(instance)
 			// Connect to Wires and Pipes
 			attach_to_wires(block), attach_pipes(block)
 		});
@@ -169,7 +161,7 @@ export const machine_component = {
 		// Skip if the block is no longer a machine (was broken at the start of the tick)
 		if (block.isAir) return
 		// Load the machine instance from cache or store it if it doesn't exist
-		const { instance, machine_hash, initial_values } = cache_machine(block)
+		const { instance, initial_values, watchers } = cache_machine(block)
 		const { object, dynamics, parameters, properties } = instance
 
 		// Get the names of the properties of this object and their length
@@ -192,78 +184,69 @@ export const machine_component = {
 		}
 
 		// Tick the UI when there are players watching
-		if (watched_machines.has(machine_hash)) object.onWatch(instance)
+		if (watchers.size) object.onWatch?.(instance)
 
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, object.items)
 	},
 	onBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
+		// Load the machine from cache
+		const machine_hash = hash_block(block)
+		const object = machines_cache.get(machine_hash).instance.object
+		// Manage wires and pipes
 		detach_wires(block);
 		detach_pipes(block, perm, undefined, "machine");
-
-		const machine_name = parameters.type;
-		if(machines_objects[machine_name].multi_block) multi_block_machines[perm.type.id](block, true);
-
-		if(machines_objects[machine_name].has_entity){
-			let entity = dimension.getEntities({type: perm.type.id, location: { x: Math.floor(block.location.x) + 0.5, y: Math.floor(block.location.y) + 0.5,
+		// Manage multi-blocks
+		if (object.multi_block) multi_block_machines[perm.type.id](block, true);
+		// Manage entities
+		if (object.has_entity) {
+			const entity = dimension.getEntities({type: perm.type.id, location: {
+				x: Math.floor(block.location.x) + 0.5,
+				y: Math.floor(block.location.y) + 0.5,
 				z: Math.floor(block.location.z) + 0.5,
-			}, maxDistance: 0.5,})[0];
-			if(entity){
-				if(machines_objects[machine_name].drops_entity_items) entity.kill()
-				entity.remove();
+			}, maxDistance: 0.5 })[0];
+			if (entity) {
+				if (object.drops_entity_items) entity.kill()
+				entity.remove()
 			}
 		}
-
-		// Close the UI when the block is broken
-		const machine_hash = hash_block(block)
-		if (watched_machines.has(machine_hash)) {
-			const runtime = watched_machines.get(machine_hash)
-			if (runtime.run) system.clearRun(runtime.run)
-			watched_machines.delete(machine_hash)
-		}
-
-		machines_breaking.delete(machine_hash)
-		machines_cache.delete(hash_block(block))
+		// Delete the machine from cache
+		machines_cache.delete(machine_hash)
 	}
 }
 
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
-	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines_objects[machine_type]
-	const player = openSource.entity
-	if (!player || !machine_object.onWatch) return
-	const machine_hash = hash_block(block)
-	if (watched_machines.has(machine_hash)) watched_machines.get(machine_hash).add(player.id)
-	else watched_machines.set(machine_hash, new Set([player.id]))
+	// Get the player who opened this container
+	const player = openSource.entity; if (!player) return
+	// Add the player to the the machine watchers
+	machines_cache.get(hash_block(block))?.watchers.add(player.id)
 }, { blockFilter: { includeTags: [ "machine" ] } })
 
-world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {	
-	const machine_hash = hash_block(block)
-	if (!watched_machines.has(machine_hash)) return
-	const players_watching = watched_machines.get(machine_hash)
-	players_watching.delete(closeSource.entity?.id)
-	if (players_watching.size == 0) watched_machines.delete(machine_hash)
+world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {
+	// Get the player who closed this container
+	const player = closeSource.entity; if (!player) return
+	// Delete this player from the machine watchers
+	machines_cache.get(hash_block(block))?.watchers.delete(player.id)
 }, { blockFilter: { includeTags: ["machine"] } })
 
 world.afterEvents.playerStartBreakingBlock.subscribe(({block, blockPermutation: permutation}) => {
 	// Skip if the block is broken instantly
 	if (block.typeId != permutation.type.id) return
-	const machine_hash = hash_block(block)
-	// Skip if the machine has viewers or another player has already started breaking it
-	if (watched_machines.has(machine_hash) || machines_breaking.has(machine_hash)) return
-	// Mark this machine as being broken
-	machines_breaking.add(machine_hash)
-	// Get the machine data
-	const container = block.getComponent('inventory')?.container
-	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines_objects[machine_type]
+	// Load the machine from cache
+	const machine_cache = machines_cache.get(hash_block(block))
+	// Skip if the machine wasn't cached
+	if (!machine_cache) return
+	// Load the machine data
+	const { watchers, instance: { container, object } } = machine_cache
+	// Skip if the machine has watchers
+	if (watchers.size) return
 	// Clear the UI items
-	if (container) for (const slot of machine_object.ui_slots) container.setItem(slot)
+	object.ui_slots?.forEach(slot => container.setItem(slot))
 }, { blockFilter: { includeTags: ["machine"] }})
 
 world.afterEvents.playerCancelBreakingBlock.subscribe(({block}) => {
-	// Unmark this machine
-	machines_breaking.delete(hash_block(block))
-	// Return the UI Items
-	prepare_ui(block)
+	// Load the machine from cache
+	const machine_cache = machines_cache.get(hash_block(block))
+	// Restore the UI Items
+	if (machine_cache) prepare_ui(machine_cache.instance)
 }, { blockFilter: { includeTags: ["machine"]}})

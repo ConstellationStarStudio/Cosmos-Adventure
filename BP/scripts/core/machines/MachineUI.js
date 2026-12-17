@@ -35,11 +35,11 @@ export function click_ui_button(item) {
 
 // TODO: Replace Every container.add_ui_display with this function
 export function add_ui_display(container, slot, text, damage) {
-    const button = new ItemStack('cosmos:ui')
+    const item = new ItemStack('cosmos:ui')
     if (damage) {
-        const durability = button.getComponent('durability')
+        const durability = item.getComponent('durability')
         durability.damage = durability.maxDurability - damage
     }
-    button.nameTag = text ?? ''
-    container.setItem(slot, button)
+    item.nameTag = text ?? ''
+    container.setItem(slot, item)
 }
