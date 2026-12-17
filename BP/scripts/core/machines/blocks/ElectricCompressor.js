@@ -36,7 +36,6 @@ const data = {
 }; export default data
 
 function onTick({block, container, properties}){
-	const container = block.getComponent('minecraft:inventory').container;
 	let { energy, progress } = properties;
 
 	const compressor_data = get_data(block)
