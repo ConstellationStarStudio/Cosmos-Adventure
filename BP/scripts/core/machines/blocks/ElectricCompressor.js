@@ -35,13 +35,12 @@ const data = {
 	},    
 }; export default data
 
-function onTick({block, container, properties}){
+function onTick({block, container, properties, object}){
 	let { energy, progress } = properties;
-
-	const compressor_data = get_data(block)
+	
 	//this is a tier of wires that power machine not the tier of machine itself
 	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
-    const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
+    const required_time = Math.floor(object.required_time / (2 + energy_tier * 2));
 
 	energy = charge_from_machine(block, energy)
 	energy = charge_from_battery(block, energy, BatterySlot);
@@ -53,12 +52,12 @@ function onTick({block, container, properties}){
 	const output_items = OutputSlots.map(slot => container.getItem(slot))
 	const one_has_space = (oneItemMax) => (!output_items[0] || (output_items[0].typeId == recipe && ((oneItemMax === 64)? output_items[0].amount < oneItemMax: output_items[0].amount <= oneItemMax)))
 	const two_has_space = (twoItemMax) => (!output_items[1] || (output_items[1].typeId == recipe && ((twoItemMax === 64)? output_items[1].amount < twoItemMax: output_items[1].amount <= twoItemMax)))
-	if (energy > compressor_data.energy.rate && progress < required_time && recipe && (one_has_space(64) || two_has_space(64))) {
+	if (energy > object.energy.rate && progress < required_time && recipe && (one_has_space(64) || two_has_space(64))) {
 		progress++;
-		energy -= Math.min(compressor_data.energy.rate, energy);
+		energy -= Math.min(object.energy.rate, energy);
 	}
 
-	if ((energy < compressor_data.energy.rate || (recipe === undefined || (!one_has_space(64) && !two_has_space(64)))) && progress > 0) progress = 0;
+	if ((energy < object.energy.rate || (recipe === undefined || (!one_has_space(64) && !two_has_space(64)))) && progress > 0) progress = 0;
 	if (progress >= required_time) {
 		block.dimension.playSound("random.anvil_land", block.location)
 		progress = 0
@@ -111,19 +110,12 @@ function onTick({block, container, properties}){
 
 	properties.energy = energy;
 	properties.progress = progress;
+	properties.required_time = required_time;
 }
 
-function onWatch({block, container, dynamics}) {
-	const compressor_data = get_data(block)
-
-	const energy = dynamics.get("energy") ?? 0
-	const progress = dynamics.get("progress") ?? 0
-	
-	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
-    const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
-
-	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${compressor_data.energy.capacity} gJ`
-	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / compressor_data.energy.capacity) * 55))
+function onWatch({container, object, properties: {energy, progress, required_time}}) {
+	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
+	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
 	container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
-	container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= compressor_data.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
+	container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
 }

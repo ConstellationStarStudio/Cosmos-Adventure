@@ -1,7 +1,8 @@
 import { ItemStack } from "@minecraft/server";
-import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import recipes from "../../../recipes/circuit_fabricator.js"
-import { compare_lists, load_machine_data, save_machine_data } from "../../../api/utils.js";
+import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
+import { compare_lists, load_machine_data } from "../../../api/utils.js";
+import { add_ui_display } from "../MachineUI.js";
 
 const DiamondSlot = 0, Silicon1Slot = 1, Silicon2Slot = 2, RedstoneSlot = 3
 const InputSlot = 4, BatterySlot = 5, OutputSlot = 6
@@ -12,7 +13,7 @@ const IngredientTypes = ["minecraft:diamond", "cosmos:raw_silicon", "cosmos:raw_
 
 const MaxProgress = 150
 
-const Machine = {
+export default {
 	properties: { energy: 0, progress: 0 },
 	energy: { input: "right", capacity: 16000, maxInput: 45, rate: 20 },
 	items: {
@@ -22,10 +23,8 @@ const Machine = {
 	},
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	
-	onTick({block, container, properties}){
-		const container = block.getComponent('minecraft:inventory').container
-		
-		let { energy, progress } = properties;
+	onTick({block, container, properties, object}) {		
+		let { energy, progress } = properties
 
 		const materials = IngredientSlots.map(i=> container.getItem(i))
 		const [input_item, output_item] = [InputSlot, OutputSlot].map(i=> container.getItem(i))
@@ -39,14 +38,14 @@ const Machine = {
 		energy = charge_from_battery(block, energy, BatterySlot)
 		
 		// increase the progress if has ingredients, the recipe matches, has space, and energy
-		if (has_ingredients && recipe && has_space && energy > Machine.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, Machine.energy.rate)
+		if (has_ingredients && recipe && has_space && energy > object.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, object.energy.rate)
 		// regress the progress if no space or no energy
-		if (progress && (!has_space || energy <= Machine.energy.rate)) progress--
+		if (progress && (!has_space || energy <= object.energy.rate)) progress--
 		// reset the progress if no ingredients or the recipe changed
 		if (progress && (!has_ingredients || !recipe)) progress = 0
 		// craft the item if progress is full
-		let time_required = MaxProgress / energy_tier;
-		if (progress >= time_required) {
+		let required_time = MaxProgress / energy_tier;
+		if (progress >= required_time) {
 			progress = 0
 			// decrement the input item
 			container.setItem(InputSlot, input_item.decrementStack())
@@ -62,18 +61,15 @@ const Machine = {
 
 		properties.energy = energy;
 		properties.progress = progress;
+		properties.required_time = required_time
 	},
 
-	onWatch({block, container, dynamics}) {
-		const energy = dynamics.get("energy") ?? 0
-		const progress = dynamics.get("progress") ?? 0
-		
-		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
-		const required_time = MaxProgress / energy_tier
+	onWatch({container, properties, object}) {
+		const { energy, progress, required_time } = properties
 
-		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${Machine.energy.capacity} gJ`
-		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / Machine.energy.capacity) * 55))
-		container.add_ui_display(ProgressDisplay, `Progress: ${Math.round((progress / required_time) * 100)}%`, Math.round((progress / required_time) * 51))
-		container.add_ui_display(StatusDisplay, `§r Status:\n${energy <= Machine.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
+		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
+		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+		add_ui_display(container, ProgressDisplay, `Progress: ${Math.round((progress / required_time) * 100)}%`, Math.round((progress / required_time) * 51))
+		add_ui_display(container, StatusDisplay, `§r Status:\n${energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
 	}
-}; export default Machine
+}

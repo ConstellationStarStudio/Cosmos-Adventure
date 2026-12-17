@@ -1,27 +1,28 @@
 import { system, ItemStack } from "@minecraft/server";
-import { load_machine_data, save_machine_data} from "../../../api/utils";
 import { recipes } from "../../../recipes/deconstructor.js"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
+import { add_ui_display } from "../MachineUI.js";
 
 const BatterySlot = 9, InputSlot = 10
 const EnergyDisplay = 11, ProgressDisplay = 12, StatusDisplay = 13
 
-const Machine = {
+export default {
 	properties: { energy: 0, progress: 0 },
 	energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 
-	onTick({block, container, properties}){
+	onTick({block, container, properties, object}){
 		let { energy, progress } = properties;
+
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot);
 		if(!(system.currentTick % 80)) energy -= Math.min(5, energy)
 
-		if(energy > Machine.energy.rate){
+		if (energy > object.energy.rate) {
 			let recipe_item = container.getItem(InputSlot);
 			if (recipe_item){
 				progress++;
-				energy -= Math.min(Machine.energy.rate, energy);
+				energy -= Math.min(object.energy.rate, energy);
 			}
 			else progress = 0
 
@@ -31,24 +32,23 @@ const Machine = {
 				deconstruct(recipe_item, container);
 				container.setItem(InputSlot, recipe_item.decrementStack());
 			}
-		}else if(progress > 0) progress = 0;
+		} else if (progress > 0) progress = 0;
 
 		properties.energy = energy;
 		properties.progress = progress;
 	},
 
-	onWatch({container, dynamics}) {
-		const energy = dynamics.get("energy") ?? 0
-		const progress = dynamics.get("progress") ?? 0
+	onWatch({container, properties, object}) {
+		const { energy, progress } = properties
 
-		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${Machine.energy.capacity} gJ`
-		container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / Machine.energy.capacity) * 55))
-		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / 250) * 52))
-		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Running' : '    §6Idle' }`)
+		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
+		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+		add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / 250) * 52))
+		add_ui_display(container, StatusDisplay, `§r   Status:\n${progress ? '§2Running' : '    §6Idle' }`)
 	}
-}; export default Machine
+}
 
-function deconstruct(item, container){
+function deconstruct(item, container) {
 	let pre_recipe = recipes[item.typeId];
 	if(!pre_recipe) return;
 	pre_recipe = Object.entries(pre_recipe);

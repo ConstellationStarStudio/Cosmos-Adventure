@@ -28,6 +28,7 @@ const Machine = {
 
 	onTick({block, container, properties}) {
 		let { burnTime, burnDuration, progress } = properties;
+		
 		const items = InputSlots.map(slot => container.getItem(slot))
 		const ingredients = items.map(item => item?.typeId).filter(i => i).sort()
 		const recipe = find_recipe(ingredients)
@@ -64,11 +65,7 @@ const Machine = {
 		properties.progress = progress
 	},
 
-	onWatch({container, dynamics}) {
-		const burnTime = dynamics.get("burnTime") ?? 0
-		const burnDuration = dynamics.get("burnDuration") ?? 0
-		const progress = dynamics.get("progress") ?? 0
-
+	onWatch({container, properties: {burnTime, burnDuration, progress}}) {
 		container.add_ui_display(BurnDisplay, '', Math.round((burnTime / burnDuration) * 13))
 		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
 		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)

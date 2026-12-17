@@ -76,7 +76,7 @@ export default{
    "minecraft:spruce_log": "minecraft:charcoal",
    "minecraft:mangrove_leaves": "minecraft:leaf_litter",
    "minecraft:mangrove_wood": "minecraft:charcoal",
-   "minecraft:muttonRaw": "minecraft:muttonCooked",
+   "minecraft:mutton": "minecraft:cooked_mutton",
    "minecraft:netherrack": "minecraft:netherbrick",
    "minecraft:nether_gold_ore": "minecraft:gold_ingot",
    "minecraft:oak_leaves": "minecraft:leaf_litter",

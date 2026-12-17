@@ -1,5 +1,4 @@
 import { system } from "@minecraft/server";
-import { compare_lists, load_dynamic_object, load_machine_data, save_dynamic_object, save_machine_data } from "../../../api/utils";
 
 const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:coal_block"]);
 
@@ -15,11 +14,10 @@ const Machine = {
 	ui_slots: [StatusDisplay],
 
 	onTick({container, properties}) {
-		const fuel = container.getItem(FuelSlot)
-
 		let { burnTime, heat, power } = properties
 
 		// Consume coal and set burnTime 
+		const fuel = container.getItem(FuelSlot)
 		if (burnTime == 0 && fuelTypes.has(fuel?.typeId)) {
 			container.setItem(FuelSlot, fuel.decrementStack())
 			burnTime = fuel?.typeId === 'minecraft:coal_block' ? 3200 : 320
