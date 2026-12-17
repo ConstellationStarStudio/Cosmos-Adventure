@@ -218,23 +218,23 @@ export const machine_component = {
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
 	const machine_object = machines[machine_type]
-	const player = openSource.entity
+	const player = openSource.entity; if (!player) return
 	const machine_hash = hash_block(block)
 	
-	// Old System // TODO: Remove
-	const dynamics = block.getComponent("minecraft:dynamic_properties")
-	const container = block.getComponent('minecraft:inventory').container
-	let active_ui = dynamics.get("active_ui");
-	active_ui = active_ui ? active_ui + 1: 1;
-	dynamics.set("active_ui", active_ui);
-
-	// New System
-	if (player) if (!watched_machines.has(machine_hash)) {
+	if (!watched_machines.has(machine_hash)) {
 		const runtime = { players: new Set([player.id]) }
-		if (machine_object.onWatch) runtime.run = system.runInterval(() => {
-			const machine_component = block?.getComponent('cosmos:machine')
-			if (!machine_component) return // block is unloaded or the block broke
-			machine_object.onWatch(block, container, dynamics)
+		if (!machine_object.onWatch) return
+		const container = block.getComponent('minecraft:inventory').container
+		const dynamics = block.getComponent("minecraft:dynamic_properties")
+		runtime.run = system.runInterval(() => {
+			if (!block || block.isAir) return // block is unloaded or the block broke
+			const properties = {}
+			const names = machine_properties[machine_type]
+			if (names) for (let i = 0; i < names.length; i++) {
+				const property = names[i]
+				properties[property] = dynamics.get(property)
+			}
+			machine_object.onWatch({block, container, dynamics, properties})
 		}, 1),
 		watched_machines.set(machine_hash, runtime)
 	} else watched_machines.get(machine_hash).players.add(player.id)

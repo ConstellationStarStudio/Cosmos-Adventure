@@ -14,7 +14,7 @@ const Machine = {
 	},
 	ui_slots: [StatusDisplay],
 
-	onTick({ container, properties }) {
+	onTick({container, properties}) {
 		const fuel = container.getItem(FuelSlot)
 
 		let { burnTime, heat, power } = properties
@@ -39,9 +39,8 @@ const Machine = {
 		properties.power = power
 	},
 
-	onWatch(_block, container, dynamics) {
-		const heat = dynamics.get("heat") ?? 0
-		const power = dynamics.get("power") ?? 0
+	onWatch({container, properties}) {
+		const { heat, power } = properties
 
 		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
 		container.add_ui_display(StatusDisplay, display_text)

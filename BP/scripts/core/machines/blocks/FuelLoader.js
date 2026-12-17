@@ -76,7 +76,7 @@ const data = {
 	prepareUI(block, _container, dynamics) {
 		setup_ui_button(block, ButtonSlot, LoadButtonText(dynamics.get('active')))
 	},
-	onWatch(_block, container, dynamics) {
+	onWatch({container, dynamics, properties}) {
 		const active = dynamics.get('active')
 		const energy = dynamics.get('energy') ?? 0
 		const fuel = dynamics.get('fuel') ?? 0
