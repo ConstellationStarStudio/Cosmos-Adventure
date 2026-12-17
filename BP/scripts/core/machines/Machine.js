@@ -1,5 +1,5 @@
 import { world, system, ItemStack } from "@minecraft/server";
-import machines_objects from "./AllMachineBlocks";
+import machines_objects from "./MachinesIndex.js";
 import { detach_wires, attach_to_wires } from "../blocks/aluminum_wire";
 import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
@@ -32,7 +32,7 @@ function cache_machine(block) {
 	const container = block.getComponent('inventory').container
 	const dynamics = block.getComponent("dynamic_properties")
 	const parameters = block.getComponent('cosmos:machine').customComponentParameters.params // declared in the blocks/.json file
-	const object = machines_objects[parameters.type] // declared in the properties of AllMachineBlocks
+	const object = machines_objects[parameters.type] // declared in the properties of MachinesIndex
 	const instance = { block, container, dynamics, object, parameters, properties: {} } // passed to onTick and onWatch of each machine
 	const initial_values = new Array(machine_properties[parameters.type].length) // for comparing dynamic properties before updating them
 	const machine_cache = { instance, initial_values, watchers: new Set } // passed the Machines.onTick

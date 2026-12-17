@@ -1,5 +1,5 @@
 import { world, system, BlockPermutation } from "@minecraft/server"
-import machines from "../machines/AllMachineBlocks.js"
+import machines from "../machines/MachinesIndex.js"
 import { get_entity, location_of_side, compare_position, six_neighbors, save_dynamic_object, save_machine_data } from "../../api/utils.js"
 import { get_data } from "../machines/Machine.js"
 
@@ -119,11 +119,8 @@ export function machinesSearch(foundMachines, dimension){
 		
 		save_machine_data(final, element[2], "energy_tier")
 		
-		try{save_machine_data(final, finalConnectedInputSide, "input_connected_machines")}
-		catch(undefined){}
-
-		try{save_machine_data(final, finalConnectedOutputSide, "output_connected_machines")}
-		catch(undefined){}
+		try{save_machine_data(final, finalConnectedInputSide, "input_connected_machines")} catch {}
+		try{save_machine_data(final, finalConnectedOutputSide, "output_connected_machines")} catch {}
 	});
 }
 

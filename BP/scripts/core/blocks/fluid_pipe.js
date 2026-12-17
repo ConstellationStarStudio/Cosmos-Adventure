@@ -1,5 +1,5 @@
 import { world, BlockPermutation, system } from "@minecraft/server"
-import machines from "../machines/AllMachineBlocks.js"
+import machines from "../machines/MachinesIndex.js"
 import { str_pos } from "./aluminum_wire"
 import { six_neighbors } from "../../api/utils.js"
 import { get_data } from "../machines/Machine.js"

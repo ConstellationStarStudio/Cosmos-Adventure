@@ -1,6 +1,6 @@
 import { BlockStates, world, MolangVariableMap, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import machines from "../machines/AllMachineBlocks";
+import machines from "../machines/MachinesIndex.js";
 import { location_of_side } from "../../api/utils";
 
 function swap(player, block, [state, value]) {
