@@ -22,7 +22,6 @@ export function charge_from_machine(block, energy) {
 	if(energy == data.energy.capacity) return energy;
 	let machines_in_network = new MachinesInNetwork(block);
 	let connectedMachines = machines_in_network.getInputMachines();
-	const dynamics = input_machine.getComponent("dynamic_properties")
 	if (connectedMachines && connectedMachines.length > 0) {
 		let inputs = connectedMachines.filter((input) => input[1] != "input" && !compare_position(block.location, input[0]));
 		let connectedMachinesOutput; let outputs;
@@ -38,6 +37,7 @@ export function charge_from_machine(block, energy) {
 			if(outputs?.length > 0 && data.energy.output && get_data(input_machine).energy.input && outputs.every(element => compare_position(input_vector[0], element[0]))){
 				continue;
 			}
+			const dynamics = input_machine.getComponent("dynamic_properties")
 			let power = dynamics.get("power");
 			let input_energy = dynamics.get("energy")
 			
@@ -56,6 +56,7 @@ export function charge_from_machine(block, energy) {
 		const input_machine = block.dimension.getBlock(input_location);
 		if(!input_machine || input_machine.isAir || !input_machine.hasTag("has_power_output")) return energy;
 		const input_data = get_data(input_machine);
+		const dynamics = input_machine.getComponent("dynamic_properties")
 		let power = dynamics.get("power");
 		let input_energy = dynamics.get("energy");
 		

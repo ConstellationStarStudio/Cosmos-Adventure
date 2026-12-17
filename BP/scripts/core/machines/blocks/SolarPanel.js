@@ -49,53 +49,33 @@ export const solar_panel_component = {
 const BatterySlot = 0, EnergyDisplay = 1, SolarStrengthDisplay = 2, GeneratedEnergyDisplay = 3;
 const StatusDisplay = 4, EnvinromentalBoostDisplay = 5, ButtonSlot = 6;
 
-const LoadButtonText = (stopped) => stopped ? 'Enable' : 'Disable';
+const StartButtonText = (stopped) => stopped ? 'Enable' : 'Disable';
+
+const properties = { energy: 0, power: 0, solar_strength: 0 }
+const ui_slots = [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ]
+const item_slots = { top_input: [BatterySlot], side_input: [BatterySlot] }
 
 export default {
-	basic_solar_panel: {
-		properties: { energy: 0, power: 0, solar_strength: 0 },
+	basic: {
+		properties, ui_slots, items: item_slots,
+		onTick, onWatch, prepareUI, beforePlace, onBreak,
 		energy: { output: "back", capacity: 16000, maxPower: 200 },
-	    items: {
-		    top_input: [0],
-		    side_input: [0],
-	    },
 	    multi_block: true,
-		onTick, onWatch, prepareUI, beforePlace, onBreak,
+		has_entity: true,
 		tier: 1,
-		has_entity: true,
-		ui_slots: [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ],
 	},
-    advanced_solar_panel: {
-		properties: { energy: 0, power: 0, solar_strength: 0 },
-	    energy: { output: "back", capacity: 30000, maxPower: 200 },
-	    items: {
-		    top_input: [0],
-		    side_input: [0],
-	    },
-	    multi_block: true,
+    advanced: {
+		properties, ui_slots, items: item_slots,
 		onTick, onWatch, prepareUI, beforePlace, onBreak,
-		tier: 2,
+	    energy: { output: "back", capacity: 30000, maxPower: 200 },
+	    multi_block: true,
 		has_entity: true,
-		ui_slots: [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ],
+		tier: 2,
 	}
-	
-}; 
-
-function prepareUI({block, dynamics}){
-	let stopped = dynamics.get("stopped");
-	setup_ui_button(block, ButtonSlot, LoadButtonText(stopped))
-}
-
-function beforePlace(event){
-	if(!setSolarPanelBlocks(event.block)) { event.cancel = true; return }
-}
-function onBreak(event){
-	setSolarPanelBlocks(event.block, true)
 }
 function onTick({block, properties, dynamics, object}) {
 	let {energy, power, solar_strength } = properties;
-	let stopped = dynamics.get("stopped");
-	if (stopped == undefined) stopped = false;
+	let stopped = dynamics.get("stopped") ?? false;
 
 	let entity = dynamics.get("entity_id");
 	entity = entity ? world.getEntity(entity): undefined;
@@ -168,8 +148,22 @@ function onTick({block, properties, dynamics, object}) {
 	properties.generated_energy = generated_energy;
 }
 
-function onWatch({block, container, properties, dynamics, object}){
-	let {energy, power, solar_strength, solar_boost, generated_energy} = properties;
+function beforePlace(event){
+	if(!setSolarPanelBlocks(event.block)) { event.cancel = true; return }
+}
+
+function onBreak(event){
+	setSolarPanelBlocks(event.block, true)
+}
+
+
+function prepareUI({block, dynamics}){
+	const stopped = dynamics.get("stopped");
+	setup_ui_button(block, ButtonSlot, StartButtonText(stopped))
+}
+
+function onWatch({container, properties, dynamics, object}){
+	const { energy, power, solar_strength, solar_boost, generated_energy} = properties;
 	let stopped = dynamics.get("stopped");
 
 	const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
@@ -192,12 +186,13 @@ function onWatch({block, container, properties, dynamics, object}){
 	add_ui_display(container, StatusDisplay, status)
 	add_ui_display(container, EnvinromentalBoostDisplay, `§rEnvinromental Boost: ${Math.floor(Math.round((solar_boost - 1) * 1000)/10)}.0%%`)
 } 
+
 const buttons = []; 
 machine_buttons.set('cosmos:basic_solar_panel', buttons); machine_buttons.set('cosmos:advanced_solar_panel', buttons);
 buttons[ButtonSlot] = function (block, item) {
 	const container = block.getComponent('minecraft:inventory').container
 	let stopped = block.getComponent("minecraft:dynamic_properties").get('stopped');
-	item.nameTag = LoadButtonText(!stopped) // flip the button text
+	item.nameTag = StartButtonText(!stopped) // flip the button text
 	block.getComponent("minecraft:dynamic_properties").set('stopped', !stopped) // flip the machine state
 	container.setItem(ButtonSlot, item)
 }

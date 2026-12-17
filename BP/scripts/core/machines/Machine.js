@@ -127,16 +127,15 @@ function hopper_interactions(block, item_slots) {
 }
 
 function prepare_ui(instance) {
-	const { object, container } = instance
-	// Run the common UI setup
-	object.ui_slots?.forEach(slot => container.setItem(slot, new ItemStack('cosmos:ui')))
 	// Run the machine specific UI setup
-	object.prepareUI?.(instance)
+	instance.object.prepareUI?.(instance)
+	// Run onWatch once to fill the UI slots
+	instance.object.onWatch?.(instance)
 }
 
 export const machine_component = {
 	beforeOnPlayerPlace(event, { params: parameters }) {
-		const { block, permutationToPlace: permutation } = event
+		const block = event.block
 		const machine_object = machines_objects[parameters.type]
 
 		// add placement restrictions or change the permutation to place
@@ -196,7 +195,6 @@ export const machine_component = {
 		// Manage wires and pipes
 		detach_wires(block);
 		detach_pipes(block, permutation, undefined, "machine");
-
 		// Run the machine finalizer function
 		object.onBreak?.(event)
 		// Manage entities
