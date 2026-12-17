@@ -138,7 +138,6 @@ export const machine_component = {
 	beforeOnPlayerPlace(event, { params: parameters }) {
 		const { block, permutationToPlace: permutation } = event
 		const machine_object = machines_objects[parameters.type]
-		if (machine_object.multi_block && !multi_block_machines[permutation.type.id](block)) { event.cancel = true; return }
 
 		// add placement restrictions or change the permutation to place
 		machine_object.beforePlace?.(event)
@@ -200,8 +199,6 @@ export const machine_component = {
 
 		// Run the machine finalizer function
 		object.onBreak?.(event)
-		// Manage multi-blocks
-		if (object.multi_block) multi_block_machines[permutation.type.id](block, true);
 		// Manage entities
 		if (object.has_entity) {
 			const entity = dimension.getEntities({type: permutation.type.id, location: {

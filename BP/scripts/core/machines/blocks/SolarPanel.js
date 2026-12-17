@@ -1,7 +1,7 @@
 import { system, world, BlockVolume, BlockPermutation } from "@minecraft/server";
-import { load_machine_data, save_machine_data } from "../../../api/utils";
 import { remove } from "../../items/wrench";
 import { charge_battery } from "../../matter/electricity";
+import { setup_ui_button, machine_buttons, add_ui_display } from "../MachineUI";
 
 //set or destroy the solar panel blocks
 export function setSolarPanelBlocks(solar_panel, destroy = false) {
@@ -46,52 +46,64 @@ export const solar_panel_component = {
 	},
 }
 
-const data = {
+const BatterySlot = 0, EnergyDisplay = 1, SolarStrengthDisplay = 2, GeneratedEnergyDisplay = 3;
+const StatusDisplay = 4, EnvinromentalBoostDisplay = 5, ButtonSlot = 6;
+
+const LoadButtonText = (stopped) => stopped ? 'Enable' : 'Disable';
+
+export default {
 	basic_solar_panel: {
+		properties: { energy: 0, power: 0, solar_strength: 0 },
 		energy: { output: "back", capacity: 16000, maxPower: 200 },
 	    items: {
 		    top_input: [0],
 		    side_input: [0],
 	    },
 	    multi_block: true,
-		onTick: onTick,
+		onTick, onWatch, prepareUI, beforePlace, onBreak,
 		tier: 1,
 		has_entity: true,
-		ui_slots: [], // TODO: find them
+		ui_slots: [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ],
 	},
     advanced_solar_panel: {
+		properties: { energy: 0, power: 0, solar_strength: 0 },
 	    energy: { output: "back", capacity: 30000, maxPower: 200 },
 	    items: {
 		    top_input: [0],
 		    side_input: [0],
 	    },
 	    multi_block: true,
-		onTick: onTick,
+		onTick, onWatch, prepareUI, beforePlace, onBreak,
 		tier: 2,
 		has_entity: true,
-		ui_slots: [], // TODO: find them
+		ui_slots: [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ],
 	}
 	
 }; 
 
-function onTick(block, ui_opened) {
-	let dm = block.getComponent("minecraft:dynamic_properties");
-	let stopped = dm.get("stopped");
-	if (stopped == undefined) stopped = true;
-	const container = block.getComponent('minecraft:inventory').container;
-	const panel_data = data[block.getComponent('cosmos:machine').customComponentParameters.params.type];
+function prepareUI({block, dynamics}){
+	let stopped = dynamics.get("stopped");
+	setup_ui_button(block, ButtonSlot, LoadButtonText(stopped))
+}
 
-	let entity = dm.get("entity_id");
+function beforePlace(event){
+	if(!setSolarPanelBlocks(event.block)) { event.cancel = true; return }
+}
+function onBreak(event){
+	setSolarPanelBlocks(event.block, true)
+}
+function onTick({block, properties, dynamics, object}) {
+	let {energy, power, solar_strength } = properties;
+	let stopped = dynamics.get("stopped");
+	if (stopped == undefined) stopped = false;
+
+	let entity = dynamics.get("entity_id");
 	entity = entity ? world.getEntity(entity): undefined;
 	if(!entity || !entity.isValid){
 		entity = block.dimension.spawnEntity(block.typeId, block.bottomCenter());
-		dm.set("entity_id", entity.id);
+		dynamics.set("entity_id", entity.id);
 	}
 
-	const variables = load_machine_data(block);
-	let energy = variables.energy || 0;
-	let solar_strength = variables.solar_strength || 0;
-	let power = variables.power || 0;
 	let planet = block.getPlanet();
 	let solar_boost = planet ? planet.solarEnergyMultiplier : 1;
 
@@ -108,7 +120,7 @@ function onTick(block, ui_opened) {
 
 	let target_angle = 0;
 
-	if(panel_data.tier == 2){
+	if(object.tier == 2){
 		if(!is_day_time) target_angle = 257.5;
 		else if(solar_angle > 27.5 && solar_angle < 152.5) target_angle -= (target_angle - solar_angle + 12.5);
         else if (solar_angle <= 27.5 || solar_angle > 270) target_angle = 15;
@@ -143,39 +155,52 @@ function onTick(block, ui_opened) {
 	let generated_energy = 0;
 	if (!stopped) {
 		generated_energy = get_solar_energy(solar_strength, solar_angle, current_angle, solar_boost);
-		generated_energy = Math.min(panel_data.energy.maxPower, generated_energy);
-		energy = Math.min(energy + generated_energy, panel_data.energy.capacity);
-		energy = charge_battery(block, energy, 0)
+		generated_energy = Math.min(object.energy.maxPower, generated_energy);
+		energy = Math.min(energy + generated_energy, object.energy.capacity);
+		energy = charge_battery(block, energy, BatterySlot)
 	}
 
-	power = Math.min(energy, panel_data.energy.maxPower)
-	save_machine_data(block, { energy, solar_strength, power });
+	power = Math.min(energy, object.energy.maxPower)
+	properties.power = power;
+	properties.energy = energy;
+	properties.solar_strength = solar_strength;
+	properties.solar_boost = solar_boost;
+	properties.generated_energy = generated_energy;
+}
 
-	if(ui_opened || !container.getItem(1)){
-		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${panel_data.energy.capacity} gJ`
-		const is_generating = `§r${power == 0 ? 'Generating: Not Generating' : 'Generating: ' + generated_energy + ' gJ/t'}`;
-		let status = "§rStatus: ";
-		let status_info = (stopped) ? '§6Disabled' :
-		(solar_strength > 0 && solar_strength < 9) ? '§4Sun Partially Visible' :
-		(solar_strength == 9) ? '§2Collecting Energy' :
-		'§4Sun Is Not Visible';
+function onWatch({block, container, properties, dynamics, object}){
+	let {energy, power, solar_strength, solar_boost, generated_energy} = properties;
+	let stopped = dynamics.get("stopped");
 
-		status = status + status_info;
+	const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
+	const is_generating = `§r${power == 0 ? 'Generating: Not Generating' : 'Generating: ' + generated_energy + ' gJ/t'}`;
+	let status = "§rStatus: ";
+	let status_info = (stopped) ? '§6Disabled' :
+	(solar_strength > 0 && solar_strength < 9) ? '§4Sun Partially Visible' :
+	(solar_strength == 9) ? '§2Collecting Energy' :
+	'§4Sun Is Not Visible';
 
-		let solar = "Sun Visible: "
-		solar = solar + (solar_strength / 9 * 100).toFixed(1) + "%"
+	status = status + status_info;
 
-		container.add_ui_display(1, energy_hover, Math.round((energy / panel_data.energy.capacity) * 55))
-		container.add_ui_display(2, solar, solar_strength > 0 ? 55 : 0);
+	let solar = "Sun Visible: "
+	solar = solar + (solar_strength / 9 * 100).toFixed(1) + "%"
 
-		container.add_ui_display(3, is_generating)
-		container.add_ui_display(4, status)
-		container.add_ui_display(5, `§rEnvinromental Boost: ${Math.floor(Math.round((solar_boost - 1) * 1000)/10)}.0%%`)
+	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+	add_ui_display(container, SolarStrengthDisplay, solar, solar_strength > 0 ? 55 : 0);
 
-		container.add_ui_button(6, stopped ? 'Disable' : 'Enable', block, 'stopped', !stopped)
-	}
-
-}; export default data;
+	add_ui_display(container, GeneratedEnergyDisplay, is_generating)
+	add_ui_display(container, StatusDisplay, status)
+	add_ui_display(container, EnvinromentalBoostDisplay, `§rEnvinromental Boost: ${Math.floor(Math.round((solar_boost - 1) * 1000)/10)}.0%%`)
+} 
+const buttons = []; 
+machine_buttons.set('cosmos:basic_solar_panel', buttons); machine_buttons.set('cosmos:advanced_solar_panel', buttons);
+buttons[ButtonSlot] = function (block, item) {
+	const container = block.getComponent('minecraft:inventory').container
+	let stopped = block.getComponent("minecraft:dynamic_properties").get('stopped');
+	item.nameTag = LoadButtonText(!stopped) // flip the button text
+	block.getComponent("minecraft:dynamic_properties").set('stopped', !stopped) // flip the machine state
+	container.setItem(ButtonSlot, item)
+}
 
 function get_solar_energy(solar_strength, solar_angle, current_angle, boost){
 	let angles_difference = (180 - Math.abs((current_angle + 12.5) % 180 - solar_angle)) / 180;
