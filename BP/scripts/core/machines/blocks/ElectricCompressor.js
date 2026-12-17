@@ -10,6 +10,7 @@ const EnergyDisplay = 12, ProgressDisplay = 13, StatusDisplay = 14
 
 const data = {
 	electric_compressor: {
+		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
@@ -21,6 +22,7 @@ const data = {
 		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},
 	advanced_compressor: {
+		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 		items: {
@@ -33,18 +35,14 @@ const data = {
 	},    
 }; export default data
 
-function onTick(block){
+function onTick({block, container, properties}){
 	const container = block.getComponent('minecraft:inventory').container;
-	const dynamics = block.getComponent("minecraft:dynamic_properties")
+	let { energy, progress } = properties;
 
-	const variables = load_machine_data(block);
 	const compressor_data = get_data(block)
 	//this is a tier of wires that power machine not the tier of machine itself
 	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
     const required_time = Math.floor(compressor_data.required_time / (2 + energy_tier * 2));
-	let energy = variables.energy || 0;
-	let progress = variables.progress || 0;
-	let first_values = [energy, progress]
 
 	energy = charge_from_machine(block, energy)
 	energy = charge_from_battery(block, energy, BatterySlot);
@@ -111,12 +109,12 @@ function onTick(block){
 			}
 		}
 	}
-	if (!compare_lists(first_values, [energy, progress])) {
-		save_machine_data(block, {progress, energy})
-	}
+
+	properties.energy = energy;
+	properties.progress = progress;
 }
 
-function onWatch(block, container, dynamics) {
+function onWatch({block, container, dynamics}) {
 	const compressor_data = get_data(block)
 
 	const energy = dynamics.get("energy") ?? 0

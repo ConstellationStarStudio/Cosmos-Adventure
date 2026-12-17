@@ -17,7 +17,8 @@ export function find_recipe(ingredients) {
 	}
 }
 
-const data = {
+const Machine = {
+	properties: { burnTime: 0, burnDuration: 0, progress: 0 },
 	items: {
 		top_input: InputSlots,
 		side_input: [FuelSlot],
@@ -25,8 +26,8 @@ const data = {
 	},
 	ui_slots: [BurnDisplay, ProgressDisplay, StatusDisplay],
 
-	onTick(block) {
-		const container = block.getComponent('minecraft:inventory').container;
+	onTick({block, container, properties}) {
+		let { burnTime, burnDuration, progress } = properties;
 		const items = InputSlots.map(slot => container.getItem(slot))
 		const ingredients = items.map(item => item?.typeId).filter(i => i).sort()
 		const recipe = find_recipe(ingredients)
@@ -34,13 +35,6 @@ const data = {
 		const has_space = !output_item || (output_item.typeId == recipe && output_item.amount < 64)
 		const fuelItem = container.getItem(FuelSlot);
 		const isCoalBlock = fuelItem?.typeId === 'minecraft:coal_block'; 
-
-		const variables = load_machine_data(block);
-		let burnTime = variables.burnTime || 0;
-		let burnDuration = variables.burnDuration || 0;
-		let progress = variables.progress || 0;
-
-		let first_values = [burnTime, burnDuration, progress]
 
 		if (!burnTime && recipe && has_space && fuelTypes.has(fuelItem?.typeId) ) {
 			container.setItem(FuelSlot, fuelItem.decrementStack())
@@ -65,12 +59,12 @@ const data = {
 			else container.setItem(OutputSlot, new ItemStack(recipe))
 		}
 
-		if (!compare_lists(first_values, [burnTime, burnDuration, progress])) {
-			save_machine_data(block, {progress, burnDuration, burnTime})
-		}
+		properties.burnTime = burnTime
+		properties.burnDuration = burnDuration
+		properties.progress = progress
 	},
 
-	onWatch(_block, container, dynamics) {
+	onWatch({container, dynamics}) {
 		const burnTime = dynamics.get("burnTime") ?? 0
 		const burnDuration = dynamics.get("burnDuration") ?? 0
 		const progress = dynamics.get("progress") ?? 0
@@ -79,4 +73,4 @@ const data = {
 		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
 		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
 	}
-}; export default data
+}; export default Machine

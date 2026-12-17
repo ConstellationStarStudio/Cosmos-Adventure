@@ -411,6 +411,9 @@ export const recipes = {
   "minecraft:iron_trapdoor": {
     "minecraft:iron_ingot": 4
   },
+  "minecraft:iron_door": {
+    "minecraft:iron_ingot": 6
+  },
   "cosmos:isothermal_boots": {
     "cosmos:desh_ingot": 4
   },

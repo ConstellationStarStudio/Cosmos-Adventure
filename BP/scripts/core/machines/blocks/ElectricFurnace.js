@@ -4,8 +4,12 @@ import recipes from "../../../recipes/electric_furnace"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { get_data } from "../Machine.js";
 
+const InputSlot = 0, BatterySlot = 1, FirstOutputSlot = 5, SecondOutputSlot = 6
+const EnergyDisplay = 2, ProgressDisplay = 3, StatusDisplay = 4
+
 const data = {
 	electric_furnace: {
+		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 16000, maxInput: 112, rate: 45 },
 		items: {
@@ -14,9 +18,10 @@ const data = {
 			output: [5]
 		},
 		tier: 1,
-		ui_slots: [], // TODO: find them!
+		ui_slots: [ EnergyDisplay, ProgressDisplay, StatusDisplay ],
 	},
 	electric_arc_furnace: {
+		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
 		energy: { input: "right", capacity: 25000, maxInput: 150, rate: 60 },
 		items: {
@@ -25,7 +30,7 @@ const data = {
 			output: [5, 6]
 		},
 		tier: 2,
-		ui_slots: [], // TODO: find them.
+		ui_slots: [ EnergyDisplay, ProgressDisplay, StatusDisplay ],
 	}
 }; export default data
 
@@ -39,17 +44,12 @@ const double_output_items = new Set(["minecraft:raw_iron", "minecraft:raw_gold",
 	"cosmos:silicon_ore", "cosmos:tin_ore", "cosmos:iron_shard"
 ])
 
-function onTick(block) {
-	const container = block.getComponent('minecraft:inventory').container
-	const dynamics = block.getComponent("minecraft:dynamic_properties")
+function onTick({block, container, properties}) {
+	let { energy, progress } = properties;
 	const furnace_data = get_data(block)
-	
-	const variables = load_machine_data(block);
-	let energy = variables.energy || 0
-	let progress = variables.progress || 0
-	let first_values = [energy, progress]
+
 	energy = charge_from_machine(block, energy)
-	energy = charge_from_battery(block, energy, 1);
+	energy = charge_from_battery(block, energy, BatterySlot);
 
 	let required_time = (furnace_data.tier == 2)? 100: 130;
 	if(furnace_data.tier == 2){
@@ -60,9 +60,9 @@ function onTick(block) {
 	if(!(system.currentTick % 80)) energy -= Math.min(1, energy)
 
 	if(energy > furnace_data.energy.rate){
-		let input = container.getItem(0);
-		let outputs = [container.getItem(5)];
-		if(furnace_data.tier == 2 && double_output_items.has(input?.typeId)) outputs.push(container.getItem(6));
+		let input = container.getItem(InputSlot);
+		let outputs = [container.getItem(FirstOutputSlot)];
+		if(furnace_data.tier == 2 && double_output_items.has(input?.typeId)) outputs.push(container.getItem(SecondOutputSlot));
 		let outputId = recipes[input?.typeId];
 
 		let condition = false;
@@ -77,7 +77,7 @@ function onTick(block) {
 				energy = Math.max(0, energy - furnace_data.energy.rate);
 			}else{
 				progress = 0;
-				container.setItem(0, input.decrementStack());
+				container.setItem(InputSlot, input.decrementStack());
 			    for(let [index, output] of outputs.entries()){
 					output = (output)? output.incrementStack():
 				    new ItemStack(outputId);
@@ -91,19 +91,24 @@ function onTick(block) {
 		if(progress > 0) progress = Math.max(progress - 1, 0);
 	}
 
-	if (!compare_lists(first_values, [energy, progress])) {
-		save_machine_data(block, {energy, progress});
-	}
+    properties.energy = energy;
+	properties.progress = progress;
 }
 
-function onWatch(block, container, dynamics) {
+function onWatch({block, container, dynamics}) {
 	const furnace_data = get_data(block)
 
 	const energy = dynamics.get("energy") ?? 0
 	const progress = dynamics.get("progress") ?? 0
+
+	let required_time = (furnace_data.tier == 2)? 100: 130;
+	if(furnace_data.tier == 2){
+		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+		required_time = Math.floor(required_time / 2 / energy_tier)
+	}
 	
 	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${furnace_data.energy.capacity} gJ`
-	container.add_ui_display(2, energy_hover, Math.round((energy / furnace_data.energy.capacity) * 55))
-	container.add_ui_display(3, '', Math.ceil((progress / required_time) * 24))
-	container.add_ui_display(4, '§rStatus: ' + (energy <= furnace_data.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
+	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / furnace_data.energy.capacity) * 55))
+	container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / required_time) * 24))
+	container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= furnace_data.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
 }
