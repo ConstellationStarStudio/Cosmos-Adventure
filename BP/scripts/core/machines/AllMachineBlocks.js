@@ -18,7 +18,7 @@ import SolarPanel from './blocks/SolarPanel'
 import Deconstructor from './blocks/Deconstructor'
 import MethaneSynthesizer from './blocks/MethaneSynthesizer'
 
-const AllMachines = {
+export default {
 	coal_generator: CoalGenerator,
 	compressor: Compressor,
 	energy_storage_module: EnergyStorage.energy_storage_module,
@@ -43,4 +43,3 @@ const AllMachines = {
     methane_synthesizer: MethaneSynthesizer,
 	parachest: Parachest
 }
-export default AllMachines

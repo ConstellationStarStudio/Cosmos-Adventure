@@ -11,8 +11,7 @@ const machine_properties = {}
 
 // Cache the machine properties
 system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines_objects)) {
-	if (!machine_object.properties) continue
-	machine_properties[machine_type] = Object.keys(machine_object.properties)
+	machine_properties[machine_type] = Object.keys(machine_object.properties ?? [])
 }})
 
 // TODO: Move most machine data to the custom component parameters (do not move data slot numbers)
@@ -29,27 +28,29 @@ export function get_data(block) {
 
 const machines_cache = new Map
 function cache_machine(block) {
-	const hash = hash_block(block)
-	if (machines_cache.has(hash)) return machines_cache.get(hash)
+	const machine_hash = hash_block(block)
+	if (machines_cache.has(machine_hash)) return machines_cache.get(machine_hash) // get the from cache if it exists
 	const container = block.getComponent('inventory').container
 	const dynamics = block.getComponent("dynamic_properties")
-	const properties = {}
-	const instance = { container, dynamics, properties }
-	machines_cache.set(hash, instance)
-	return instance
+	const parameters = block.getComponent('cosmos:machine').customComponentParameters.params // declared in the blocks/.json file
+	const object = machines_objects[parameters.type] // declared in the properties of AllMachineBlocks
+	const instance = { block, container, dynamics, object, parameters, properties: {} } // passed to onTick and onWatch
+	const initial_values = new Array(machine_properties[parameters.type].length) // for comparing dynamic properties before updating them
+	const machine_cache = { instance, machine_hash, initial_values } // passed the Machines.onTick
+	machines_cache.set(machine_hash, machine_cache); return machine_cache
 }
 
-function hopper_interactions(block, data) {
+function hopper_interactions(block, item_slots) {
 	;(()=>{ // drain items out of the output slots
 		let hopper; try { hopper = block.below()} catch {} // makes sure it doesn't try pick a block below the world bottom 
 		if (hopper?.typeId != "minecraft:hopper") return // it's a hopper
 		if (hopper.permutation.getState("toggle_bit")) return // hopper isn't locked
-		if (!data.items?.output) return // the machine has items and outputs
+		if (!item_slots?.output) return // the machine has items and outputs
 
 		// get the outputs of the machine
 		const machine_container = block.getComponent("inventory").container
 		const hopper_container = hopper.getComponent("inventory").container
-		const outputs = data.items.output.map(i => ({slot: i, item: machine_container.getItem(i)}))
+		const outputs = item_slots.output.map(i => ({slot: i, item: machine_container.getItem(i)}))
 
 		// find the first output slot that isn't empty
 		const first_output = outputs.find(output => output.item)
@@ -68,7 +69,7 @@ function hopper_interactions(block, data) {
 		if (hopper?.typeId != "minecraft:hopper") return // it's a hopper
 		if (hopper.permutation.getState("toggle_bit")) return // not a locked hopper
 		if (hopper.permutation.getState("facing_direction") != 0) return // hopper is pointing down down
-		if (!data.items.top_input) return // the machine has inputs
+		if (!item_slots.top_input) return // the machine has inputs
 
 		// get the first item in the hopper
 		const hopper_container = hopper.getComponent("inventory").container
@@ -79,7 +80,7 @@ function hopper_interactions(block, data) {
 		
 		// get the inputs of the machine
 		const machine_container = block.getComponent("inventory").container
-		const inputs = data.items.top_input.map(i => ({slot: i, item: machine_container.getItem(i)}))
+		const inputs = item_slots.top_input.map(i => ({slot: i, item: machine_container.getItem(i)}))
 
 		// check if the machine inputs have space
 		let receiving_slot
@@ -98,7 +99,7 @@ function hopper_interactions(block, data) {
 		if (hopper?.typeId != "minecraft:hopper") return // it's a hopper
 		if (hopper.permutation.getState("toggle_bit")) return // not a locked hopper
 		if (hopper.permutation.getState("facing_direction") != {north: 3, east: 4, south: 2, west: 5}[direction]) return // hopper is pointing down down
-		if (!data.items.side_input) return // the machine has side inputs
+		if (!item_slots.side_input) return // the machine has side inputs
 		
 		// get the first item in the hopper
 		const hopper_container = hopper.getComponent("inventory").container
@@ -109,7 +110,7 @@ function hopper_interactions(block, data) {
 		
 		// get the side inputs of the machine
 		const machine_container = block.getComponent("inventory").container
-		const inputs = data.items.side_input.map(i => ({slot: i, item: machine_container.getItem(i)}))
+		const inputs = item_slots.side_input.map(i => ({slot: i, item: machine_container.getItem(i)}))
 
 		// check if the machine inputs have space
 		let receiving_slot
@@ -164,47 +165,41 @@ export const machine_component = {
 			attach_to_wires(block), attach_pipes(block)
 		});
 	},
-	onTick({ block }, { params: parameters }){
+	onTick({ block }){
 		// Skip if the block is no longer a machine (was broken at the start of the tick)
 		if (block.isAir) return
-		// Get the machine object
-		const machine_object = machines_objects[parameters.type]
-
 		// Load the machine instance from cache or store it if it doesn't exist
-		const { container, dynamics, properties } = cache_machine(block)
+		const { instance, machine_hash, initial_values } = cache_machine(block)
+		const { object, dynamics, parameters, properties } = instance
 
-		// Create the object this machine mutates in this tick and get the names of the properties of this object
+		// Get the names of the properties of this object and their length
 		const property_names = machine_properties[parameters.type]
-		// Get the number of properties of this object
-		const properties_length = property_names ? property_names.length : 0
-		// Allocate an array to hold the initial value for each property
-		const initial_values = property_names ? new Array(properties_length) : undefined
+		const properties_length = property_names.length
+
 		// Populate the properties object from the dynamic properties
 		for (let i = 0; i < properties_length; i++) {
 			const property = property_names[i]
 			properties[property] = initial_values[i] = dynamics.get(property)
 		}
 
-		// Tick the machine block
-		machine_object.onTick({block, container, dynamics, properties})
+		// Tick the machine
+		object.onTick(instance)
 
-		// Update the dynamic properties of the values that changed
+		// Update the dynamic properties that changed
 		for (let i = 0; i < properties_length; i++) {
 			const property = property_names[i], value = properties[property]
 			if (value != initial_values[i]) dynamics.set(property, value)
 		}
 
-		// Run the UI loop
-		if (watched_machines.has(hash_block(block))) machine_object.onWatch(({block, container, dynamics, properties}))
+		// Tick the UI when there are players watching
+		if (watched_machines.has(machine_hash)) object.onWatch(instance)
 
 		// Run Hopper interactions every 8 ticks
-		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
+		if (system.currentTick % 8 == 0) hopper_interactions(block, object.items)
 	},
 	onBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
 		detach_wires(block);
 		detach_pipes(block, perm, undefined, "machine");
-
-		machines_cache.delete(hash_block(block))
 
 		const machine_name = parameters.type;
 		if(machines_objects[machine_name].multi_block) multi_block_machines[perm.type.id](block, true);
@@ -228,6 +223,7 @@ export const machine_component = {
 		}
 
 		machines_breaking.delete(machine_hash)
+		machines_cache.delete(hash_block(block))
 	}
 }
 
