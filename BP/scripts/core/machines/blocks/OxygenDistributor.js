@@ -2,34 +2,35 @@ import { system, world } from "@minecraft/server";
 import { load_machine_data, save_machine_data } from "../../../api/utils"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity";
 import { input_fluid, load_from_canister } from "../../matter/fluids";
+import { add_ui_display } from "../MachineUI.js";
 
 const CanisterSlot = 0, BatterySlot = 1
 const OxygenDisplay = 2, EnergyDisplay = 3, StatusDisplay = 4
 const ButtonSlot = 5
 
 const data = {
+    properties: { energy: 0, o2: 0 },
     energy: { input: "right", capacity: 16000, maxInput: 25, rate: 10 },
     o2: { input: "left", capacity: 6000, maxInput: 8 },
+    has_entity: true,
 	ui_slots: [OxygenDisplay, EnergyDisplay, StatusDisplay, ButtonSlot],
 
-    has_entity: true,
-    onTick(block, ui_opened) {
-        let distributor = block;
-        const visible_button = distributor.getComponent("minecraft:dynamic_properties").get('visible_button')
-        const container = distributor.getComponent('minecraft:inventory').container;
+    onTick({block, dynamics, container, properties}) {
         const canister = container.getItem(CanisterSlot)
 
-        let dm = block.getComponent("minecraft:dynamic_properties");
-        let entity = dm.get("entity_id");
+        let { energy, o2 } = properties
+        
+        const visible_button = dynamics.get('visible_button')
+        let entity = dynamics.get("entity_id")
+
         entity = entity ? world.getEntity(entity): undefined;
         if(!entity || !entity.isValid){
             entity = block.dimension.spawnEntity(block.typeId, block.bottomCenter());
-            dm.set("entity_id", entity.id);
+            dynamics.set("entity_id", entity.id);
         }
 
+        let distributor = block;
         const variables = load_machine_data(distributor);
-        let energy = variables.energy || 0;
-        let o2 = variables.o2 || 0;
         o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, distributor, o2)[0]; // input from pipes or machines
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
@@ -75,23 +76,29 @@ const data = {
         if(!(system.currentTick % 20)) energy = Math.max(energy - 5, 0);
         
         entity.setProperty("cosmos:bubble_radius", visible_button ? bubble_radius : 0)
-        save_machine_data(distributor, {energy, o2, bubble_radius});
+        save_machine_data(distributor, {bubble_radius});
 
-        if(ui_opened || !container.getItem(StatusDisplay)){
-            let status = (energy <= (data.energy.rate * 2))? "§4Not Enough Power":
-            (o2 < 30)? "§4Not Enough Oxygen":
-            "§2Active";
- 
-            const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${data.energy.capacity} gJ`;
-            const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${data["o2"].capacity}`; 
+        properties.energy = energy
+        properties.o2 = o2
 
-            container.add_ui_display(OxygenDisplay, oxygen_hover, Math.round((o2 / data["o2"].capacity) * 55))
-            container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
-            container.add_ui_display(StatusDisplay, '§rStatus: ' + status)
-        }
         if (!container.getItem(ButtonSlot)) {
-            dm.set('visible_button', !visible_button)
+            dynamics.set('visible_button', !visible_button)
             container.add_ui_toggle(ButtonSlot, visible_button ? 0 : 1)
         }
+    },
+
+    onWatch({container, properties}) {
+        const { energy, o2 } = properties
+
+        const status = energy <= (data.energy.rate * 2) ? "§4Not Enough Power" :
+        o2 < 30 ? "§4Not Enough Oxygen": "§2Active"
+ 
+        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${data.energy.capacity} gJ`;
+        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${data["o2"].capacity}`; 
+
+        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / data["o2"].capacity) * 55))
+        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
+        add_ui_display(container, StatusDisplay, '§rStatus: ' + status)
+
     }
 }; export default data

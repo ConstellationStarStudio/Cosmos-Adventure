@@ -5,17 +5,14 @@ const CanisterSlot = 0
 const OxygenText = 1, OxygenDisplay = 2
 
 const data = {
+	properties: { o2: 0 },
 	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
 	ui_slots: [OxygenText, OxygenDisplay], // Find them
 
-	onTick(block, ui_opened){
-		const container = block.getComponent('minecraft:inventory').container
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
-
+	onTick({block, container, properties}){
 		const canister = container.getItem(CanisterSlot)
 
-		let o2 = dynamics.get("o2") ?? 0
-		const initial_o2 = o2
+		let o2 = properties.o2
 
 		o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2)[0];
 		o2 = output_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2);
@@ -36,11 +33,12 @@ const data = {
 				rate: data.o2.maxInput * 10
 			})
 		} 
-		if (o2 != initial_o2) dynamics.set("o2", o2)
+
+		properties.o2 = o2
 	},
 
-	onWatch(_block, container, dynamics) {
-		const o2 = dynamics.get("o2") ?? 0
+	onWatch({container, properties}) {
+		const o2 = properties.o2
 		
 		const text_offset = (o2 < 100)? "   ": ""
 

@@ -1,26 +1,25 @@
 import { system } from "@minecraft/server";
-import { load_machine_data, save_machine_data } from "../../../api/utils"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity";
 import { input_fluid, load_from_canister } from "../../matter/fluids";
 import { update_tank, tanks } from "../../../api/player/oxygen";
+import { add_ui_display } from "../MachineUI.js";
 
 const CanisterSlot = 0, BatterySlot = 1,  TankSlot = 2
 const EnergyDisplay = 3, OxygenDisplay = 4, StatusDisplay = 5
 
 const data = {
+    properties: { energy: 0, o2: 0 },
     energy: { input: "right", capacity: 16000, maxInput: 37, rate: 15 },
     o2: { input: "left", capacity: 1200, maxInput: 16 },
 	ui_slots: [EnergyDisplay, OxygenDisplay, StatusDisplay],
 
-    onTick(block, ui_opened) {
-        const container = block.getComponent('minecraft:inventory').container
-        let tank = container.getItem(TankSlot);
+    onTick({block, container, properties}) {
+        let tank = container.getItem(TankSlot)
         const canister = container.getItem(CanisterSlot)
         const durability = tank?.getComponent("minecraft:durability");
 
-        const variables = load_machine_data(block);
-        let energy = variables.energy || 0;
-        let o2 = variables.o2 || 0;
+        let { energy, o2 } = properties
+
         o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2)[0];
 
         if (!(system.currentTick % 20) && canister) { // input from canister
@@ -54,21 +53,27 @@ const data = {
                 energy = Math.max(0, energy - (data.energy.rate * 20));
             }
         }
-        save_machine_data(block, {energy, o2});
 
-        if(ui_opened || !container.getItem(StatusDisplay)){
-            let status = (energy <= (data.energy.rate * 20))? "§4Not Enough Power":
-            (!tank || !Object.keys(tanks).includes(tank.typeId))? "§4No Valid Oxygen Tank":
-            (!durability.damage)? "§4Oxygen Tank Full":
-            (o2 == 0)? "§4Not Enough Oxygen":
-            "§2Active";
+        properties.energy = energy
+        properties.o2 = o2
+    },
 
-            const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${data.energy.capacity} gJ`;
-            const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${data["o2"].capacity}`; 
+    onWatch({container, properties}) {
+        const tank = container.getItem(TankSlot)
+        const durability = tank?.getComponent("minecraft:durability") 
 
-            container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
-            container.add_ui_display(OxygenDisplay, oxygen_hover, Math.round((o2 / data["o2"].capacity) * 55))
-            container.add_ui_display(StatusDisplay, '§rStatus: ' + status)
-        }
+        const { energy, o2 } = properties
+
+        const status = (energy <= (data.energy.rate * 20)) ? "§4Not Enough Power" :
+        (!tank || !Object.keys(tanks).includes(tank.typeId)) ? "§4No Valid Oxygen Tank" :
+        (!durability.damage) ? "§4Oxygen Tank Full" :
+        o2 == 0 ? "§4Not Enough Oxygen" : "§2Active"
+
+        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${data.energy.capacity} gJ`;
+        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${data["o2"].capacity}`; 
+
+        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / data.energy.capacity) * 55))
+        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / data["o2"].capacity) * 55))
+        add_ui_display(container, StatusDisplay, '§rStatus: ' + status)
     }
 }; export default data
