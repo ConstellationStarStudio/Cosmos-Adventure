@@ -183,6 +183,9 @@ export const machine_component = {
 			if (value != initial_values[i]) dynamics.set(property, value)
 		}
 
+		// Run the UI loop
+		if (watched_machines.has(hash_block(block))) machine_object.onWatch(({block, container, dynamics, properties}))
+
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},
@@ -218,46 +221,19 @@ export const machine_component = {
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
 	const machine_object = machines[machine_type]
-	const player = openSource.entity; if (!player) return
+	const player = openSource.entity
+	if (!player || !machine_object.onWatch) return
 	const machine_hash = hash_block(block)
-	
-	if (!watched_machines.has(machine_hash)) {
-		const runtime = { players: new Set([player.id]) }
-		if (!machine_object.onWatch) return
-		const container = block.getComponent('minecraft:inventory').container
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
-		runtime.run = system.runInterval(() => {
-			if (!block || block.isAir) return // block is unloaded or the block broke
-			const properties = {}
-			const names = machine_properties[machine_type]
-			if (names) for (let i = 0; i < names.length; i++) {
-				const property = names[i]
-				properties[property] = dynamics.get(property)
-			}
-			machine_object.onWatch({block, container, dynamics, properties})
-		}, 1),
-		watched_machines.set(machine_hash, runtime)
-	} else watched_machines.get(machine_hash).players.add(player.id)
+	if (watched_machines.has(machine_hash)) watched_machines.get(machine_hash).add(player.id)
+	else watched_machines.set(machine_hash, new Set([player.id]))
 }, { blockFilter: { includeTags: [ "machine" ] } })
 
 world.afterEvents.blockContainerClosed.subscribe(({block, closeSource}) => {	
-	// Old System // TODO: Remove
-	const dynamics = block.getComponent("minecraft:dynamic_properties")
-	let active_ui = dynamics?.get("active_ui");
-	if(active_ui === undefined) return;
-	active_ui -= 1;
-	if(block.active_ui <= 0) active_ui = undefined;
-	dynamics.set("active_ui", active_ui);
-
-	// New System
 	const machine_hash = hash_block(block)
-	const runtime = watched_machines.get(machine_hash)
-	if (!runtime) return
-	runtime.players.delete(closeSource.entity?.id)
-	if (runtime.players.size == 0) {
-		if (runtime.run) system.clearRun(runtime.run)
-		watched_machines.delete(machine_hash)
-	}
+	if (!watched_machines.has(machine_hash)) return
+	const players_watching = watched_machines.get(machine_hash)
+	players_watching.delete(closeSource.entity?.id)
+	if (players_watching.size == 0) watched_machines.delete(machine_hash)
 }, { blockFilter: { includeTags: ["machine"] } })
 
 world.afterEvents.playerStartBreakingBlock.subscribe(({block, blockPermutation: permutation}) => {

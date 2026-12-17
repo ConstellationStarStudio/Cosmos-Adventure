@@ -3,7 +3,7 @@ import { charge_from_battery, charge_from_machine} from "../../matter/electricit
 import { load_dynamic_object, location_of_side, save_dynamic_object, load_machine_data, save_machine_data } from "../../../api/utils.js";
 import { pads } from "../../vehicles/Vehicle.js";
 import { input_fluid, load_from_item } from "../../matter/fluids.js";
-import { machine_buttons, setup_ui_button } from "../MachineUI.js"
+import { add_ui_display, machine_buttons, setup_ui_button } from "../MachineUI.js"
 
 const InputSlot = 0, BatterySlot = 1
 const EnergyDisplay = 2, FuelDisplay = 3
@@ -32,6 +32,7 @@ function get_vehicles(block) {
 }
 
 const data = {
+	properties: { active: InitialState, energy: 0, fuel: 0 },
 	energy: { input: "right", capacity: 16000, maxInput: 75, rate: 30 },
 	fuel: { input: "left", capacity: 12000 },
 	ui_slots: [EnergyDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
@@ -68,27 +69,21 @@ const data = {
 
 		save_machine_data(block, {energy, fuel, saved_vehicles})
 	},
-	onPlace(block) {
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
-		dynamics.set('active', InitialState)
-	},
 
 	prepareUI(block, _container, dynamics) {
 		setup_ui_button(block, ButtonSlot, LoadButtonText(dynamics.get('active')))
 	},
-	onWatch({container, dynamics, properties}) {
-		const active = dynamics.get('active')
-		const energy = dynamics.get('energy') ?? 0
-		const fuel = dynamics.get('fuel') ?? 0
+	onWatch({container, properties}) {
+		const { active, energy, fuel } = properties
 
 		const status = fuel == 0 ? "§4No Fuel to Load"
 		: energy <= data.energy.rate ? "§4Not Enough Power"
 		: active ? "§2Active"
 		: "§6Ready"
 	
-		container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
-		container.add_ui_display(FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
-		container.add_ui_display(StatusDisplay, `§rStatus: ${status}`)
+		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 55))
+		add_ui_display(container, FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${data.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (data.fuel.capacity / 1000)) * 38))
+		add_ui_display(container, StatusDisplay, `§rStatus: ${status}`)
 	},
 }; export default data
 
