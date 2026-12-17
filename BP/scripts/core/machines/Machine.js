@@ -1,5 +1,5 @@
 import { world, system, ItemStack } from "@minecraft/server";
-import machines from "./AllMachineBlocks";
+import machines_objects from "./AllMachineBlocks";
 import { detach_wires, attach_to_wires } from "../blocks/aluminum_wire";
 import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
 import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
@@ -10,14 +10,13 @@ const machines_breaking = new Set
 const machine_properties = {}
 
 // Cache the machine properties
-system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines)) {
+system.run(() => { for (const [machine_type, machine_object] of Object.entries(machines_objects)) {
 	if (!machine_object.properties) continue
 	machine_properties[machine_type] = Object.keys(machine_object.properties)
 }})
 
 // TODO: Move most machine data to the custom component parameters (do not move data slot numbers)
 // TODO: Use object parameters rather than ordered parameters: onTick({ block, container, dynamics, parameters, (the variables), (the machine object properties) })
-// TODO: Make beforeOnPlayerPlace automatically initialize the machine variables to zeros before running onPlace
 
 export const multi_block_machines = {
 	"cosmos:basic_solar_panel": setSolarPanelBlocks,
@@ -25,7 +24,19 @@ export const multi_block_machines = {
 }
 
 export function get_data(block) {
-	return machines[block.getComponent('cosmos:machine').customComponentParameters.params.type]
+	return machines_objects[block.getComponent('cosmos:machine').customComponentParameters.params.type]
+}
+
+const machines_cache = new Map
+function cache_machine(block) {
+	const hash = hash_block(block)
+	if (machines_cache.has(hash)) return machines_cache.get(hash)
+	const container = block.getComponent('inventory').container
+	const dynamics = block.getComponent("dynamic_properties")
+	const properties = {}
+	const instance = { container, dynamics, properties }
+	machines_cache.set(hash, instance)
+	return instance
 }
 
 function hopper_interactions(block, data) {
@@ -117,7 +128,7 @@ function hopper_interactions(block, data) {
 
 function prepare_ui(block) {
 	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines[machine_type]	
+	const machine_object = machines_objects[machine_type]	
 	const container = block.getComponent('inventory').container
 	// Run the common UI setup
 	if (machine_object.ui_slots) for (const slot of machine_object.ui_slots) {
@@ -132,7 +143,7 @@ function prepare_ui(block) {
 export const machine_component = {
 	beforeOnPlayerPlace(event, { params: parameters }) {
 		const { block, permutationToPlace: permutation } = event
-		const machine_object = machines[parameters.type]
+		const machine_object = machines_objects[parameters.type]
 		if (machine_object.multi_block && !multi_block_machines[permutation.type.id](block)) { event.cancel = true; return }
 
 		// add placement restrictions or change the permutation to place
@@ -157,14 +168,13 @@ export const machine_component = {
 		// Skip if the block is no longer a machine (was broken at the start of the tick)
 		if (block.isAir) return
 		// Get the machine object
-		const machine_object = machines[parameters.type]
-		const block_hash = hash_block(block)
+		const machine_object = machines_objects[parameters.type]
 
-		const container = block.getComponent('inventory').container
-		const dynamics = block.getComponent('dynamic_properties')
+		// Load the machine instance from cache or store it if it doesn't exist
+		const { container, dynamics, properties } = cache_machine(block)
 
 		// Create the object this machine mutates in this tick and get the names of the properties of this object
-		const properties = {}, property_names = machine_properties[parameters.type]
+		const property_names = machine_properties[parameters.type]
 		// Get the number of properties of this object
 		const properties_length = property_names ? property_names.length : 0
 		// Allocate an array to hold the initial value for each property
@@ -185,24 +195,26 @@ export const machine_component = {
 		}
 
 		// Run the UI loop
-		if (watched_machines.has(block_hash)) machine_object.onWatch(({block, container, dynamics, properties}))
+		if (watched_machines.has(hash_block(block))) machine_object.onWatch(({block, container, dynamics, properties}))
 
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, machine_object)
 	},
-	onPlayerBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
+	onBreak({ block, dimension, brokenBlockPermutation: perm }, { params: parameters }) {
 		detach_wires(block);
 		detach_pipes(block, perm, undefined, "machine");
 
-		const machine_name = parameters.type;
-		if(machines[machine_name].multi_block) multi_block_machines[perm.type.id](block, true);
+		machines_cache.delete(hash_block(block))
 
-		if(machines[machine_name].has_entity){
+		const machine_name = parameters.type;
+		if(machines_objects[machine_name].multi_block) multi_block_machines[perm.type.id](block, true);
+
+		if(machines_objects[machine_name].has_entity){
 			let entity = dimension.getEntities({type: perm.type.id, location: { x: Math.floor(block.location.x) + 0.5, y: Math.floor(block.location.y) + 0.5,
 				z: Math.floor(block.location.z) + 0.5,
 			}, maxDistance: 0.5,})[0];
 			if(entity){
-				if(machines[machine_name].drops_entity_items) entity.kill()
+				if(machines_objects[machine_name].drops_entity_items) entity.kill()
 				entity.remove();
 			}
 		}
@@ -216,12 +228,12 @@ export const machine_component = {
 		}
 
 		machines_breaking.delete(machine_hash)
-	},
+	}
 }
 
 world.afterEvents.blockContainerOpened.subscribe(({block, openSource}) => {
 	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines[machine_type]
+	const machine_object = machines_objects[machine_type]
 	const player = openSource.entity
 	if (!player || !machine_object.onWatch) return
 	const machine_hash = hash_block(block)
@@ -248,7 +260,7 @@ world.afterEvents.playerStartBreakingBlock.subscribe(({block, blockPermutation: 
 	// Get the machine data
 	const container = block.getComponent('inventory')?.container
 	const machine_type = block.getComponent('cosmos:machine').customComponentParameters.params.type
-	const machine_object = machines[machine_type]
+	const machine_object = machines_objects[machine_type]
 	// Clear the UI items
 	if (container) for (const slot of machine_object.ui_slots) container.setItem(slot)
 }, { blockFilter: { includeTags: ["machine"] }})
