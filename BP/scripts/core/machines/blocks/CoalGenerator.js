@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import { add_ui_display } from "../MachineUI.js";
 
 const FuelSlot = 0, StatusDisplay = 1
 
@@ -38,6 +39,6 @@ export default {
 		const { heat, power } = properties
 
 		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
-		container.add_ui_display(StatusDisplay, display_text)
+		add_ui_display(container, StatusDisplay, display_text)
 	}
 }

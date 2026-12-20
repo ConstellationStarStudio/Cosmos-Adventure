@@ -3,6 +3,7 @@ import { charge_from_battery, charge_from_machine } from "../../matter/electrici
 import { load_dynamic_object, save_dynamic_object } from "../../../api/utils.js";
 import { machine_buttons, setup_ui_button } from "../../machines/MachineUI.js";
 import { reload_vehicle } from "../../vehicles/Vehicle.js";
+import { add_ui_display } from "../../machines/MachineUI.js";
 
 const BatterySlot = 72;
 const EnergyDisplay = 73;
@@ -84,9 +85,9 @@ function onTick(astro_miner_base){
 		}
 	}
 
-	container.add_ui_display(DeltaDisplay, delta);
-	container.add_ui_display(StatusDisplay, status);
-	container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 66))
+	add_ui_display(container, DeltaDisplay, delta);
+	add_ui_display(container, StatusDisplay, status);
+	add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 66))
 	save_dynamic_object(astro_miner_base, {miner_id, energy}, "multi_block_data")
 }
 

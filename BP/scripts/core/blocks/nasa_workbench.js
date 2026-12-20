@@ -1,6 +1,6 @@
 import { ItemStack, system, world } from "@minecraft/server"
 import recipes from "../../recipes/nasa_workbench"
-
+import { add_ui_display } from "../machines/MachineUI"
 const schematics = {
     'cosmos:schematic_rocket_t2': 'cosmos:rocket_tier_2_item',
     'cosmos:schematic_rocket_t3': 'cosmos:rocket_tier_3_item',
@@ -157,7 +157,7 @@ export const nasa_workbench_component = {
             // set the recipe and clear the slots
             change_page('cosmos:rocket_tier_1_item', block)
             // set the ui to the first slot
-            container.add_ui_display(RecipeSlot, side_button_names[0], 1)
+            add_ui_display(container, RecipeSlot, side_button_names[0], 1)
             // block the remaining slots
             for (let slot = CraftButtonSlot; slot < container.size; slot++) {
                 if (container.getItem(slot)) continue

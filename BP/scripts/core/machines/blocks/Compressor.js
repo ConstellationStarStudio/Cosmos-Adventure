@@ -1,6 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import recipes from "../../../recipes/compressor"
 import { compare_lists } from "../../../api/utils";
+import { add_ui_display } from "../MachineUI.js";
 
 const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:coal_block"])
 
@@ -66,8 +67,8 @@ export default {
 	},
 
 	onWatch({container, properties: {burnTime, burnDuration, progress}}) {
-		container.add_ui_display(BurnDisplay, '', Math.round((burnTime / burnDuration) * 13))
-		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
-		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
+		add_ui_display(container, BurnDisplay, '', Math.round((burnTime / burnDuration) * 13))
+		add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
+		add_ui_display(container, StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
 	}
 }

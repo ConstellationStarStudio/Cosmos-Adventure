@@ -71,7 +71,7 @@ export default {
 		properties.fuel = fuel
 	},
 
-	prepareUI(block, _container, dynamics) {
+	prepareUI({block, container, dynamics}) {
 		setup_ui_button(block, ButtonSlot, LoadButtonText(dynamics.get('active')))
 	},
 	onWatch({container, properties, object}) {

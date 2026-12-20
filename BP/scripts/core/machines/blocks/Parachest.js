@@ -2,6 +2,7 @@ import { system, world, BlockPermutation } from "@minecraft/server";
 import { rocket_nametags } from "../../../api/player/liftoff";
 import { load_to_item } from "../../matter/fluids";
 import { load_machine_data, save_machine_data } from "../../../api/utils";
+import { add_ui_display } from "../MachineUI";
 
 const Parachest = {
   has_entity: true,
@@ -17,7 +18,7 @@ const Parachest = {
       fuel = load_to_item(fuel, "fuel", container, 1);
       save_machine_data(parachest, {fuel})
     }
-    container.add_ui_display(inventory.inventorySize - 4, "", Math.ceil((Math.ceil(fuel/26))))
+    add_ui_display(container, inventory.inventorySize - 4, "", Math.ceil((Math.ceil(fuel/26))))
   },
   
   onPlace(block){

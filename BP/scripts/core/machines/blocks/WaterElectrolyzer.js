@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server"
 import { charge_from_machine, charge_from_battery } from "../../matter/electricity"
-import { machine_buttons, setup_ui_button } from "../MachineUI"
+import { machine_buttons, setup_ui_button, add_ui_display } from "../MachineUI"
 import { input_fluid, load_from_item, output_fluid } from "../../matter/fluids"
 
 const InputSlot = 0, BatterySlot = 1, OxygenOutput = 2, HydrogenOutput = 3
@@ -60,11 +60,11 @@ export default {
         : !water ? '§cNo Water!'
         : active ? '§2Running' : '§6Idle'
 
-        container.add_ui_display(WaterDisplay, `Water Tank\n§e${water} / ${object.water.capacity}`, Math.ceil((water / object.water.capacity) * 38))
-        container.add_ui_display(OxygenDisplay, `Gas Storage\n(Oxygen Gas)\n§e${o2} / ${object.o2.capacity}`, Math.ceil((o2 / object.o2.capacity) * 38))
-        container.add_ui_display(HydrogenDisplay, `Gas Storage\n(Hydrogen Gas)\n§e${h2} / ${object.h2.capacity}`, Math.ceil((h2 / object.h2.capacity) * 38))
-        container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.ceil((energy / object.energy.capacity) * 55))
-        container.add_ui_display(StatusDisplay, `§rStatus:\n  ${status}`)
+        add_ui_display(container, WaterDisplay, `Water Tank\n§e${water} / ${object.water.capacity}`, Math.ceil((water / object.water.capacity) * 38))
+        add_ui_display(container, OxygenDisplay, `Gas Storage\n(Oxygen Gas)\n§e${o2} / ${object.o2.capacity}`, Math.ceil((o2 / object.o2.capacity) * 38))
+        add_ui_display(container, HydrogenDisplay, `Gas Storage\n(Hydrogen Gas)\n§e${h2} / ${object.h2.capacity}`, Math.ceil((h2 / object.h2.capacity) * 38))
+        add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.ceil((energy / object.energy.capacity) * 55))
+        add_ui_display(container, StatusDisplay, `§rStatus:\n  ${status}`)
     }
 }
 

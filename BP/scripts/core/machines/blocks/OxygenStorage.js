@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluids.js";
+import { add_ui_display } from "../MachineUI.js";
 
 const CanisterSlot = 0
 const OxygenText = 1, OxygenDisplay = 2
@@ -42,7 +43,7 @@ export default {
 		
 		const text_offset = (o2 < 100)? "   ": ""
 
-		container.add_ui_display(OxygenText, text_offset + `§r${o2} of\n  ${object.o2.capacity}`)
-		container.add_ui_display(OxygenDisplay, '', Math.ceil((o2 / object.o2.capacity) * 75 ))
+		add_ui_display(container, OxygenText, text_offset + `§r${o2} of\n  ${object.o2.capacity}`)
+		add_ui_display(container, OxygenDisplay, '', Math.ceil((o2 / object.o2.capacity) * 75 ))
 	}
 }

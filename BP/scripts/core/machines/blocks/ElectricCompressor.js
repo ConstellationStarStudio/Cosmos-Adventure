@@ -2,6 +2,7 @@ import { system, ItemStack } from "@minecraft/server";
 import { load_machine_data } from "../../../api/utils";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js"
 import { find_recipe } from "./Compressor.js";
+import { add_ui_display } from "../MachineUI.js";
 
 const InputSlots = Array.from(Array(9).keys()) // 0 to 8
 const BatterySlot = 9, OutputSlots = [10, 11]
@@ -114,7 +115,7 @@ function onTick({block, container, properties, object}){
 
 function onWatch({container, object, properties: {energy, progress, required_time}}) {
 	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
-	container.add_ui_display(EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
-	container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
-	container.add_ui_display(StatusDisplay, '§rStatus: ' + (energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
+	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+	add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
+	add_ui_display(container, StatusDisplay, '§rStatus: ' + (energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
 }

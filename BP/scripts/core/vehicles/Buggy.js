@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server"
 import { load_dynamic_object, save_dynamic_object } from "../../api/utils";
+import { add_ui_display } from "../machines/MachineUI";
 
 export default function(entity){
     let buggy = entity;
@@ -58,8 +59,8 @@ export default function(entity){
     if(motion.y >= 0) buggy.applyImpulse(motion);
 
     if(system.currentTick % 10 === 0){
-            container.add_ui_display(inventory.inventorySize - 2, 'Fuel Tank. Requires\nfuel loader to fill', Math.ceil((Math.ceil(fuel/26))))
-            container.add_ui_display(inventory.inventorySize - 1, "§2" + `${Math.round(fuel * 100/1000)}` + '.0%% full')
+            add_ui_display(container, inventory.inventorySize - 2, 'Fuel Tank. Requires\nfuel loader to fill', Math.ceil((Math.ceil(fuel/26))))
+            add_ui_display(container, inventory.inventorySize - 1, "§2" + `${Math.round(fuel * 100/1000)}` + '.0%% full')
     }
     save_dynamic_object(buggy, {speed, time_climbing, fuel}, "vehicle_data");  
 }
