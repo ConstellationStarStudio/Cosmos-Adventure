@@ -57,7 +57,8 @@ const liquid_lores = {
     "cosmos:methane_canister": "Methane: "
 }
 
-const empty_canister = (type = "cosmos:empty_canister") => { // using a function to get a new object
+// using a function to get a new object
+const empty_canister = (type = "cosmos:empty_canister") => {
     const item = new ItemStack(type)
     item.getComponent('durability').damage = 1000
     return item

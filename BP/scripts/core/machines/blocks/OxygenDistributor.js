@@ -30,7 +30,6 @@ const data = {
         }
 
         let distributor = block;
-        const variables = load_machine_data(distributor);
         o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, distributor, o2)[0]; // input from pipes or machines
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
@@ -52,6 +51,7 @@ const data = {
         energy = charge_from_machine(distributor, energy);
         energy = charge_from_battery(distributor, energy, BatterySlot);
 
+        const variables = load_machine_data(distributor);
         let bubble_radius = variables.bubble_radius || 0;
 
         if(bubble_radius > 0.5 && !entity.hasTag("bubble_active")) entity.addTag("bubble_active")

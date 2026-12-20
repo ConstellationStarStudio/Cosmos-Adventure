@@ -33,38 +33,39 @@ export default {
         o2 = output_fluid({type: 'o2', slot: 'o2', liquid_type: "g"}, block, o2);
         h2 = output_fluid({type: 'h2', slot: 'h2', liquid_type: "g"}, block, h2);
 
-        let status = energy < 375 ? '§cLow energy' : !water ? '§cNo Water!' : '§6Idle'
-        if (o2 + 2 > object.o2.capacity && h2 + 4 > object.h2.capacity) status = '§cTanks Full'
-        else if (active && water && energy) {
-            if (energy >= 375) {
-                status = '§2Running'
-                water --
-                o2 = Math.min(o2 + 2, object.o2.capacity)
-                h2 = Math.min(h2 + 4, object.h2.capacity)
-            }
+        // the machine is active, has water, has space for oxygen and hydrogen
+        if (active && water && energy >= 375 && o2 + 2 <= object.o2.capacity && h2 + 4 <= object.h2.capacity) {
+            water --
+            o2 = Math.min(o2 + 2, object.o2.capacity)
+            h2 = Math.min(h2 + 4, object.h2.capacity)
             const creative_battery = container.getItem(BatterySlot)?.typeId == "cosmos:creative_battery"
             energy = creative_battery ? energy : Math.max(0, energy - 375)
         }
+
         properties.energy = energy
         properties.water = water
         properties.o2 = o2
         properties.h2 = h2
-            
-        //ui display
-        if ((ui_opened || !container.getItem(StatusDisplay)) && system.currentTick % 3 == 0) {
-            container.add_ui_display(WaterDisplay, `Water Tank\n§e${water} / ${object.water.capacity}`, Math.ceil((water / object.water.capacity) * 38))
-            container.add_ui_display(OxygenDisplay, `Gas Storage\n(Oxygen Gas)\n§e${o2} / ${object.o2.capacity}`, Math.ceil((o2 / object.o2.capacity) * 38))
-            container.add_ui_display(HydrogenDisplay, `Gas Storage\n(Hydrogen Gas)\n§e${h2} / ${object.h2.capacity}`, Math.ceil((h2 / object.h2.capacity) * 38))
-            container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.ceil((energy / object.energy.capacity) * 55))
-            container.add_ui_display(StatusDisplay, `§rStatus:\n  ${status}`)
-        }
     },
 
     prepareUI({block, dynamics}) {
         setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
     },
     onWatch({container, object, properties}) {
-        
+        if (system.currentTick % 3) return
+
+        const {active, energy, water, o2, h2} = properties
+
+        const status = energy < 375 ? '§cLow energy'
+        : (o2 == object.o2.capacity || h2 == object.h2.capacity) ? '§cTanks Full'
+        : !water ? '§cNo Water!'
+        : active ? '§2Running' : '§6Idle'
+
+        container.add_ui_display(WaterDisplay, `Water Tank\n§e${water} / ${object.water.capacity}`, Math.ceil((water / object.water.capacity) * 38))
+        container.add_ui_display(OxygenDisplay, `Gas Storage\n(Oxygen Gas)\n§e${o2} / ${object.o2.capacity}`, Math.ceil((o2 / object.o2.capacity) * 38))
+        container.add_ui_display(HydrogenDisplay, `Gas Storage\n(Hydrogen Gas)\n§e${h2} / ${object.h2.capacity}`, Math.ceil((h2 / object.h2.capacity) * 38))
+        container.add_ui_display(EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.ceil((energy / object.energy.capacity) * 55))
+        container.add_ui_display(StatusDisplay, `§rStatus:\n  ${status}`)
     }
 }
 

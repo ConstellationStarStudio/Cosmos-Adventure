@@ -145,7 +145,8 @@ export const machine_component = {
 			// Initialize the machine properties
 			const properties = machine_object.properties
 			if (properties) for (const property in properties) {
-				instance.dynamics.set(property, properties[property])
+				const default_value = properties[property]
+				if (default_value != undefined) instance.dynamics.set(property, default_value)
 			}
 			// Run the initialization function
 			machine_object.onPlace?.(instance)

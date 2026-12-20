@@ -11,21 +11,16 @@ const ProcessButtonText = (state) => state ? 'Process' : 'Stop'
 
 const InitialState = true
 
-const data = {
+export default {
+	properties: { active: InitialState, energy: 0, gas_amount: 0, liquid_amount: 0, gas_type: undefined, liquid_type: undefined },
 	energy: { input: "below", capacity: 16000, maxInput: 150, rate: 60 },
 	gas: { input: "right", capacity: 4000 },
 	liquid: { output: "left", capacity: 2000 },
 	ui_slots: [GasDisplay, GasTexture, LiquidDisplay, LiquidTexture, EnergyDisplay, StatusDisplay, ButtonSlot],
 
-	onTick(block) {
-		const container = block.getComponent('minecraft:inventory').container
-		const dynamics = block.getComponent("minecraft:dynamic_properties")
-		const active = dynamics.get('active')
-		let energy = dynamics.get('energy') ?? 0
-		let gas_amount = dynamics.get('gas_amount') ?? 0
-		let liquid_amount = dynamics.get('liquid_amount') ?? 0
-		let gas_type = dynamics.get('gas_type')
-		let liquid_type = dynamics.get('liquid_type')
+	onTick({block, container, properties, object}) {
+		const active = properties.active
+		let {energy, gas_amount, liquid_amount, gas_type, liquid_type} = properties
 		
 		// manage energy
 		energy = charge_from_machine(block, energy)
@@ -46,7 +41,7 @@ const data = {
 				gas_amount = load_from_canister({
 					canister, ratio: 0.5,
 					amount: gas_amount,
-					capacity: data.gas.capacity,
+					capacity: object.gas.capacity,
 					container, slot: InputSlot
 				})
 			}
@@ -56,7 +51,7 @@ const data = {
 				gas_amount = load_from_canister({
 					canister, ratio: 0.5,
 					amount: gas_amount,
-					capacity: data.gas.capacity,
+					capacity: object.gas.capacity,
 					container, slot: InputSlot
 				})
 			}
@@ -66,15 +61,15 @@ const data = {
 				gas_amount = load_from_canister({
 					canister,
 					amount: gas_amount,
-					capacity: data.gas.capacity,
+					capacity: object.gas.capacity,
 					container, slot: InputSlot
 				})
 			}
 		}
 		
-		if(energy > data.energy.rate && gas_amount > 0 && !block.getComponent("minecraft:dynamic_properties").get("active") && (!liquid_type || gas_type == liquid_type || (gas_type == "methane" && liquid_type == "fuel"))){
+		if(energy > object.energy.rate && gas_amount > 0 && !active && (!liquid_type || gas_type == liquid_type || (gas_type == "methane" && liquid_type == "fuel"))){
 			liquid_type = (gas_type == "methane") ? "fuel": gas_type;
-			let space = data.liquid.capacity - liquid_amount;
+			let space = object.liquid.capacity - liquid_amount;
 			let added_amount = Math.min(space, Math.floor(Math.min(gas_amount / 2, 3)))
             liquid_amount += added_amount;
 			gas_amount -= Math.min(gas_amount, added_amount * 2);
@@ -85,6 +80,7 @@ const data = {
 			if(output_canister) liquid_amount = load_to_canister(output_canister, liquid_amount, liquid_type, container, OutputSlot);
 			liquid_amount = output_fluid({type: liquid_type, slot: "liquid", liquid_type: "l"}, block, block, liquid_amount);
 		}
+
 		// makes snow particles that fall on the sides
 		// oxygen gas into liquid oxygen
 		// nitrogen gas into liquid nitrogen
@@ -93,20 +89,17 @@ const data = {
 		// mars atmo gases into liquid argon
 		// venus has Co2(for Methane Synthesizer) and Nitrogen(for GasLiquefier)
 
-		dynamics.set("energy", energy)
-		if (gas_type != undefined) dynamics.set("gas_type", gas_type)
-		dynamics.set("gas_amount", gas_amount)
-		if (gas_type != undefined) dynamics.set("liquid_type", liquid_type)
-		dynamics.set("liquid_amount", liquid_amount)
-	},
-	onPlace(block) {
-		block.getComponent("minecraft:dynamic_properties").set('active', InitialState)
+		properties.energy = energy
+		properties.gas_type = gas_type
+		properties.gas_amount = gas_amount
+		properties.liquid_amount = liquid_amount
+		properties.liquid_type = liquid_type
 	},
 	
-	prepareUI(block, _container, dynamics) {
-		setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
+	prepareUI({block, properties}) {
+		setup_ui_button(block, ButtonSlot, ProcessButtonText(properties.active))
 	},
-	onWatch(_block, container, dynamics) {
+	onWatch({container, dynamics}) {
 		const active = dynamics.get('active')
 		const energy = dynamics.get('energy') ?? 0
 		const gas_amount = dynamics.get('gas_amount') ?? 0
@@ -116,18 +109,18 @@ const data = {
 		
 		const status = energy == 0 ? "§cLow energy"
 		: gas_amount == 0 ? "§cNo gas"
-		: liquid_amount == data.liquid.capacity ? "§cTanks full"
+		: liquid_amount == object.liquid.capacity ? "§cTanks full"
 		: active ? "§6Ready"
 		: "§2Liquefying"
 
-		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.ceil((energy / data.energy.capacity) * 55))
-		add_ui_display(container, GasDisplay, `Gas Storage\n(${fluid_names[gas_type]})\n§e${gas_amount} / ${data.gas.capacity}`, Math.ceil((gas_amount / data.gas.capacity) * 38))
+		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.ceil((energy / object.energy.capacity) * 55))
+		add_ui_display(container, GasDisplay, `Gas Storage\n(${fluid_names[gas_type]})\n§e${gas_amount} / ${object.gas.capacity}`, Math.ceil((gas_amount / object.gas.capacity) * 38))
 		add_ui_display(container, GasTexture, '', fluid_textures[gas_type] ?? 0)
-		add_ui_display(container, LiquidDisplay, `Liquid Tank\n(${fluid_names[liquid_type]})\n§e${liquid_amount} / ${data.liquid.capacity}`, Math.ceil((liquid_amount / data.liquid.capacity) * 38))
+		add_ui_display(container, LiquidDisplay, `Liquid Tank\n(${fluid_names[liquid_type]})\n§e${liquid_amount} / ${object.liquid.capacity}`, Math.ceil((liquid_amount / object.liquid.capacity) * 38))
 		add_ui_display(container, LiquidTexture, '', fluid_textures[liquid_type] ?? 0)
 		add_ui_display(container, StatusDisplay, `§rStatus:\n ${status}`)
 	}
-}; export default data
+}
 
 const buttons = []; machine_buttons.set('cosmos:gas_liquefier', buttons)
 buttons[ButtonSlot] = function (block, item) {
