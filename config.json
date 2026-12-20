@@ -1,22 +1,3 @@
 {
-	"$schema": "https://raw.githubusercontent.com/Bedrock-OSS/regolith-schemas/main/config/v1.1.json",
-	"author": "",
-	"name": "cosmos",
-	"packs": {
-		"behaviorPack": "./BP",
-		"resourcePack": "./RP"
-	},
-	"regolith": {
-		"dataPath": "./.regolith/data",
-		"filterDefinitions": {},
-		"profiles": {
-			"default": {
-				"export": {
-					"readOnly": false,
-					"target": "development"
-				},
-				"filters": []
-			}
-		}
-	}
+	"addon_name": "cosmos"
 }
