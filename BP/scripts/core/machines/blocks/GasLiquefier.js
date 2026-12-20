@@ -78,7 +78,7 @@ export default {
 		if(liquid_type && liquid_amount > 0){
 			let output_canister = container.getItem(OutputSlot);
 			if(output_canister) liquid_amount = load_to_canister(output_canister, liquid_amount, liquid_type, container, OutputSlot);
-			liquid_amount = output_fluid({type: liquid_type, slot: "liquid", liquid_type: "l"}, block, block, liquid_amount);
+			liquid_amount = output_fluid({type: liquid_type, slot: "liquid", liquid_type: "l"}, block, liquid_amount);
 		}
 
 		// makes snow particles that fall on the sides
@@ -99,7 +99,7 @@ export default {
 	prepareUI({block, properties}) {
 		setup_ui_button(block, ButtonSlot, ProcessButtonText(properties.active))
 	},
-	onWatch({container, dynamics}) {
+	onWatch({container, dynamics, object}) {
 		const active = dynamics.get('active')
 		const energy = dynamics.get('energy') ?? 0
 		const gas_amount = dynamics.get('gas_amount') ?? 0

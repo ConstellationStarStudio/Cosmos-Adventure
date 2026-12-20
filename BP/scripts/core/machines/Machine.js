@@ -15,7 +15,7 @@ export const multi_block_machines = {
 }
 
 export function get_data(block) {
-	return machines_objects[block.getComponent('cosmos:machine').customComponentParameters.params.type]
+	return machines_objects[block.getComponent('cosmos:machine')?.customComponentParameters.params.type]
 }
 
 // Cache the machine properties
