@@ -1,14 +1,13 @@
 import { system, ItemStack } from "@minecraft/server";
-import { compare_lists, load_machine_data, save_machine_data} from "../../../api/utils";
+import { load_machine_data } from "../../../api/utils";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js"
 import { find_recipe } from "./Compressor.js";
-import { get_data } from "../Machine.js";
 
 const InputSlots = Array.from(Array(9).keys()) // 0 to 8
 const BatterySlot = 9, OutputSlots = [10, 11]
 const EnergyDisplay = 12, ProgressDisplay = 13, StatusDisplay = 14
 
-const data = {
+export default {
 	basic: {
 		properties: { energy: 0, progress: 0 },
 		onTick, onWatch,
@@ -33,7 +32,7 @@ const data = {
 		required_time: 120,
 		ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	},    
-}; export default data
+}
 
 function onTick({block, container, properties, object}){
 	let { energy, progress } = properties;

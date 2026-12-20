@@ -7,7 +7,7 @@ const EnergyText = 2, EnergyDisplay = 3
 const properties = { energy: 0, power: 0 }
 const ui_slots = [EnergyText, EnergyDisplay]
 
-export default  {
+export default {
 	module: {
 		onTick, beforePlace, onWatch,
 		properties, ui_slots,

@@ -4,12 +4,12 @@ import { load_from_canister, input_fluid, output_fluid} from "../../matter/fluid
 const CanisterSlot = 0
 const OxygenText = 1, OxygenDisplay = 2
 
-const data = {
+export default {
 	properties: { o2: 0 },
 	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
 	ui_slots: [OxygenText, OxygenDisplay], // Find them
 
-	onTick({block, container, properties}){
+	onTick({block, container, properties, object}){
 		const canister = container.getItem(CanisterSlot)
 
 		let o2 = properties.o2
@@ -20,29 +20,29 @@ const data = {
 		if (!(system.currentTick % 20) && canister) { // input from canister
 			if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
 				canister, amount: o2,
-				capacity: data.o2.capacity,
+				capacity: object.o2.capacity,
 				container, slot: 0,
 				ratio: 5 / 54,
-				rate: data.o2.maxInput * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
+				rate: object.o2.maxInput * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
 			})
 			// handle creative canister
 			if (canister.typeId == 'cosmos:creative_canister' && canister.getDynamicProperty('fluid') == 'o2') o2 = load_from_canister({
 				creative: true,
-				amount: o2, capacity: data.o2.capacity,
+				amount: o2, capacity: object.o2.capacity,
 				ratio: 5 / 54,
-				rate: data.o2.maxInput * 10
+				rate: object.o2.maxInput * 10
 			})
 		} 
 
 		properties.o2 = o2
 	},
 
-	onWatch({container, properties}) {
+	onWatch({container, properties, object}) {
 		const o2 = properties.o2
 		
 		const text_offset = (o2 < 100)? "   ": ""
 
-		container.add_ui_display(OxygenText, text_offset + `§r${o2} of\n  ${data.o2.capacity}`)
-		container.add_ui_display(OxygenDisplay, '', Math.ceil((o2 / data.o2.capacity) * 75 ))
+		container.add_ui_display(OxygenText, text_offset + `§r${o2} of\n  ${object.o2.capacity}`)
+		container.add_ui_display(OxygenDisplay, '', Math.ceil((o2 / object.o2.capacity) * 75 ))
 	}
-}; export default data
+}

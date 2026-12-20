@@ -1,16 +1,13 @@
 import { system } from "@minecraft/server";
 
-const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:coal_block"]);
-
 const FuelSlot = 0, StatusDisplay = 1
 
-const Machine = {
+const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:coal_block"]);
+
+export default {
 	properties: { burnTime: 0, heat: 0, power: 0 },
 	energy: { output: "right", maxPower: 120 },
-	items: {
-		top_input: [FuelSlot],
-		side_input: [FuelSlot],
-	},
+	items: { top_input: [FuelSlot], side_input: [FuelSlot] },
 	ui_slots: [StatusDisplay],
 
 	onTick({container, properties}) {
@@ -43,4 +40,4 @@ const Machine = {
 		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
 		container.add_ui_display(StatusDisplay, display_text)
 	}
-}; export default Machine
+}

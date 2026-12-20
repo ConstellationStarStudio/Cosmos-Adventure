@@ -12,11 +12,11 @@ import fuel_loader from './blocks/FuelLoader'
 import water_electrolyzer from './blocks/WaterElectrolyzer'
 import gas_liquefier from './blocks/GasLiquefier'
 import electric_furnace from './blocks/ElectricFurnace'
-import parachest from './blocks/Parachest'
 import oxygen_distributor from './blocks/OxygenDistributor'
-import basic_solar from './blocks/SolarPanel'
+import solar_panel from './blocks/SolarPanel'
 import deconstructor from './blocks/Deconstructor'
 import methane_synthesizer from './blocks/MethaneSynthesizer'
+import parachest from './blocks/Parachest'
 
 export default {
 	coal_generator,
@@ -27,8 +27,8 @@ export default {
 	advanced_compressor: electric_compressor.advanced,
 	electric_furnace: electric_furnace.basic,
 	electric_arc_furnace: electric_furnace.advanced,
-	basic_solar_panel: basic_solar.basic,
-	advanced_solar_panel: basic_solar.advanced,
+	basic_solar_panel: solar_panel.basic,
+	advanced_solar_panel: solar_panel.advanced,
 	oxygen_collector,
 	oxygen_compressor,
 	oxygen_distributor,
@@ -41,5 +41,7 @@ export default {
 	gas_liquefier,
 	deconstructor,
     methane_synthesizer,
+
+	// TODO: this is not a machine
 	parachest,
 }

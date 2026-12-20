@@ -1,6 +1,6 @@
 import { ItemStack } from "@minecraft/server";
 import recipes from "../../../recipes/compressor"
-import { compare_lists, load_machine_data, save_machine_data} from "../../../api/utils";
+import { compare_lists } from "../../../api/utils";
 
 const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:coal_block"])
 
@@ -17,7 +17,7 @@ export function find_recipe(ingredients) {
 	}
 }
 
-const Machine = {
+export default {
 	properties: { burnTime: 0, burnDuration: 0, progress: 0 },
 	items: {
 		top_input: InputSlots,
@@ -70,4 +70,4 @@ const Machine = {
 		container.add_ui_display(ProgressDisplay, '', Math.ceil((progress / MaxProgress) * 52))
 		container.add_ui_display(StatusDisplay, `§r   Status:\n${progress ? '§2Compressing' : '    §6Idle' }`)
 	}
-}; export default Machine
+}
