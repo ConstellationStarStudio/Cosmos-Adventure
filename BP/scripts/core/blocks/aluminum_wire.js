@@ -94,9 +94,9 @@ function wiresDFS(firstWire, perm = firstWire.permutation){
 		undefined;
 
 		//so it's sets tier to 2 if all wires connected to input slot are heavy
-		let energy_tier = {level: 1};
+		let energy_tier = 1;
 		if(final_slot && final_slot != "output" && counter.heavy_wires > 0 && counter.wires === 0 && block.dimension.getBlock(value.connected)?.hasTag("heavy_wire")){
-			energy_tier = {level: 2};
+			energy_tier = 2;
 		}
 		
 		foundMachines.push([block.location, final_slot, energy_tier])
@@ -117,7 +117,7 @@ export function machinesSearch(foundMachines, dimension){
 		let finalConnectedInputSide = (connectedInputSide)? connectedInputSide.filter((i) => !compare_position(i, element[0])): undefined;
 		let finalConnectedOutputSide = (connectedOutputSide)? connectedOutputSide.filter((o) => !compare_position(o, element[0])): undefined;
 		
-		save_machine_data(final, element[2], "energy_tier")
+	    final.getComponent("minecraft:dynamic_properties").set("energy_tier", element[2])
 		
 		try{save_machine_data(final, finalConnectedInputSide, "input_connected_machines")} catch {}
 		try{save_machine_data(final, finalConnectedOutputSide, "output_connected_machines")} catch {}

@@ -1,5 +1,4 @@
 import { system } from "@minecraft/server"
-import { load_machine_data, save_machine_data } from "../../../api/utils"
 import { charge_from_machine, charge_from_battery } from "../../matter/electricity"
 import { add_ui_display, machine_buttons, setup_ui_button } from "../MachineUI"
 import { input_fluid, load_to_canister, output_fluid } from "../../matter/fluids"
@@ -19,7 +18,7 @@ export default {
 	methane: { output: "left", capacity: 2000 },
 	ui_slots: [HydrogenDisplay, CO2Display, MethaneDisplay, EnergyDisplay, StatusDisplay, ButtonSlot],
 
-	onTick({block, container, object, properties}) {
+	onTick({block, container, object, properties, dynamics}) {
         let { active, energy, progress, h2, co2, carbon, methane } = properties            
 
         // fill carbon dioxide
@@ -42,7 +41,7 @@ export default {
         let can_produce = (h2, methane, co2, coal_item) => (active && h2 > 0 && methane < object.methane.capacity && (co2 > 0 || (coal_item && coal_item.typeId == "cosmos:fragmented_carbon") || carbon > 0));
 
         if (can_produce(h2, methane, co2, coal_item) && energy > object.energy.rate) {
-            const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+            const energy_tier = dynamics.get("energy_tier") ?? 1;
             let time = Math.max(1, 4 - energy_tier);
             if(progress <= 0){
                 progress = time;

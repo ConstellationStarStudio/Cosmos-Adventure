@@ -1,5 +1,4 @@
 import { system, ItemStack } from "@minecraft/server";
-import { load_machine_data } from "../../../api/utils";
 import recipes from "../../../recipes/electric_furnace"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { add_ui_display } from "../MachineUI.js";
@@ -46,7 +45,7 @@ const double_output_items = new Set([
 	"cosmos:silicon_ore", "cosmos:tin_ore", "cosmos:iron_shard"
 ])
 
-function onTick({block, container, properties, object}) {
+function onTick({block, container, properties, object, dynamics}) {
 	let { energy, progress } = properties
 
 	energy = charge_from_machine(block, energy)
@@ -54,7 +53,7 @@ function onTick({block, container, properties, object}) {
 
 	let required_time = object.tier == 2 ? 100 : 130
 	if (object.tier == 2) {
-		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+		const energy_tier = dynamics.get("energy_tier") ?? 1;
 		required_time = Math.floor(required_time / 2 / energy_tier)
 	}
 

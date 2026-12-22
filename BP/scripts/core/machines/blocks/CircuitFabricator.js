@@ -1,7 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import recipes from "../../../recipes/circuit_fabricator.js"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
-import { compare_lists, load_machine_data } from "../../../api/utils.js";
+import { compare_lists } from "../../../api/utils.js";
 import { add_ui_display } from "../MachineUI.js";
 
 const DiamondSlot = 0, Silicon1Slot = 1, Silicon2Slot = 2, RedstoneSlot = 3
@@ -23,7 +23,7 @@ export default {
 	},
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	
-	onTick({block, container, properties, object}) {		
+	onTick({block, container, properties, object, dynamics}) {		
 		let { energy, progress } = properties
 
 		const materials = IngredientSlots.map(i=> container.getItem(i))
@@ -32,7 +32,7 @@ export default {
 		const has_space = !output_item || (recipe && output_item.typeId == recipe.item && recipe.amount + output_item.amount <= 64)
 		const has_ingredients = compare_lists(materials.map(i=> i?.typeId), IngredientTypes)
 
-		const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1;
+		const energy_tier = dynamics.get("energy_tier") ?? 1;
 		
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot)

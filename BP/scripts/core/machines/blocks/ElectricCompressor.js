@@ -1,5 +1,4 @@
 import { system, ItemStack } from "@minecraft/server";
-import { load_machine_data } from "../../../api/utils";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js"
 import { find_recipe } from "./Compressor.js";
 import { add_ui_display } from "../MachineUI.js";
@@ -35,11 +34,11 @@ export default {
 	},    
 }
 
-function onTick({block, container, properties, object}){
+function onTick({block, container, properties, object, dynamics}){
 	let { energy, progress } = properties;
 	
 	//this is a tier of wires that power machine not the tier of machine itself
-	const energy_tier = load_machine_data(block, "energy_tier")?.level ?? 1
+	const energy_tier = dynamics.get("energy_tier") ?? 1;
     const required_time = Math.floor(object.required_time / (2 + energy_tier * 2));
 
 	energy = charge_from_machine(block, energy)
