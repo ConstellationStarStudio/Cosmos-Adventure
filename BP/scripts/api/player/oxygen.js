@@ -85,7 +85,7 @@ export function is_entity_in_a_bubble(entity){
         let {x: bubble_x, y: bubble_y, z: bubble_z} = bubble.location;
         let bubble_block = entity.dimension.getBlock(bubble.location);
         if(!bubble_block.isAir){
-            let radius = load_machine_data(bubble_block)?.bubble_radius ?? 0;
+            let radius = bubble_block.getComponent("minecraft:dynamic_properties").get("bubble_radius");
             if(Math.sqrt((bubble_x - x) ** 2 + (bubble_y - y) ** 2 + (bubble_z - z) ** 2) < radius){
                 return true;
             }

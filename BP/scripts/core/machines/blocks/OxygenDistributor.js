@@ -1,5 +1,4 @@
 import { system, world } from "@minecraft/server";
-import { load_machine_data, save_machine_data } from "../../../api/utils"
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity";
 import { input_fluid, load_from_canister } from "../../matter/fluids";
 import { add_ui_display } from "../MachineUI.js";
@@ -9,7 +8,7 @@ const OxygenDisplay = 2, EnergyDisplay = 3, StatusDisplay = 4
 const ButtonSlot = 5
 
 export default {
-    properties: { energy: 0, o2: 0 },
+    properties: { energy: 0, o2: 0, bubble_radius: 0 },
     energy: { input: "right", capacity: 16000, maxInput: 25, rate: 10 },
     o2: { input: "left", capacity: 6000, maxInput: 8 },
     has_entity: true,
@@ -18,7 +17,7 @@ export default {
     onTick({block, dynamics, container, properties, object}) {
         const canister = container.getItem(CanisterSlot)
 
-        let { energy, o2 } = properties
+        let { energy, o2, bubble_radius } = properties
         
         const visible_button = dynamics.get('visible_button')
         let entity = dynamics.get("entity_id")
@@ -51,9 +50,6 @@ export default {
         energy = charge_from_machine(distributor, energy);
         energy = charge_from_battery(distributor, energy, BatterySlot);
 
-        const variables = load_machine_data(distributor);
-        let bubble_radius = variables.bubble_radius || 0;
-
         if(bubble_radius > 0.5 && !entity.hasTag("bubble_active")) entity.addTag("bubble_active")
         else if(bubble_radius < 0.5){entity.removeTag("bubble_active")};
 
@@ -76,7 +72,7 @@ export default {
         if(!(system.currentTick % 20)) energy = Math.max(energy - 5, 0);
         
         entity.setProperty("cosmos:bubble_radius", visible_button ? bubble_radius : 0)
-        save_machine_data(distributor, {bubble_radius});
+        properties.bubble_radius = bubble_radius;
 
         properties.energy = energy
         properties.o2 = o2
