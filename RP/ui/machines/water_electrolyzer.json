@@ -10,7 +10,7 @@
             }},
             { "title": {
                 "type": "label",
-                "text": "Water Electrolyzer",
+                "text": "tile.cosmos:water_electrolyzer.name",
                 "color": "$title_text_color",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",

@@ -30,13 +30,17 @@
         },
         {
             "requires": "(not (($ct - 'cosmos:energy_storage_module') = $ct))",
-            "$screen_content": "energy_storage.module_interface",
+            "$screen_content": "energy_storage.interface",
+            "$title": "tile.cosmos:energy_storage_module.name",
+            "$maxPower": "Max Output: 300 gJ/t",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
             "requires": "(not (($ct - 'cosmos:energy_storage_cluster') = $ct))",
-            "$screen_content": "energy_storage.cluster_interface",
+            "$screen_content": "energy_storage.interface",
+            "$title": "tile.cosmos:energy_storage_cluster.name",
+            "$maxPower": "Max Output: 1,800 gJ/t",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
@@ -54,13 +58,15 @@
         },
         {
             "requires": "(not (($ct - 'cosmos:electric_compressor') = $ct))",
-            "$screen_content": "electric_compressor.standard_interface",
+            "$screen_content": "electric_compressor.interface",
+            "$title": "tile.cosmos:electric_compressor.name",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
             "requires": "(not (($ct - 'cosmos:advanced_compressor') = $ct))",
-            "$screen_content": "electric_compressor.advanced_interface",
+            "$screen_content": "electric_compressor.interface",
+            "$title": "tile.cosmos:advanced_compressor.name",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
@@ -114,13 +120,17 @@
         },
         {
             "requires": "(not (($ct - 'cosmos:electric_furnace') = $ct))",
-            "$screen_content": "electric_furnace.furnace_interface",
+            "$screen_content": "electric_furnace.interface",
+            "$title": "tile.cosmos:electric_furnace.name",
+            "$arc_furnace": false,
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
             "requires": "(not (($ct - 'cosmos:electric_arc_furnace') = $ct))",
-            "$screen_content": "electric_furnace.arc_furnace_interface",
+            "$screen_content": "electric_furnace.interface",
+            "$title": "tile.cosmos:electric_arc_furnace.name",
+            "$arc_furnace": true,
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
@@ -200,13 +210,15 @@
         },
         {
             "requires": "(not (($ct - 'cosmos:basic_solar_panel') = $ct))",
-            "$screen_content": "solar_panel.standart_interface",
+            "$screen_content": "solar_panel.interface",
+            "$title": "tile.cosmos:basic_solar_panel.name",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },
         {
             "requires": "(not (($ct - 'cosmos:advanced_solar_panel') = $ct))",
-            "$screen_content": "solar_panel.advanced_interface",
+            "$screen_content": "solar_panel.interface",
+            "$title": "tile.cosmos:advanced_solar_panel.name",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
         },

@@ -6,7 +6,7 @@
         "$content": [
 			{ "title": {
 				"type": "label",
-				"text": "Compressor",
+				"text": "tile.cosmos:compressor.name",
 				"color": "$title_text_color",
 				"anchor_from": "top_left",
 				"anchor_to": "top_left",

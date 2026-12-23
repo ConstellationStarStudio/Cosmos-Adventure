@@ -1,14 +1,6 @@
 {
     "namespace": "electric_furnace",
 
-	"furnace_interface@electric_furnace.interface": {
-		"$title": "Electric Furnace",
-		"$is_arc": false
-    },
-    "arc_furnace_interface@electric_furnace.interface": {
-		"$title": "Electric Arc Furnace",
-		"$is_arc": true
-    },
     "interface@machines.dynamic_interface": {
         "$size": ["100%", 157],
         "$content": [
@@ -58,7 +50,7 @@
 				"offset": [ 108, 23 ]
             }},
 			{ "output_2@machines.item_slot": {
-				"ignored": "($is_arc = false)",
+				"ignored": "($arc_furnace = false)",
 				"$index": 6,
 				"anchor_from": "top_left",
 				"anchor_to": "top_left",

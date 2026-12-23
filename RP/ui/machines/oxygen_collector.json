@@ -6,7 +6,7 @@
         "$content": [
 			{ "title": {
                 "type": "label",
-                 "text": "Oxygen Collector",
+                 "text": "tile.cosmos:oxygen_collector.name",
                  "color": "$title_text_color",
                  "offset": [10, 4],
                  "anchor_from": "top_left",

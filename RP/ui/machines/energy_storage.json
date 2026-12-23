@@ -1,14 +1,5 @@
 {
     "namespace": "energy_storage",
-	
-    "module_interface@energy_storage.interface": {
-		"$title": "Energy Storage Module",
-		"$maxPower": "Max Output: 300 gJ/t"
-    },
-    "cluster_interface@energy_storage.interface": {
-		"$title": "Energy Storage Cluster",
-		"$maxPower": "Max Output: 1,800 gJ/t"
-    },
 
     "interface@machines.dynamic_interface": {
         "$content": [
