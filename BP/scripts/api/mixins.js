@@ -55,7 +55,7 @@ Merge(mc.Player.prototype, {
 Merge(mc.Block.prototype, {
     getPlanet(){
         if(["cosmos:space_stations", "minecraft:the_end"].includes(this.dimension.id)) {
-            return getPlanetByLocation(this.location);
+            return getPlanetByLocation(ALL_PLANETS,this.location);
         }else return undefined;
     },
 });
@@ -78,7 +78,7 @@ Merge(mc.World.prototype, {
 Merge(mc.Entity.prototype, {
     getPlanet(){
         if(["cosmos:space_stations", "minecraft:the_end"].includes(this.dimension.id)) {
-            return getPlanetByLocation(this.location);
+            return getPlanetByLocation(ALL_PLANETS, this.location);
         }else return undefined;
     },
 });

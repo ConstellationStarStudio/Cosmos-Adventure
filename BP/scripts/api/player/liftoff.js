@@ -1,6 +1,6 @@
 import { world, system } from "@minecraft/server";
-import { save_dynamic_object, load_dynamic_object } from "../utils";
-import { get_vehicle_data } from "../../core/vehicles/Vehicle";
+import { save_dynamic_object } from "../utils";
+import { get_vehicle_data, vehicles } from "../../core/vehicles/Vehicle";
 
 export const rocket_nametags = {0: 0, 18: 1, 36: 2, 54: 3}
 export let saved_rocket_items = new Map();
@@ -93,12 +93,12 @@ export function rocket_flight(rocket) {
         rocket.clearVelocity();
         rocket.applyImpulse({x: velocity.x, y: velocity.y, z: velocity.z});
 
-        let dynamic_object = load_dynamic_object(rocket, "vehicle_data")
+        let dynamic_object = vehicles.get(rocket.id)?.entity_data['variables'] ?? {}
         let fuel = dynamic_object?.fuel || 0;
         if(t % Math.floor(2 * (1 / fuel_multiplier)) === 0){
             fuel = Math.max(0, fuel - 1)
             dynamic_object.fuel = fuel;
-            save_dynamic_object(rocket, dynamic_object, "vehicle_data");
+            save_dynamic_object(rocket, dynamic_object, vehicles);
         };
         if(!fuel && player.getGameMode() != "Creative"){
             rocket.setProperty("cosmos:launched", false);
@@ -124,7 +124,7 @@ export function rocket_flight(rocket) {
 export function get_rocket_data(rocket, use_standart_data = false){
     if(use_standart_data) return {typeId: "cosmos:rocket_tier_1", id: undefined, size: 2, fuel: 0, items: undefined};
     let inventory = rocket.getComponent("minecraft:inventory");
-	let fuel = load_dynamic_object(rocket, "vehicle_data")?.fuel ?? 0;
+	let fuel = (vehicles.get(rocket.id)?.entity_data['variables'] ?? {})?.fuel ?? 0;
 	let items = [];
 	for(let i = 0; i <= (inventory.inventorySize - 3); i++){ items.push(inventory.container.getItem(i)) };
     return {typeId: rocket.typeId, id: rocket.id, size: inventory.inventorySize, fuel, items}

@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine} from "../../matter/electricity.js";
 import { load_dynamic_object, location_of_side, save_dynamic_object, load_machine_data, save_machine_data } from "../../../api/utils.js";
-import { pads } from "../../vehicles/Vehicle.js";
+import { pads, vehicles } from "../../vehicles/Vehicle.js";
 import { input_fluid, load_from_item } from "../../matter/fluids.js";
 import { add_ui_display, machine_buttons, setup_ui_button } from "../MachineUI.js"
 
@@ -55,11 +55,11 @@ export default {
 			saved_vehicles.forEach((vehicle) => {
 				vehicle = world.getEntity(vehicle);
 				if (!vehicle || !vehicle.isValid) return
-				let vehicle_data = load_dynamic_object(vehicle, "vehicle_data") ?? {}
+				let vehicle_data = load_dynamic_object(vehicle, vehicles) ?? {}
 				let fuel_level = vehicle_data.fuel ?? 0
 				if (fuel_level >= 1000) return
 				vehicle_data.fuel = Math.min(1000, fuel_level + 2)
-				save_dynamic_object(vehicle, vehicle_data, "vehicle_data")
+				save_dynamic_object(vehicle, vehicle_data, vehicles)
 				fuel = Math.max(0, fuel - 2)
 				energy = Math.max(0, energy - object.energy.rate)
 			})

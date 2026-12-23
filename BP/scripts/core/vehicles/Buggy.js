@@ -1,15 +1,17 @@
 import { system } from "@minecraft/server"
 import { load_dynamic_object, save_dynamic_object } from "../../api/utils";
 import { add_ui_display } from "../machines/MachineUI";
+import { multi_blocks } from "../mullti_blocks/MultiBlock.js";
+import { vehicles } from "./Vehicle.js";
 
 export default function(entity){
     let buggy = entity;
     let rider = buggy.getComponent("minecraft:rideable")?.getRiders()[0];
-    let variables = load_dynamic_object(buggy, "vehicle_data");
+    let variables = load_dynamic_object(buggy, multi_blocks);
 
     if(!rider){
         variables.speed = 0;
-        save_dynamic_object(buggy, variables, "vehicle_data")
+        save_dynamic_object(buggy, variables, vehicles)
         return;
     }
     let inventory = buggy.getComponent('minecraft:inventory');
@@ -62,7 +64,7 @@ export default function(entity){
             add_ui_display(container, inventory.inventorySize - 2, 'Fuel Tank. Requires\nfuel loader to fill', Math.ceil((Math.ceil(fuel/26))))
             add_ui_display(container, inventory.inventorySize - 1, "§2" + `${Math.round(fuel * 100/1000)}` + '.0%% full')
     }
-    save_dynamic_object(buggy, {speed, time_climbing, fuel}, "vehicle_data");  
+    save_dynamic_object(buggy, {speed, time_climbing, fuel}, vehicles);  
 }
 
 function rotate_buggy(speed, rotation, wheel_rotation, input){

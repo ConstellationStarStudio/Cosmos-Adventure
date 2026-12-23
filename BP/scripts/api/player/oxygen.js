@@ -1,6 +1,5 @@
 import { world, system } from "@minecraft/server";
 import { space_gear_entities } from "./space_gear";
-import { load_machine_data } from "../utils";
 
 export let tanks = {
     "cosmos:oxygen_tank_light_full": 900,

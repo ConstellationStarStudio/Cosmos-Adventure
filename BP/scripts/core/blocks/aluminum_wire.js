@@ -1,6 +1,6 @@
 import { world, system, BlockPermutation } from "@minecraft/server"
 import machines from "../machines/MachinesIndex.js"
-import { get_entity, location_of_side, compare_position, six_neighbors, save_dynamic_object, save_machine_data } from "../../api/utils.js"
+import { get_entity, location_of_side, compare_position, six_neighbors, save_machine_data } from "../../api/utils.js"
 import { get_data } from "../machines/Machine.js"
 
 export function str_pos(location) {

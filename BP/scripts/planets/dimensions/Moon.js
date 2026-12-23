@@ -1,7 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { Planet } from "../GalacticraftPlanets";
 import { dismount, rocket_nametags } from "../../api/player/liftoff";
-import { set_items_to_vehicle } from "../../core/vehicles/Vehicle";
+import { set_items_to_vehicle, vehicles } from "../../core/vehicles/Vehicle";
 import { save_dynamic_object } from "../../api/utils";
 import { saved_rocket_items } from "../../api/player/liftoff";
 
@@ -128,7 +128,7 @@ function moon_lander(player, data, load = true){
                 lander.getComponent("minecraft:rideable").ejectRider(player)
                 lander.triggerEvent("cosmos:rideable_false")
 
-                save_dynamic_object(lander, {fuel: data.fuel}, "vehicle_data")
+                save_dynamic_object(lander, {fuel: data.fuel}, vehicles)
                 set_items_to_vehicle(lander, size, items_to_set, data.typeId)
 
                 lander.triggerEvent("cosmos:lander_gravity_enable")

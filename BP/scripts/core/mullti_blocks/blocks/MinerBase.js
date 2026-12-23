@@ -2,8 +2,10 @@ import { system, world } from "@minecraft/server";
 import { charge_from_battery, charge_from_machine } from "../../matter/electricity.js";
 import { load_dynamic_object, save_dynamic_object } from "../../../api/utils.js";
 import { machine_buttons, setup_ui_button } from "../../machines/MachineUI.js";
-import { reload_vehicle } from "../../vehicles/Vehicle.js";
+import { reload_vehicle, vehicles } from "../../vehicles/Vehicle.js";
 import { add_ui_display } from "../../machines/MachineUI.js";
+import { multi_blocks } from "../MultiBlock.js";
+
 
 const BatterySlot = 72;
 const EnergyDisplay = 73;
@@ -36,7 +38,7 @@ const data = {
 }
 
 function onTick(astro_miner_base){
-	let miner_data = load_dynamic_object(astro_miner_base, "multi_block_data") ?? {};
+	let miner_data = load_dynamic_object(astro_miner_base, multi_blocks) ?? {};
 	const container = astro_miner_base.getComponent("minecraft:inventory").container;
     let miner_id = miner_data.miner_id;
 	let energy = miner_data.energy ?? 0;
@@ -45,7 +47,7 @@ function onTick(astro_miner_base){
 	if(miner_id){
 		astro_miner = world.getEntity(miner_id);
 		if(!astro_miner?.isValid) miner_id = undefined;
-		else miner_info = load_dynamic_object(astro_miner, "vehicle_data");
+		else miner_info = load_dynamic_object(astro_miner, vehicles);
 	}
 
 	energy = charge_from_battery(astro_miner_base, energy, BatterySlot)
@@ -88,7 +90,7 @@ function onTick(astro_miner_base){
 	add_ui_display(container, DeltaDisplay, delta);
 	add_ui_display(container, StatusDisplay, status);
 	add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${data.energy.capacity} gJ`, Math.round((energy / data.energy.capacity) * 66))
-	save_dynamic_object(astro_miner_base, {miner_id, energy}, "multi_block_data")
+	save_dynamic_object(astro_miner_base, {miner_id, energy}, multi_blocks)
 }
 
 
@@ -193,20 +195,20 @@ function onPlace(event) {
 		setup_ui_button(base, ButtonSlot, "Recall", "entity");
 		return base;
 	}
-} export default data;
+}
 
 const buttons = []; machine_buttons.set('cosmos:astro_miner_base', buttons)
 buttons[ButtonSlot] = function (entity, item) {
 	const container = entity.getComponent('minecraft:inventory').container;
-	let info = load_dynamic_object(entity, "multi_block_data");
+	let info = load_dynamic_object(entity, multi_blocks);
 
 	let miner = info.miner_id ? world.getEntity(info.miner_id): undefined;
 	if(miner?.isValid){
-		let miner_info = load_dynamic_object(miner, "vehicle_data");
+		let miner_info = load_dynamic_object(miner, vehicles);
 		if(miner_info.ai_state > 1 && miner_info.ai_state < 4){
 			miner_info.ai_state = 4;
 			miner_info.path_blocked_count = 0;
-			save_dynamic_object(miner, miner_info, "vehicle_data")
+			save_dynamic_object(miner, miner_info, vehicles)
 		}
 	}
 	item.nameTag = "Recall"
@@ -216,7 +218,7 @@ buttons[ButtonSlot] = function (entity, item) {
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
 	if(event.target.typeId == "cosmos:astro_miner_base" && event.itemStack?.typeId == "cosmos:astro_miner_item"){
 		const { target: base, itemStack: item } = event;
-		let base_data = load_dynamic_object(base, "multi_block_data") ?? {};
+		let base_data = load_dynamic_object(base, multi_blocks) ?? {};
 		if(base_data?.miner_id) return;
 
 		system.run(() => {
@@ -235,14 +237,14 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
 			save_dynamic_object(astro_miner, {base_id: base.id, base_pos: {x: spawn_pos.x, y: y  + 1,
 				z: spawn_pos.z}, base_facing: facings[`${rotation}`], rotation: {x: 0, y: rotation},
 				ai_face: facings[`${rotation}`],
-				targ_rot: {x: 0, y: rotation}, player_id: event.player.id, base_blocks: {x: x, y: y, z: z}}, "vehicle_data");
+				targ_rot: {x: 0, y: rotation}, player_id: event.player.id, base_blocks: {x: x, y: y, z: z}}, vehicles);
 			
 			base_data.miner_id = astro_miner.id;
-			save_dynamic_object(astro_miner, [], "vehicle_data", "waypoints");
-			save_dynamic_object(astro_miner, [], "vehicle_data", "minepoints");
+			save_dynamic_object(astro_miner, [], vehicles, "waypoints");
+			save_dynamic_object(astro_miner, [], vehicles, "minepoints");
 
-			save_dynamic_object(base, target_points, "multi_block_data", "target_points");
-			save_dynamic_object(base, base_data, "multi_block_data")
+			save_dynamic_object(base, target_points, multi_blocks, "target_points");
+			save_dynamic_object(base, base_data, multi_blocks)
         });
 		event.cancel = true;
 	}
@@ -260,7 +262,7 @@ export function rotate_base(block, perm){
 		z: ((z + vector.z) + z)/2 + 0.5,
 	}, maxDistance: 0.5, })[0];
 	if(!base) return;
-	let miner_data = load_dynamic_object(base, "multi_block_data") ?? {};
+	let miner_data = load_dynamic_object(base, multi_blocks) ?? {};
 	if(miner_data?.miner_id) return;
 
     let rotation = base.getProperty("cosmos:rotation");
@@ -270,12 +272,12 @@ export function rotate_base(block, perm){
 }
 
 export function find_next_target_base(base){
-	let target_points = load_dynamic_object(base, "multi_block_data", "target_points");
+	let target_points = load_dynamic_object(base, multi_blocks, "target_points");
 
 	if(target_points.length){
 		let pos = target_points.shift();
 		if(pos){
-			save_dynamic_object(base, target_points, "multi_block_data", "target_points");
+			save_dynamic_object(base, target_points, multi_blocks, "target_points");
 			return pos;
 		}
 	}
@@ -283,3 +285,6 @@ export function find_next_target_base(base){
 	// No more mining targets, the whole area is mined
     return undefined;
 }
+
+
+multi_blocks["cosmos:astro_miner_base"] = data

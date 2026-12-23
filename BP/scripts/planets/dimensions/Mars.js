@@ -1,7 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { Planet } from "../../planets/GalacticraftPlanets";
 import { saved_rocket_items, rocket_nametags, dismount } from "../../api/player/liftoff";
-import { set_items_to_vehicle } from "../../core/vehicles/Vehicle";
+import { set_items_to_vehicle, vehicles } from "../../core/vehicles/Vehicle";
 import { save_dynamic_object } from "../../api/utils";
 
 export class Mars extends Planet{
@@ -114,7 +114,7 @@ function landing_balloons_motion(player, data, load = true){
                 dismount(player);
                 landing_balloons.getComponent("minecraft:rideable").ejectRider(player)
                 landing_balloons.triggerEvent("cosmos:rideable_false")
-                save_dynamic_object(landing_balloons, {fuel: data.fuel}, "vehicle_data")
+                save_dynamic_object(landing_balloons, {fuel: data.fuel}, vehicles)
                 set_items_to_vehicle(landing_balloons, size, items_to_set, data.typeId)
                 
                 landing_balloons.triggerEvent("cosmos:lander_gravity_enable")

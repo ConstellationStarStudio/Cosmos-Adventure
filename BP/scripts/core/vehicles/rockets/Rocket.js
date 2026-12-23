@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server"
 import { start_countdown, dismount} from "../../../api/player/liftoff";
 import { start_celestial_selector } from "../../../api/player/celestial_selector";
 import { load_dynamic_object } from "../../../api/utils";
-import { get_vehicle_data } from "../Vehicle";
+import { get_vehicle_data, vehicles } from "../Vehicle";
 import { add_ui_display } from "../../machines/MachineUI";
 
 export default function(entity){
@@ -28,7 +28,7 @@ export default function(entity){
     let inventory = rocket.getComponent('minecraft:inventory');
     if (!inventory) return
     let container = inventory.container;
-    let fuel = load_dynamic_object(rocket, "vehicle_data")?.fuel || 0;
+    let fuel = load_dynamic_object(rocket, vehicles)?.fuel || 0;
     const fuel_percentage = fuel * 100/1000
     const percentage_color = fuel_percentage < 40 ? '§c' : fuel_percentage > 80 ? '§2' : '§6'
     add_ui_display(container, inventory.inventorySize - 2, 'Fuel Tank. Requires\nfuel loader to fill', Math.ceil((Math.ceil(fuel/26))))

@@ -1,24 +1,16 @@
-// This file is for general Utility functions only.
+// Imports are not allowed in this file.
 
-import {vehicles} from "../core/vehicles/Vehicle";
-import { multi_blocks } from "../core/mullti_blocks/MultiBlock";
-import ALL_PLANETS from "../planets/AllPlanets";
-
-const data_maps = {
-	"vehicle_data": vehicles,
-	"multi_block_data": multi_blocks
-}
-export function load_dynamic_object(storage, type, name = 'variables'){
-	const data = data_maps[type].get(storage.id)?.entity_data[name];
+export function load_dynamic_object(storage, data_map, name = 'variables'){
+	const data = data_map.get(storage.id)?.entity_data[name];
 	return data ?? {};
 }
 
-export function save_dynamic_object(storage, value, type, name = 'variables'){
-	let entity = data_maps[type].get(storage.id);
+export function save_dynamic_object(storage, value, data_map, name = 'variables'){
+	let entity = data_map.get(storage.id);
 	if(!entity) return;
 	entity.entity_data = entity.entity_data ?? {};
 	entity.entity_data[name] = value;
-	data_maps[type].set(storage.id, entity);
+	data_map.set(storage.id, entity);
 	storage.setDynamicProperty(type, JSON.stringify(entity.entity_data)) 
 }
 
@@ -128,7 +120,7 @@ export function compare_position(a, b) {
 export function floor_position({ x, y, z }) {
 	return { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) };
 }
-export function getPlanetByLocation(location){
+export function getPlanetByLocation(ALL_PLANETS, location){
     let {x, y, z} = location;
     return ALL_PLANETS.find((planet) => (
         x >= planet.range.start.x && x <= planet.range.end.x && 

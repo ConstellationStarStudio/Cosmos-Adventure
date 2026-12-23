@@ -7,6 +7,7 @@ import { dungeon_finder_loop } from "./items/dungeon_finder.js";
 import { oxygen_spending, is_entity_in_a_bubble } from "../api/player/oxygen.js";
 import { launch_to_earth } from "../planets/dimensions/Overworld.js";
 import { player_gravity } from "../planets/gravity.js";
+import AllPlanets from "../planets/AllPlanets.js";
 
 function remove_space_tags(player){
     player.removeTag("oxygen_hunger");
@@ -61,7 +62,7 @@ world.afterEvents.playerSpawn.subscribe(({player}) => {
 
 world.afterEvents.playerDimensionChange.subscribe((data) => {
     if(!is_not_space(data.toDimension.id)) {
-        if(!getPlanetByLocation(data.toLocation)) return;
+        if(!getPlanetByLocation(AllPlanets, data.toLocation)) return;
         data.player.addTag("in_space");
         data.player.addTag("ableToOxygen");
     }

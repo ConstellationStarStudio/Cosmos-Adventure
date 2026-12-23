@@ -1,7 +1,8 @@
 import { system, world, BlockPermutation, ItemStack } from "@minecraft/server"
 import { load_dynamic_object, save_dynamic_object, get_entity } from "../../api/utils";
-import { get_multi_block_data } from "../mullti_blocks/MultiBlock";
+import { get_multi_block_data, multi_blocks } from "../mullti_blocks/MultiBlock";
 import { find_next_target_base } from "../mullti_blocks/blocks/MinerBase";
+import { vehicles } from "./Vehicle.js";
 
 /*
 MINE_LENGTH = 24;
@@ -33,7 +34,7 @@ const block_with_no_drop = [
 ]
 
 export default function(entity){
-    let info = load_dynamic_object(entity, "vehicle_data");
+    let info = load_dynamic_object(entity, vehicles);
 
     info.ai_face = info.ai_face ?? "north";
     info.last_facing = info.last_facing ?? undefined;
@@ -62,13 +63,13 @@ export default function(entity){
         if(!base?.isValid){
             base = entity.dimension.getEntities({type: "cosmos:astro_miner_base", maxDistance: 0.5, location: info.base_blocks})[0]
             if(base){
-                let base_info = load_dynamic_object(base, "multi_block_data");
+                let base_info = load_dynamic_object(base, multi_blocks);
                 let facings = {0: "south", 180: "north", 90: "west", 270: "east"};
 
                 if(!base_info.miner_id && facings[base.getProperty("cosmos:rotation")] == info.base_facing){
                     base_info.miner_id = entity.id;
                     info.base_id = base.id;
-                    save_dynamic_object(base, base_info, "multi_block_data");
+                    save_dynamic_object(base, base_info, multi_blocks);
                 }
             }else if(player && (info.fail_message & (1 << 3)) == 0){
                 player?.sendMessage({translate: "gui.message.astro_miner3.fail"})
@@ -82,15 +83,15 @@ export default function(entity){
         if(info.velocity.x != 0 || info.velocity.y != 0 || info.velocity.z != 0){
             entity.clearVelocity();
             info.velocity = {x: 0, y: 0, z: 0};
-            save_dynamic_object(entity, info, "vehicle_data");
+            save_dynamic_object(entity, info, vehicles);
         }
         return;
     }
 
     info.ai_state = info.ai_state !== undefined ? info.ai_state: 1;
 
-    let waypoints = load_dynamic_object(entity, "vehicle_data", "waypoints");
-    let minepoints = load_dynamic_object(entity, "vehicle_data", "minepoints");
+    let waypoints = load_dynamic_object(entity, vehicles, "waypoints");
+    let minepoints = load_dynamic_object(entity, vehicles, "minepoints");
 
     info.stopForTurn = !check_rotation(info.rotation, info);
 
@@ -119,22 +120,22 @@ export default function(entity){
         case 1:
             let base = world.getEntity(info.base_id);
             at_base(base, entity, info, waypoints, minepoints, player);
-            save_dynamic_object(entity, waypoints, "vehicle_data", "waypoints");
-            save_dynamic_object(entity, minepoints, "vehicle_data", "minepoints");
+            save_dynamic_object(entity, waypoints, vehicles, "waypoints");
+            save_dynamic_object(entity, minepoints, vehicles, "minepoints");
             break;
         case 2:
             if(!move_to_target(entity, info, waypoints, minepoints)){
                 broke_blocks(entity, 2, info.ai_face, 2, info, player);
             }
-            save_dynamic_object(entity, waypoints, "vehicle_data", "waypoints");
-            save_dynamic_object(entity, minepoints, "vehicle_data", "minepoints");
+            save_dynamic_object(entity, waypoints, vehicles, "waypoints");
+            save_dynamic_object(entity, minepoints, vehicles, "minepoints");
             break;
         case 3:
             if(!do_mining(entity, info, minepoints) && info.ticks_existed % 2 == 0){
                 info.energy--;
                 broke_blocks(entity, 2, info.ai_face, 1, info, player);
             }
-            save_dynamic_object(entity, minepoints, "vehicle_data", "minepoints");
+            save_dynamic_object(entity, minepoints, vehicles, "minepoints");
             break;
         case 4:
             if(!waypoints.length){
@@ -149,7 +150,7 @@ export default function(entity){
             }
 
             if(move_to_pos(entity.location, waypoints[waypoints.length - 1], true, info)) waypoints.pop()
-            save_dynamic_object(entity, waypoints, "vehicle_data", "waypoints");
+            save_dynamic_object(entity, waypoints, vehicles, "waypoints");
 
             broke_blocks(entity, 1, info.ai_face, 4, info, player);
 
@@ -172,7 +173,7 @@ export default function(entity){
 
     entity.setProperty("cosmos:rotation_y", info.rotation.y);
     entity.setProperty("cosmos:rotation_x", info.rotation.x)
-    save_dynamic_object(entity, info, "vehicle_data");
+    save_dynamic_object(entity, info, vehicles);
 }
 
 function at_base(base, miner, info, waypoints, minepoints, player){
@@ -190,7 +191,7 @@ function at_base(base, miner, info, waypoints, minepoints, player){
 
     info.inventory_drops = 0;
   
-    let base_info = load_dynamic_object(base, "multi_block_data");
+    let base_info = load_dynamic_object(base, multi_blocks);
     base_info.energy = base_info.energy ?? 0;
 
     let base_data = get_multi_block_data(base);
