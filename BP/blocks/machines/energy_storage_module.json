@@ -18,7 +18,7 @@
     "components": {
       // Scripts
       "cosmos:machine": { "type": "energy_storage_module" },
-      "minecraft:tags": ["machine",  "has_power_output"],
+      "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
         "dynamic_properties": true,

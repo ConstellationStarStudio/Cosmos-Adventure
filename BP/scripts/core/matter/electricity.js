@@ -1,7 +1,8 @@
 import { Block } from "@minecraft/server";
-import { compare_position, load_machine_data, save_machine_data, location_of_side } from "../../api/utils";
+import { compare_position, location_of_side } from "../../api/utils";
 import { get_data } from "../machines/Machine";
 import { get_multi_block_data } from "../mullti_blocks/MultiBlock";
+import MachinesIndex from "../machines/MachinesIndex.js";
 
 export class MachinesInNetwork {
 	constructor(machine) {
@@ -53,20 +54,25 @@ export function charge_from_machine(block, energy) {
 		}
 	} else {
 		const input_location = location_of_side(block, data.energy.input)
-		const input_machine = block.dimension.getBlock(input_location);
-		if(!input_machine || input_machine.isAir || !input_machine.hasTag("has_power_output")) return energy;
-		const input_data = get_data(input_machine);
-		const dynamics = input_machine.getComponent("dynamic_properties")
-		let power = dynamics.get("power");
-		let input_energy = dynamics.get("energy");
+		const input_machine = block.dimension.getBlock(input_location)
+		if (!input_machine || input_machine.isAir) return energy
+		const input_machine_component = input_machine.getComponent('cosmos:machine')
+		if (!input_machine_component) return energy
+		const input_machine_type = input_machine_component.customComponentParameters.params.type
+		const input_data = MachinesIndex[input_machine_type]
+		const energy_output_side = input_data.energy?.output
+		if (!energy_output_side) return energy
+		const input_dynamics = input_machine.getComponent("dynamic_properties")
+		const power = input_dynamics.get("power");
+		let input_energy = input_dynamics.get("energy");
 		
 		const space = data.energy.capacity - energy
-		const io = location_of_side(input_machine, input_data.energy.output)
-		if (compare_position(block.location, io) && power > 0) {
+		const energy_output = location_of_side(input_machine, energy_output_side)
+		if (compare_position(block.location, energy_output) && power > 0) {
 			energy += Math.min(data.energy.maxInput, power, space)
 			if(input_energy) {
 				input_energy -= Math.min(data.energy.maxInput, power, space);
-				dynamics.set("energy", input_energy);
+				input_dynamics.set("energy", input_energy);
 			}
 		}
 	} return energy
