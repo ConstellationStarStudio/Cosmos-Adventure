@@ -7,11 +7,10 @@ const fuelTypes = new Set(["minecraft:coal", "minecraft:charcoal", "minecraft:co
 
 export default {
 	properties: { burnTime: 0, heat: 0, power: 0 },
-	energy: { output: "right", maxPower: 120 },
 	items: { top_input: [FuelSlot], side_input: [FuelSlot] },
 	ui_slots: [StatusDisplay],
 
-	onTick({container, properties}) {
+	onTick({container, properties, parameters}) {
 		let { burnTime, heat, power } = properties
 
 		// Consume coal and set burnTime 
@@ -27,7 +26,7 @@ export default {
 		// Adjust heat and power based on burnTime.
 		if (burnTime > 0 && heat < 100) heat++
 		if (burnTime == 0 && heat > 0 && power == 0) heat--
-		if (burnTime > 0 && heat == 100 && burnTime % 3 == 0 && power < 120) power++
+		if (burnTime > 0 && heat == 100 && burnTime % 3 == 0 && power < parameters.energy.max_power) power++
 		if (burnTime == 0 && system.currentTick % 3 == 0 && power > 0) power--
 
 		properties.burnTime = burnTime

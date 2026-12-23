@@ -56,18 +56,18 @@ export function charge_from_machine(block, energy) {
 		const input_location = location_of_side(block, data.energy.input)
 		const input_machine = block.dimension.getBlock(input_location)
 		if (!input_machine || input_machine.isAir) return energy
-		const input_machine_component = input_machine.getComponent('cosmos:machine')
-		if (!input_machine_component) return energy
-		const input_machine_type = input_machine_component.customComponentParameters.params.type
-		const input_data = MachinesIndex[input_machine_type]
-		const energy_output_side = input_data.energy?.output
-		if (!energy_output_side) return energy
+		const input_component = input_machine.getComponent('cosmos:machine')
+		if (!input_component) return energy
+		const input_parameters = input_component.customComponentParameters.params
+		const input_data = MachinesIndex[input_parameters.type]
+		const input_output_side = input_parameters.energy?.output ?? input_data.energy?.output // TODO: remove input_data
+		if (!input_output_side) return energy
 		const input_dynamics = input_machine.getComponent("dynamic_properties")
-		const power = input_dynamics.get("power");
-		let input_energy = input_dynamics.get("energy");
+		const power = input_dynamics.get("power")
+		let input_energy = input_dynamics.get("energy")
 		
 		const space = data.energy.capacity - energy
-		const energy_output = location_of_side(input_machine, energy_output_side)
+		const energy_output = location_of_side(input_machine, input_output_side)
 		if (compare_position(block.location, energy_output) && power > 0) {
 			energy += Math.min(data.energy.maxInput, power, space)
 			if(input_energy) {
