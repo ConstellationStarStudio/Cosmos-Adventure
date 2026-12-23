@@ -8,65 +8,66 @@ import { oxygen_spending, is_entity_in_a_bubble } from "../api/player/oxygen.js"
 import { launch_to_earth } from "../planets/dimensions/Overworld.js";
 import { player_gravity } from "../planets/gravity.js";
 
-function space_tags_removing(player){
+function remove_space_tags(player){
     player.removeTag("oxygen_hunger");
     player.removeTag("in_space");
     player.removeTag("ableToOxygen");
 }
+
+function is_not_space(dimension_id) {
+    return dimension_id != "cosmos:space_stations" && dimension_id != "minecraft:the_end"
+}
+
 //the main player cycle
 world.afterEvents.worldLoad.subscribe(() => {
     system.runInterval(() => {
-        let players = world.getAllPlayers();
-        let currentTick = system.currentTick;
-        let coords_enabled = world.gameRules.showCoordinates;
-
-        players.forEach((player) => {
-            let tags = player.getTags();
-            let planet = player.getPlanet();
-            //manage oxygen
-            if(!(currentTick % 20) && tags.includes("ableToOxygen") && !tags.includes("oxygen_hunger") && player.getGameMode() == "Survival" && !is_entity_in_a_bubble(player)) oxygen_spending(player)
-            //manage asteroids falling in the moon
-            if(tags.includes("in_space") && planet?.type == "moon"){
-                throw_meteors(player);
-            }
-            //manage dungeon finder
+        const currentTick = system.currentTick
+        
+        for (const player of world.getAllPlayers()) {
+            const tags = player.getTags()
+            const planet = player.getPlanet()
+            // manage oxygen
+            if (currentTick % 20 == 0 && tags.includes("ableToOxygen") && !tags.includes("oxygen_hunger") && (player.getGameMode() == "Survival" || player.getGameMode() == "Adventure") && !is_entity_in_a_bubble(player)) oxygen_spending(player)
+            // manage meteors falling on the moon
+            if (tags.includes("in_space") && planet?.type == "moon") throw_meteors(player)
+            // manage dungeon finder
             dungeon_finder_loop(player)
-            //manage coordinates
-            if(coords_enabled) coords_loop(player)
-            //manage footprints in the moon
-            if(!(currentTick % 10) && tags.includes("in_space") && !player.getComponent("minecraft:riding")) spawn_footprint(player, player.location)
-
-            if(!(currentTick % 10) && planet?.type == "stations" && player.location.y < 10) launch_to_earth(player, {type: "overworld"}, false)
-        });
+            // manage coordinates
+            if (world.gameRules.showCoordinates) coords_loop(player)
+            // manage footprints in the moon
+            if(currentTick % 10 == 0 && tags.includes("in_space") && !player.getComponent("minecraft:riding")) spawn_footprint(player, player.location)
+            // send the player back to earth if they fall off a space station
+            if(currentTick % 10 == 0 && planet?.type == "stations" && player.location.y < 10) launch_to_earth(player, {type: "overworld"}, false)
+        }
         //manage gravity
         player_gravity();
     });
 });
 
-//removes space tags and sets standart permissions to default
+// removes space tags and sets standard permissions to default
 world.afterEvents.playerSpawn.subscribe(({player}) => {
-    if(!["cosmos:space_stations", "minecraft:the_end"].includes(player.dimension.id)){
-        space_tags_removing(player)
-    }
+    if (is_not_space(player.dimension.id)) remove_space_tags(player)
+    
     player.removeTag("gravity_falling")
-    player.removeTag("oxygen_hunger");
-    player.setDynamicProperty("in_celestial_selector");
+    player.removeTag("oxygen_hunger")
+    player.setDynamicProperty("in_celestial_selector")
 
-    player.inputPermissions.setPermissionCategory(6, true);
-    player.inputPermissions.setPermissionCategory(7, true);
-    player.inputPermissions.setPermissionCategory(8, true);
-});
+    const permissions = player.inputPermissions
+
+    permissions.setPermissionCategory(6, true)
+    permissions.setPermissionCategory(7, true)
+    permissions.setPermissionCategory(8, true)
+})
 
 world.afterEvents.playerDimensionChange.subscribe((data) => {
-    if(["cosmos:space_stations", "minecraft:the_end"].includes(data.toDimension.id)){
-        let planet = getPlanetByLocation(data.toLocation);
-        if(!planet) return;
+    if(!is_not_space(data.toDimension.id)) {
+        if(!getPlanetByLocation(data.toLocation)) return;
         data.player.addTag("in_space");
         data.player.addTag("ableToOxygen");
     }
-    if(["cosmos:space_stations", "minecraft:the_end"].includes(data.fromDimension.id)){
+    if(!is_not_space(data.fromDimension.id)) {
         data.player.runCommand("fog @s remove mars")
-        space_tags_removing(data.player);
+        remove_space_tags(data.player);
         data.player.removeTag("gravity_falling")
     }
 });

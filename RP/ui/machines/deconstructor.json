@@ -6,7 +6,7 @@
         "$content": [
 			{ "title": {
 				"type": "label",
-				"text": "Deconstructor",
+				"text": "tile.cosmos:deconstructor.name",
 				"color": "$title_text_color",
 				"anchor_from": "top_left",
 				"anchor_to": "top_left",

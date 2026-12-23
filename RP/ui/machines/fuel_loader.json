@@ -7,7 +7,7 @@
 			{ "title": {
 				"type": "label",
 				"color": "$title_text_color",
-				"text": "Fuel Loader",
+				"text": "tile.cosmos:fuel_loader.name",
 				"anchor_from": "top_middle",  
 				"offset": [ 0, 10 ]
             }},

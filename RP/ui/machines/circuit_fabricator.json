@@ -6,7 +6,7 @@
         "$content": [
 			{ "title": {
 				"type": "label",
-				"text": "Circuit Fabricator",
+				"text": "tile.cosmos:circuit_fabricator.name",
 				"color": "$title_text_color",
 				"anchor_from": "top_left",
 				"anchor_to": "top_left",
