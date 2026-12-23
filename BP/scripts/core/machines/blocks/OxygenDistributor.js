@@ -14,7 +14,7 @@ export default {
     has_entity: true,
 	ui_slots: [OxygenDisplay, EnergyDisplay, StatusDisplay, ButtonSlot],
 
-    onTick({block, dynamics, container, properties, object}) {
+    onTick({block, dynamics, container, properties, parameters}) {
         const canister = container.getItem(CanisterSlot)
 
         let { energy, o2, bubble_radius } = properties
@@ -33,17 +33,17 @@ export default {
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
                 canister, amount: o2,
-                capacity: object.o2.capacity,
+                capacity: parameters.oxygen.capacity,
                 container, slot: CanisterSlot,
                 ratio: 5 / 54,
-                rate: object.o2.maxInput * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
+                rate: parameters.oxygen.max_input * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
             })
             // handle creative canister
             if (canister.typeId == 'cosmos:creative_canister' && canister.getDynamicProperty('fluid') == 'o2') o2 = load_from_canister({
                 creative: true,
-                amount: o2, capacity: object.o2.capacity,
+                amount: o2, capacity: parameters.oxygen.capacity,
                 ratio: 5 / 54,
-                rate: object.o2.maxInput * 10
+                rate: parameters.oxygen.maxInput * 10
             })
         } 
         // Energy management
@@ -55,7 +55,7 @@ export default {
 
         let active = (bubble_radius > 1 && energy > 0 && o2 > 30);
         if(!(system.currentTick % 2)) {
-            if (energy > (object.energy.rate * 2) && o2 > 30){
+            if (energy > (parameters.energy.rate * 2) && o2 > 30){
                 o2 = Math.max(o2 - 3, 0);
                 energy = Math.max(energy - 3, 0);
                 bubble_radius += 0.02;
@@ -83,17 +83,14 @@ export default {
         }
     },
 
-    onWatch({container, properties, object}) {
-        const { energy, o2 } = properties
-
-        const status = energy <= (object.energy.rate * 2) ? "§4Not Enough Power" :
-        o2 < 30 ? "§4Not Enough Oxygen": "§2Active"
+    onWatch({container, parameters, properties: {energy, o2}}) {
+        const status = energy <= (parameters.energy.rate * 2) ? "§4Not Enough Power" : o2 < 30 ? "§4Not Enough Oxygen": "§2Active"
  
-        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`;
-        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${object["o2"].capacity}`; 
+        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`;
+        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${parameters.oxygen.capacity}`; 
 
-        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / object["o2"].capacity) * 55))
-        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / parameters.oxygen.capacity) * 55))
+        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
         add_ui_display(container, StatusDisplay, '§rStatus: ' + status)
 
     }

@@ -37,7 +37,7 @@ export default {
 	fuel: { input: "left", capacity: 12000 },
 	ui_slots: [EnergyDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 
-	onTick({block, properties, container, object}) {
+	onTick({block, properties, container, parameters}) {
 		const active = properties.active
 		let { energy, fuel } = properties
 		
@@ -48,9 +48,9 @@ export default {
 		energy = charge_from_battery(block, energy, BatterySlot)
 		
 		fuel = input_fluid({type: "fuel", slot: "fuel", liquid_type: "l"}, block, fuel)[0];
-		fuel = load_from_item(fuel, "fuel", object.fuel.capacity, container, InputSlot)
+		fuel = load_from_item(fuel, "fuel", parameters.fuel.capacity, container, InputSlot)
 
-		if (active && energy > object.energy.rate && fuel >= 2 && block) {
+		if (active && energy > parameters.energy.rate && fuel >= 2 && block) {
 			if(system.currentTick % 100 === 0) saved_vehicles = get_vehicles(block);
 			saved_vehicles.forEach((vehicle) => {
 				vehicle = world.getEntity(vehicle);
@@ -61,7 +61,7 @@ export default {
 				vehicle_data.fuel = Math.min(1000, fuel_level + 2)
 				save_dynamic_object(vehicle, vehicle_data, vehicles)
 				fuel = Math.max(0, fuel - 2)
-				energy = Math.max(0, energy - object.energy.rate)
+				energy = Math.max(0, energy - parameters.energy.rate)
 			})
 		}
 
@@ -71,19 +71,16 @@ export default {
 		properties.fuel = fuel
 	},
 
-	prepareUI({block, container, dynamics}) {
+	prepareUI({block, dynamics}) {
 		setup_ui_button(block, ButtonSlot, LoadButtonText(dynamics.get('active')))
 	},
-	onWatch({container, properties, object}) {
-		const { active, energy, fuel } = properties
-
+	onWatch({container, parameters, properties: {active, energy, fuel}}) {
 		const status = fuel == 0 ? "§4No Fuel to Load"
-		: energy <= object.energy.rate ? "§4Not Enough Power"
-		: active ? "§2Active"
-		: "§6Ready"
+		: energy <= parameters.energy.rate ? "§4Not Enough Power"
+		: active ? "§2Active" : "§6Ready"
 	
-		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.round((energy / object.energy.capacity) * 55))
-		add_ui_display(container, FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${object.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (object.fuel.capacity / 1000)) * 38))
+		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`, Math.round((energy / parameters.energy.capacity) * 55))
+		add_ui_display(container, FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${parameters.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (parameters.fuel.capacity / 1000)) * 38))
 		add_ui_display(container, StatusDisplay, `§rStatus: ${status}`)
 	},
 }

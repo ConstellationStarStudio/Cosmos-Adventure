@@ -10,7 +10,7 @@ export default {
 	o2: { input: "right", output: "left", capacity: 60000, maxInput: 16 },
 	ui_slots: [OxygenText, OxygenDisplay],
 
-	onTick({block, container, properties, object}){
+	onTick({block, container, properties, parameters}){
 		const canister = container.getItem(CanisterSlot)
 
 		let o2 = properties.o2
@@ -21,29 +21,25 @@ export default {
 		if (!(system.currentTick % 20) && canister) { // input from canister
 			if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
 				canister, amount: o2,
-				capacity: object.o2.capacity,
+				capacity: parameters.oxygen.capacity,
 				container, slot: 0,
 				ratio: 5 / 54,
-				rate: object.o2.maxInput * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
+				rate: parameters.oxygen.max_input * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
 			})
 			// handle creative canister
 			if (canister.typeId == 'cosmos:creative_canister' && canister.getDynamicProperty('fluid') == 'o2') o2 = load_from_canister({
 				creative: true,
-				amount: o2, capacity: object.o2.capacity,
+				amount: o2, capacity: parameters.oxygen.capacity,
 				ratio: 5 / 54,
-				rate: object.o2.maxInput * 10
+				rate: parameters.oxygen.max_input * 10
 			})
 		} 
 
 		properties.o2 = o2
 	},
 
-	onWatch({container, properties, object}) {
-		const o2 = properties.o2
-		
-		const text_offset = (o2 < 100)? "   ": ""
-
-		add_ui_display(container, OxygenText, text_offset + `§r${o2} of\n  ${object.o2.capacity}`)
-		add_ui_display(container, OxygenDisplay, '', Math.ceil((o2 / object.o2.capacity) * 75 ))
+	onWatch({container, parameters, properties: {o2}}) {
+		add_ui_display(container, OxygenText, ((o2 < 100) ? "   " : "") + `§r${o2} of\n  ${parameters.oxygen.capacity}`)
+		add_ui_display(container, OxygenDisplay, '', Math.ceil((o2 / parameters.oxygen.capacity) * 75 ))
 	}
 }

@@ -23,7 +23,7 @@ export default {
 	},
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 	
-	onTick({block, container, properties, object, dynamics}) {		
+	onTick({block, container, properties, parameters, dynamics}) {		
 		let { energy, progress } = properties
 
 		const materials = IngredientSlots.map(i=> container.getItem(i))
@@ -38,9 +38,9 @@ export default {
 		energy = charge_from_battery(block, energy, BatterySlot)
 		
 		// increase the progress if has ingredients, the recipe matches, has space, and energy
-		if (has_ingredients && recipe && has_space && energy > object.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, object.energy.rate)
+		if (has_ingredients && recipe && has_space && energy > parameters.energy.rate && progress < MaxProgress) progress++, energy -= Math.min(energy, parameters.energy.rate)
 		// regress the progress if no space or no energy
-		if (progress && (!has_space || energy <= object.energy.rate)) progress--
+		if (progress && (!has_space || energy <= parameters.energy.rate)) progress--
 		// reset the progress if no ingredients or the recipe changed
 		if (progress && (!has_ingredients || !recipe)) progress = 0
 		// craft the item if progress is full
@@ -64,12 +64,10 @@ export default {
 		properties.required_time = required_time
 	},
 
-	onWatch({container, properties, object}) {
-		const { energy, progress, required_time } = properties
-
-		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
-		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+	onWatch({container, parameters, properties: {energy, progress, required_time}}) {
+		const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`
+		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
 		add_ui_display(container, ProgressDisplay, `Progress: ${Math.round((progress / required_time) * 100)}%`, Math.round((progress / required_time) * 51))
-		add_ui_display(container, StatusDisplay, `§r Status:\n${energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
+		add_ui_display(container, StatusDisplay, `§r Status:\n${energy <= parameters.energy.rate ? '§4No Power' : progress ? '§2Running' : '   §6Idle'}`)
 	}
 }

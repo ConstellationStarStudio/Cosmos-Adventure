@@ -143,10 +143,11 @@ export const machine_component = {
 		if (!event.cancel) system.run(() => {
 			const instance = cache_machine(block).instance
 			// Initialize the machine properties
-			const properties = machine_object.properties
-			if (properties) for (const property in properties) {
-				const default_value = properties[property]
+			const default_properties = machine_object.properties
+			if (default_properties) for (const property in default_properties) {
+				const default_value = default_properties[property]
 				if (default_value != undefined) instance.dynamics.set(property, default_value)
+				instance.properties[property] = default_value
 			}
 			// Run the initialization function
 			machine_object.onPlace?.(instance)
@@ -182,11 +183,11 @@ export const machine_component = {
 			if (value != initial_values[i]) dynamics.set(property, value)
 		}
 
-		// Tick the UI when there are players watching
-		if (watchers.size) object.onWatch?.(instance)
-
 		// Run Hopper interactions every 8 ticks
 		if (system.currentTick % 8 == 0) hopper_interactions(block, object.items)
+
+		// Run UI logic
+		if (object.onWatch && watchers.size && !(object.ui_refresh_rate && system.currentTick % object.ui_refresh_rate)) object.onWatch(instance)
 	},
 	onBreak(event) {
 		const { block, dimension, brokenBlockPermutation: permutation } = event 

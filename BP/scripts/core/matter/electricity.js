@@ -19,15 +19,15 @@ export class MachinesInNetwork {
 } 
 
 export function charge_from_machine(block, energy) {
-	let data = get_data(block);
-	if(energy == data.energy.capacity) return energy;
+	const parameters = block.getComponent('cosmos:machine').customComponentParameters.params
+	if(energy == parameters.energy.capacity) return energy;
 	let machines_in_network = new MachinesInNetwork(block);
 	let connectedMachines = machines_in_network.getInputMachines();
 	if (connectedMachines && connectedMachines.length > 0) {
 		let inputs = connectedMachines.filter((input) => input[1] != "input" && !compare_position(block.location, input[0]));
 		let connectedMachinesOutput; let outputs;
 		//so it needed to avoid double slot energy storage connections
-	    if(data.energy.output){
+	    if(parameters.energy.output){
 			connectedMachinesOutput = machines_in_network.getOutputMachines();
 			if(connectedMachinesOutput){ outputs = connectedMachinesOutput.filter((output) => output[1] !== "output" && !compare_position(block.location, output[0]));}
 		}
@@ -35,25 +35,24 @@ export function charge_from_machine(block, energy) {
 			let input_machine = block.dimension.getBlock(input_vector[0]);
 			if(!input_machine || input_machine.isAir) continue;
 			//just a fun thing for bugfix
-			if(outputs?.length > 0 && data.energy.output && get_data(input_machine).energy.input && outputs.every(element => compare_position(input_vector[0], element[0]))){
-				continue;
-			}
+			const input_energy_input = input_machine.getComponent('cosmos:machine')?.customComponentParameters.params.energy?.input
+			if (outputs?.length > 0 && parameters.energy.output && input_energy_input && outputs.every(element => compare_position(input_vector[0], element[0]))) continue
 			const dynamics = input_machine.getComponent("dynamic_properties")
 			let power = dynamics.get("power");
 			let input_energy = dynamics.get("energy")
 			
 			power = (inputs.length > 0) ? Math.floor(power/inputs.length) : power;
-			const space = data.energy.capacity - energy
+			const space = parameters.energy.capacity - energy
 			if (power > 0){ 
-				energy += Math.min(data.energy.maxInput, power, space);
+				energy += Math.min(parameters.energy.max_input, power, space);
 				if(input_energy){ 
-					input_energy -= Math.min(data.energy.maxInput, power, space);
+					input_energy -= Math.min(parameters.energy.max_input, power, space);
 					dynamics.set("energy", input_energy)
 				}
 			}
 		}
 	} else {
-		const input_location = location_of_side(block, data.energy.input)
+		const input_location = location_of_side(block, parameters.energy.input)
 		const input_machine = block.dimension.getBlock(input_location)
 		if (!input_machine || input_machine.isAir) return energy
 		const input_component = input_machine.getComponent('cosmos:machine')
@@ -66,39 +65,39 @@ export function charge_from_machine(block, energy) {
 		const power = input_dynamics.get("power")
 		let input_energy = input_dynamics.get("energy")
 		
-		const space = data.energy.capacity - energy
+		const space = parameters.energy.capacity - energy
 		const energy_output = location_of_side(input_machine, input_output_side)
 		if (compare_position(block.location, energy_output) && power > 0) {
-			energy += Math.min(data.energy.maxInput, power, space)
+			energy += Math.min(parameters.energy.max_input, power, space)
 			if(input_energy) {
-				input_energy -= Math.min(data.energy.maxInput, power, space);
+				input_energy -= Math.min(parameters.energy.max_input, power, space);
 				input_dynamics.set("energy", input_energy);
 			}
 		}
 	} return energy
 }
 export function charge_from_battery(machine, energy, slot) {
-	const data = machine instanceof Block ? get_data(machine) : get_multi_block_data(machine);
+	const energy_data = machine instanceof Block ? machine.getComponent('cosmos:machine').customComponentParameters.params.energy : get_multi_block_data(machine).energy
 	const container = machine.getComponent('minecraft:inventory').container
 	const battery = container.getItem(slot);
-	if (battery && energy < data.energy.capacity){
+	if (battery && energy < energy_data.capacity){
 		let durability = battery.getComponent('minecraft:durability');
 
 		let battery_capacity = (durability)? durability.maxDurability - durability.damage: 0;
 		if (battery_capacity > 0 && battery.typeId == "cosmos:battery") {
 			let charge = battery_capacity;
-			const space = data.energy.capacity - energy;
-			energy += Math.min(data.energy.maxInput, 200, charge, space)
-			charge -= Math.min(data.energy.maxInput, 200, charge, space)
+			const space = energy_data.capacity - energy;
+			energy += Math.min(energy_data.max_input, 200, charge, space)
+			charge -= Math.min(energy_data.max_input, 200, charge, space)
 			container.setItem(slot, update_battery(battery, charge))
 		}
 		else if (battery.typeId == "cosmos:atomic_battery") {
-			const space = data.energy.capacity - energy
-			energy += Math.min(data.energy.maxInput, 7, space)
+			const space = energy_data.capacity - energy
+			energy += Math.min(energy_data.max_input, 7, space)
 		}
 		else if (battery.typeId == "cosmos:creative_battery") {
-			const space = data.energy.capacity - energy
-			energy += Math.min(data.energy.maxInput, 200, space)
+			const space = energy_data.capacity - energy
+			energy += Math.min(energy_data.max_input, 200, space)
 		}
 	} return energy
 }

@@ -29,7 +29,7 @@ export default {
 	fuel: { output: "left", capacity: 24000 },
 	ui_slots: [EnergyDisplay, OilDisplay, FuelDisplay, StatusDisplay, ButtonSlot],
 	
-	onTick({block, container, properties, object, dynamics}) {
+	onTick({block, container, properties, parameters, dynamics}) {
 		const active = properties.active
 		let { energy, oil, fuel } = properties
 
@@ -41,7 +41,7 @@ export default {
 		if (system.currentTick % 30 == 0) energy -= Math.min(10, energy) // passive energy loss
 
 		// load oil from canister or bucket
-		oil = load_from_item(oil, "oil", object.oil.capacity, container, InputSlot)
+		oil = load_from_item(oil, "oil", parameters.oil.capacity, container, InputSlot)
 
 		/*
 		//reject invalid input
@@ -61,9 +61,9 @@ export default {
 		fuel = output_fluid({type: "fuel", slot: "fuel", liquid_type: "l"}, block, fuel);
 
 		// refine oil
-		if (!active && system.currentTick % 2 == 0 && oil > 0 && energy > (object.energy.rate * 2) && fuel < object.fuel.capacity) {
-			let melted_amount = Math.min(object.fuel.capacity - fuel, Math.min(oil, energy_tier));
-            fuel += melted_amount; oil -= melted_amount; energy -= (object.energy.rate * 2);
+		if (!active && system.currentTick % 2 == 0 && oil > 0 && energy > (parameters.energy.rate * 2) && fuel < parameters.fuel.capacity) {
+			let melted_amount = Math.min(parameters.fuel.capacity - fuel, Math.min(oil, energy_tier));
+            fuel += melted_amount; oil -= melted_amount; energy -= (parameters.energy.rate * 2);
 			if (system.currentTick % 20 == 0) make_smoke(block)
 		}
 
@@ -76,21 +76,19 @@ export default {
 	prepareUI({block, dynamics}) {
 		setup_ui_button(block, ButtonSlot, ProcessButtonText(dynamics.get('active')))
 	},
-	onWatch({container, properties, object}) {
-		const { active, energy, oil, fuel } = properties
-
+	onWatch({container, parameters, properties: {active, energy, oil, fuel}}) {
 		// Write the status text
 		const status = !energy ? "§4No Power"
 		: oil == 0 ? "§cNo Oil"
-		: energy < (object.energy.rate * 2) ? "§6Not Enough Power"
-		: fuel == object.fuel.capacity ? "§cFull"
+		: energy < (parameters.energy.rate * 2) ? "§6Not Enough Power"
+		: fuel == parameters.fuel.capacity ? "§cFull"
 		: active ? "§6Ready"
 		: "§2Refining"
 
 		// UI display
-		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`, Math.round((energy / object.energy.capacity) * 55))
-		add_ui_display(container, OilDisplay, `Oil Storage\n§eOil: ${oil} / ${object.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (object.oil.capacity / 1000)) * 38))
-		add_ui_display(container, FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${object.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (object.fuel.capacity / 1000)) * 38))
+		add_ui_display(container, EnergyDisplay, `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`, Math.round((energy / parameters.energy.capacity) * 55))
+		add_ui_display(container, OilDisplay, `Oil Storage\n§eOil: ${oil} / ${parameters.oil.capacity} mB`, Math.ceil((Math.ceil(oil / 1000) / (parameters.oil.capacity / 1000)) * 38))
+		add_ui_display(container, FuelDisplay, `Fuel Storage\n§eFuel: ${fuel} / ${parameters.fuel.capacity} mB`, Math.ceil((Math.ceil(fuel / 1000) / (parameters.fuel.capacity / 1000)) * 38))
 		add_ui_display(container, StatusDisplay, `§rStatus:\n${status}`)
 	}
 }

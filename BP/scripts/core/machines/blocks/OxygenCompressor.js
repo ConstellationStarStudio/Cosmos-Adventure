@@ -13,7 +13,7 @@ export default {
     o2: { input: "left", capacity: 1200, maxInput: 16 },
 	ui_slots: [EnergyDisplay, OxygenDisplay, StatusDisplay],
 
-    onTick({block, container, properties, object}) {
+    onTick({block, container, properties, parameters}) {
         let tank = container.getItem(TankSlot)
         const canister = container.getItem(CanisterSlot)
         const durability = tank?.getComponent("minecraft:durability");
@@ -25,17 +25,17 @@ export default {
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
                 canister, amount: o2,
-                capacity: object.o2.capacity,
+                capacity: parameters.oxygen.capacity,
                 container, slot: CanisterSlot,
                 ratio: 5 / 54,
-                rate: object.o2.maxInput * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
+                rate: parameters.oxygen.max_input * 10 // multiplied by 10 because it runs every 20 ticks and the java version runs at half the speed
             })
             // handle creative canister
             if (canister.typeId == 'cosmos:creative_canister' && canister.getDynamicProperty('fluid') == 'o2') o2 = load_from_canister({
                 creative: true,
-                amount: o2, capacity: object.o2.capacity,
+                amount: o2, capacity: parameters.oxygen.capacity,
                 ratio: 5 / 54,
-                rate: object.o2.maxInput * 10
+                rate: parameters.oxygen.max_input * 10
             })
         } 
         // Energy management
@@ -44,13 +44,13 @@ export default {
         
         if(!(system.currentTick % 20)){
             energy = Math.max(energy - 5, 0);
-            if(energy >= (object.energy.rate * 20) && tank && Object.keys(tanks).includes(tank.typeId) && durability.damage){
+            if(energy >= (parameters.energy.rate * 20) && tank && Object.keys(tanks).includes(tank.typeId) && durability.damage){
                 let saved_durability = durability ? durability.maxDurability - durability.damage:
                 0;
                 tank = update_tank(tank, Math.min(saved_durability + Math.min(o2, 40), durability.maxDurability));
                 if(container.getItem(TankSlot)) container.setItem(TankSlot, tank);
                 o2 = Math.max(0, o2 - 40)
-                energy = Math.max(0, energy - (object.energy.rate * 20));
+                energy = Math.max(0, energy - (parameters.energy.rate * 20));
             }
         }
 
@@ -58,22 +58,20 @@ export default {
         properties.o2 = o2
     },
 
-    onWatch({container, properties, object}) {
+    onWatch({container, parameters, properties: {energy, o2}}) {
         const tank = container.getItem(TankSlot)
         const durability = tank?.getComponent("minecraft:durability") 
 
-        const { energy, o2 } = properties
-
-        const status = (energy <= (object.energy.rate * 20)) ? "§4Not Enough Power" :
+        const status = (energy <= (parameters.energy.rate * 20)) ? "§4Not Enough Power" :
         (!tank || !Object.keys(tanks).includes(tank.typeId)) ? "§4No Valid Oxygen Tank" :
         (!durability.damage) ? "§4Oxygen Tank Full" :
         o2 == 0 ? "§4Not Enough Oxygen" : "§2Active"
 
-        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`;
-        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${object["o2"].capacity}`; 
+        const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`;
+        const oxygen_hover = `Oxygen Storage\n§aOxygen: ${o2}/${parameters.oxygen.capacity}`; 
 
-        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
-        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / object["o2"].capacity) * 55))
+        add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
+        add_ui_display(container, OxygenDisplay, oxygen_hover, Math.round((o2 / parameters.oxygen.capacity) * 55))
         add_ui_display(container, StatusDisplay, '§rStatus: ' + status)
     }
 }

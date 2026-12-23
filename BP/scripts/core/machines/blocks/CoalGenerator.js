@@ -34,9 +34,7 @@ export default {
 		properties.power = power
 	},
 
-	onWatch({container, properties}) {
-		const { heat, power } = properties
-
+	onWatch({container, properties: {heat, power}}) {
 		const display_text = `§r${power == 0 ? 'Not Generating' : '   Generating'}\n${power == 0 ? ` Hull Heat: ${heat}%%` : `     §r${power} gJ/t`}`
 		add_ui_display(container, StatusDisplay, display_text)
 	}

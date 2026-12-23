@@ -34,7 +34,7 @@ export default {
 	},    
 }
 
-function onTick({block, container, properties, object, dynamics}){
+function onTick({block, container, properties, object, parameters, dynamics}){
 	let { energy, progress } = properties;
 	
 	//this is a tier of wires that power machine not the tier of machine itself
@@ -51,12 +51,12 @@ function onTick({block, container, properties, object, dynamics}){
 	const output_items = OutputSlots.map(slot => container.getItem(slot))
 	const one_has_space = (oneItemMax) => (!output_items[0] || (output_items[0].typeId == recipe && ((oneItemMax === 64)? output_items[0].amount < oneItemMax: output_items[0].amount <= oneItemMax)))
 	const two_has_space = (twoItemMax) => (!output_items[1] || (output_items[1].typeId == recipe && ((twoItemMax === 64)? output_items[1].amount < twoItemMax: output_items[1].amount <= twoItemMax)))
-	if (energy > object.energy.rate && progress < required_time && recipe && (one_has_space(64) || two_has_space(64))) {
+	if (energy > parameters.energy.rate && progress < required_time && recipe && (one_has_space(64) || two_has_space(64))) {
 		progress++;
-		energy -= Math.min(object.energy.rate, energy);
+		energy -= Math.min(parameters.energy.rate, energy);
 	}
 
-	if ((energy < object.energy.rate || (recipe === undefined || (!one_has_space(64) && !two_has_space(64)))) && progress > 0) progress = 0;
+	if ((energy < parameters.energy.rate || (recipe === undefined || (!one_has_space(64) && !two_has_space(64)))) && progress > 0) progress = 0;
 	if (progress >= required_time) {
 		block.dimension.playSound("random.anvil_land", block.location)
 		progress = 0
@@ -112,9 +112,9 @@ function onTick({block, container, properties, object, dynamics}){
 	properties.required_time = required_time;
 }
 
-function onWatch({container, object, properties: {energy, progress, required_time}}) {
-	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
-	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+function onWatch({container, parameters, properties: {energy, progress, required_time}}) {
+	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`
+	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
 	add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / required_time) * 52))
-	add_ui_display(container, StatusDisplay, '§rStatus: ' + (energy <= object.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
+	add_ui_display(container, StatusDisplay, '§rStatus: ' + (energy <= parameters.energy.rate ? '§4No Power' : progress ? '§2Running' : '§6Idle'))
 }

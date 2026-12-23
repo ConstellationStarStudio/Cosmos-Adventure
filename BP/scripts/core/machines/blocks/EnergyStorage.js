@@ -32,7 +32,7 @@ export default {
 	}
 }
 
-function onTick({block, object, properties}) {
+function onTick({block, parameters, properties}) {
 	let { energy, power } = properties
 	
 	energy = charge_from_machine(block, energy)
@@ -41,13 +41,13 @@ function onTick({block, object, properties}) {
 	
 	energy = charge_from_battery(block, energy, OutputBattery)
 	
-	power = Math.min(energy, object.energy.max_output)
+	power = Math.min(energy, parameters.energy.max_output)
 
 	properties.energy = energy
 	properties.power = power
 	
 	// change the block look
-	const fill_level = Math.round((energy / object.energy.capacity) * 16 )
+	const fill_level = Math.round((energy / parameters.energy.capacity) * 16 )
 	block.setPermutation(block.permutation
 		.withState("cosmos:fill_level", fill_level == 16 ? 0 : fill_level)
 		.withState("cosmos:full", fill_level == 16)
@@ -58,9 +58,7 @@ function beforePlace(event) {
 	event.permutationToPlace = event.permutationToPlace.withState("cosmos:full", false)
 }
 
-function onWatch({container, object, properties}) {
-	const energy = properties.energy
-
-	add_ui_display(container, EnergyText, `§r ${energy} gJ\nof ${object.energy.capacity} gJ`)
-	add_ui_display(container, EnergyDisplay, '', Math.ceil((energy/ object.energy.capacity) * 75 ))
+function onWatch({container, parameters, properties: {energy}}) {
+	add_ui_display(container, EnergyText, `§r ${energy} gJ\nof ${parameters.energy.capacity} gJ`)
+	add_ui_display(container, EnergyDisplay, '', Math.ceil((energy/ parameters.energy.capacity) * 75 ))
 }

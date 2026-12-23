@@ -45,7 +45,7 @@ const double_output_items = new Set([
 	"cosmos:silicon_ore", "cosmos:tin_ore", "cosmos:iron_shard"
 ])
 
-function onTick({block, container, properties, object, dynamics}) {
+function onTick({block, container, properties, object, parameters, dynamics}) {
 	let { energy, progress } = properties
 
 	energy = charge_from_machine(block, energy)
@@ -59,7 +59,7 @@ function onTick({block, container, properties, object, dynamics}) {
 
 	if (system.currentTick % 80 == 0) energy -= Math.min(1, energy)
 
-	if (energy > object.energy.rate) {
+	if (energy > parameters.energy.rate) {
 		let input = container.getItem(InputSlot);
 		let outputs = [container.getItem(OutputSlot1)];
 		if(object.tier == 2 && double_output_items.has(input?.typeId)) outputs.push(container.getItem(OutputSlot2));
@@ -74,7 +74,7 @@ function onTick({block, container, properties, object, dynamics}) {
 		if (input && outputId && condition) {
 			if (progress < required_time){
 				progress += 1;
-				energy = Math.max(0, energy - object.energy.rate);
+				energy = Math.max(0, energy - parameters.energy.rate);
 			} else {
 				progress = 0;
 				container.setItem(InputSlot, input.decrementStack());
@@ -96,11 +96,9 @@ function onTick({block, container, properties, object, dynamics}) {
 	properties.required_time = required_time
 }
 
-function onWatch({container, properties, object}) {
-	const { energy, progress, required_time } = properties
-	
-	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
-	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+function onWatch({container, parameters, properties: {energy, progress, required_time}}) {
+	const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`
+	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
 	add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / required_time) * 24))
-	add_ui_display(container, StatusDisplay, '§rStatus: ' + (energy <= object.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
+	add_ui_display(container, StatusDisplay, '§rStatus: ' + (energy <= parameters.energy.rate ? '\n§4No Power' : progress ? '\n§2Running' : '\n§6Idle'))
 }

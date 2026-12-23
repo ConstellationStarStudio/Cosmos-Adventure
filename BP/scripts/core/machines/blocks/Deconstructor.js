@@ -11,18 +11,18 @@ export default {
 	energy: { input: "right", capacity: 16000, maxInput: 187, rate: 75 },
 	ui_slots: [EnergyDisplay, ProgressDisplay, StatusDisplay],
 
-	onTick({block, container, properties, object}){
+	onTick({block, container, properties, parameters}){
 		let { energy, progress } = properties;
 
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot);
 		if(!(system.currentTick % 80)) energy -= Math.min(5, energy)
 
-		if (energy > object.energy.rate) {
+		if (energy > parameters.energy.rate) {
 			let recipe_item = container.getItem(InputSlot);
 			if (recipe_item){
 				progress++;
-				energy -= Math.min(object.energy.rate, energy);
+				energy -= Math.min(parameters.energy.rate, energy);
 			}
 			else progress = 0
 
@@ -38,11 +38,9 @@ export default {
 		properties.progress = progress;
 	},
 
-	onWatch({container, properties, object}) {
-		const { energy, progress } = properties
-
-		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
-		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+	onWatch({container, parameters, properties: {energy, progress}}) {
+		const energy_hover = `Energy Storage\n§aEnergy: ${Math.round(energy)} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`
+		add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
 		add_ui_display(container, ProgressDisplay, '', Math.ceil((progress / 250) * 52))
 		add_ui_display(container, StatusDisplay, `§r   Status:\n${progress ? '§2Running' : '    §6Idle' }`)
 	}

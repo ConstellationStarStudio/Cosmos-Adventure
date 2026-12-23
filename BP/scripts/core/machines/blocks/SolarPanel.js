@@ -47,12 +47,12 @@ export const solar_panel_component = {
 }
 
 const BatterySlot = 0, EnergyDisplay = 1, SolarStrengthDisplay = 2, GeneratedEnergyDisplay = 3;
-const StatusDisplay = 4, EnvinromentalBoostDisplay = 5, ButtonSlot = 6;
+const StatusDisplay = 4, EnvironmentalBoostDisplay = 5, ButtonSlot = 6;
 
 const StartButtonText = (stopped) => stopped ? 'Enable' : 'Disable';
 
 const properties = { energy: 0, power: 0, solar_strength: 0 }
-const ui_slots = [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvinromentalBoostDisplay, ButtonSlot ]
+const ui_slots = [ BatterySlot, EnergyDisplay, SolarStrengthDisplay, GeneratedEnergyDisplay, StatusDisplay, EnvironmentalBoostDisplay, ButtonSlot ]
 const item_slots = { top_input: [BatterySlot], side_input: [BatterySlot] }
 
 export default {
@@ -73,7 +73,7 @@ export default {
 		tier: 2,
 	}
 }
-function onTick({block, properties, dynamics, object}) {
+function onTick({block, properties, dynamics, object, parameters}) {
 	let {energy, power, solar_strength } = properties;
 	let stopped = dynamics.get("stopped") ?? false;
 
@@ -135,12 +135,12 @@ function onTick({block, properties, dynamics, object}) {
 	let generated_energy = 0;
 	if (!stopped) {
 		generated_energy = get_solar_energy(solar_strength, solar_angle, current_angle, solar_boost);
-		generated_energy = Math.min(object.energy.max_output, generated_energy);
-		energy = Math.min(energy + generated_energy, object.energy.capacity);
+		generated_energy = Math.min(parameters.energy.max_output, generated_energy);
+		energy = Math.min(energy + generated_energy, parameters.energy.capacity);
 		energy = charge_battery(block, energy, BatterySlot)
 	}
 
-	power = Math.min(energy, object.energy.max_output)
+	power = Math.min(energy, parameters.energy.max_output)
 	properties.power = power;
 	properties.energy = energy;
 	properties.solar_strength = solar_strength;
@@ -162,11 +162,11 @@ function prepareUI({block, dynamics}){
 	setup_ui_button(block, ButtonSlot, StartButtonText(stopped))
 }
 
-function onWatch({container, properties, dynamics, object}){
+function onWatch({container, dynamics, parameters, properties}) {
 	const { energy, power, solar_strength, solar_boost, generated_energy} = properties;
 	let stopped = dynamics.get("stopped");
 
-	const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${object.energy.capacity} gJ`
+	const energy_hover = `Energy Storage\n§aEnergy: ${energy} gJ\n§cMax Energy: ${parameters.energy.capacity} gJ`
 	const is_generating = `§r${power == 0 ? 'Generating: Not Generating' : 'Generating: ' + generated_energy + ' gJ/t'}`;
 	let status = "§rStatus: ";
 	let status_info = (stopped) ? '§6Disabled' :
@@ -179,12 +179,12 @@ function onWatch({container, properties, dynamics, object}){
 	let solar = "Sun Visible: "
 	solar = solar + (solar_strength / 9 * 100).toFixed(1) + "%"
 
-	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / object.energy.capacity) * 55))
+	add_ui_display(container, EnergyDisplay, energy_hover, Math.round((energy / parameters.energy.capacity) * 55))
 	add_ui_display(container, SolarStrengthDisplay, solar, solar_strength > 0 ? 55 : 0);
 
 	add_ui_display(container, GeneratedEnergyDisplay, is_generating)
 	add_ui_display(container, StatusDisplay, status)
-	add_ui_display(container, EnvinromentalBoostDisplay, `§rEnvinromental Boost: ${Math.floor(Math.round((solar_boost - 1) * 1000)/10)}.0%%`)
+	add_ui_display(container, EnvironmentalBoostDisplay, `§rEnvironmental Boost: ${Math.floor(Math.round((solar_boost - 1) * 1000)/10)}.0%%`)
 } 
 
 const buttons = []; 

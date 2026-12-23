@@ -13,7 +13,7 @@ const StatusDisplay = 74;
 const DeltaDisplay = 75;
 const ButtonSlot = 76;
 const data = {
-	energy: {rate: 20, capacity: 16000, maxInput: 50},
+	energy: {rate: 20, capacity: 16000, max_input: 50},
 	onTick: onTick,
 	onPlace: onPlace,
 	onBreak(event){
