@@ -30,7 +30,7 @@ function reload(source, target) {
 
 function remove(path) {
 	fs.rmSync(path, { recursive: true, force: true })
-	const name = name
+	const name = path
         .replace(`${behavior_packs}/`, '(BP) ')
         .replace(`${resource_packs}/`, '(RP) ')
 	log_red(`removed ${name}`)
