@@ -13,7 +13,12 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "refinery" },
+      "cosmos:machine": {
+        "type": "refinery",
+        "energy": { "input": "above", "capacity": 16000, "max_input": 150, "rate": 60 },
+        "oil": { "input": "right", "capacity": 24000 },
+        "fuel": { "output": "left", "capacity": 24000 }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

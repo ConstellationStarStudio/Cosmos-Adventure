@@ -13,7 +13,10 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "deconstructor" },
+      "cosmos:machine": {
+        "type": "deconstructor",
+        "energy": { "input": "right", "capacity": 16000, "max_input": 187, "rate": 75 }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

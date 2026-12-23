@@ -13,7 +13,11 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "fuel_loader" },
+      "cosmos:machine": {
+        "type": "fuel_loader",
+        "energy": { "input": "right", "capacity": 16000, "max_input": 75, "rate": 30 },
+        "fuel": { "input": "left", "capacity": 12000 }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

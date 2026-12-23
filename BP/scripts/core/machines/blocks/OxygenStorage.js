@@ -7,8 +7,8 @@ const OxygenText = 1, OxygenDisplay = 2
 
 export default {
 	properties: { o2: 0 },
-	o2: { input: "right", "output": "left", capacity: 60000, maxInput: 16 },
-	ui_slots: [OxygenText, OxygenDisplay], // Find them
+	o2: { input: "right", output: "left", capacity: 60000, maxInput: 16 },
+	ui_slots: [OxygenText, OxygenDisplay],
 
 	onTick({block, container, properties, object}){
 		const canister = container.getItem(CanisterSlot)

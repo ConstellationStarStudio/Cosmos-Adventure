@@ -15,7 +15,7 @@ export default {
 			input: "left",
 			output: "right", 
 			capacity: 500000,
-			maxPower: 300,
+			max_output: 300,
 			maxInput: 750
 		},
 	},
@@ -26,7 +26,7 @@ export default {
 			input: "left",
 			output: "right", 
 			capacity: 2500000,
-			maxPower: 1800,
+			max_output: 1800,
 			maxInput: 4500
 		},
 	}
@@ -41,7 +41,7 @@ function onTick({block, object, properties}) {
 	
 	energy = charge_from_battery(block, energy, OutputBattery)
 	
-	power = Math.min(energy, object.energy.maxPower)
+	power = Math.min(energy, object.energy.max_output)
 
 	properties.energy = energy
 	properties.power = power

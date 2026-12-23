@@ -59,7 +59,7 @@ export default {
 	basic: {
 		properties, ui_slots, items: item_slots,
 		onTick, onWatch, prepareUI, beforePlace, onBreak,
-		energy: { output: "back", capacity: 16000, maxPower: 200 },
+		energy: { output: "back", capacity: 16000, max_output: 200 },
 	    multi_block: true,
 		has_entity: true,
 		tier: 1,
@@ -67,7 +67,7 @@ export default {
     advanced: {
 		properties, ui_slots, items: item_slots,
 		onTick, onWatch, prepareUI, beforePlace, onBreak,
-	    energy: { output: "back", capacity: 30000, maxPower: 200 },
+	    energy: { output: "back", capacity: 30000, max_output: 200 },
 	    multi_block: true,
 		has_entity: true,
 		tier: 2,
@@ -135,12 +135,12 @@ function onTick({block, properties, dynamics, object}) {
 	let generated_energy = 0;
 	if (!stopped) {
 		generated_energy = get_solar_energy(solar_strength, solar_angle, current_angle, solar_boost);
-		generated_energy = Math.min(object.energy.maxPower, generated_energy);
+		generated_energy = Math.min(object.energy.max_output, generated_energy);
 		energy = Math.min(energy + generated_energy, object.energy.capacity);
 		energy = charge_battery(block, energy, BatterySlot)
 	}
 
-	power = Math.min(energy, object.energy.maxPower)
+	power = Math.min(energy, object.energy.max_output)
 	properties.power = power;
 	properties.energy = energy;
 	properties.solar_strength = solar_strength;

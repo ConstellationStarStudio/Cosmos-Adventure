@@ -13,7 +13,11 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "oxygen_compressor" },
+      "cosmos:machine": {
+        "type": "oxygen_compressor",
+        "energy": { "input": "right", "capacity": 16000, "max_input": 37, "rate": 15 },
+        "oxygen": { "input": "left", "capacity": 1200, "max_input": 16 }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

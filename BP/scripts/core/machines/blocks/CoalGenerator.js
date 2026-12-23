@@ -26,7 +26,7 @@ export default {
 		// Adjust heat and power based on burnTime.
 		if (burnTime > 0 && heat < 100) heat++
 		if (burnTime == 0 && heat > 0 && power == 0) heat--
-		if (burnTime > 0 && heat == 100 && burnTime % 3 == 0 && power < parameters.energy.max_power) power++
+		if (burnTime > 0 && heat == 100 && burnTime % 3 == 0 && power < parameters.energy.max_output) power++
 		if (burnTime == 0 && system.currentTick % 3 == 0 && power > 0) power--
 
 		properties.burnTime = burnTime

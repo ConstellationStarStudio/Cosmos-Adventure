@@ -13,7 +13,10 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "advanced_solar_panel" },
+      "cosmos:machine": {
+        "type": "advanced_solar_panel",
+        "energy": { "output": "back", "capacity": 30000, "max_output": 200 }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {

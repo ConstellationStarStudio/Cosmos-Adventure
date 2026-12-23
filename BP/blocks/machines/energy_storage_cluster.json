@@ -17,7 +17,14 @@
     },
     "components": {
       // Scripts
-      "cosmos:machine": { "type": "energy_storage_cluster" },
+      "cosmos:machine": {
+        "type": "energy_storage_cluster",
+        "energy": {
+          "capacity": 2500000,
+          "input": "left", "max_input": 4500,
+          "output": "right", "max_output": 1800
+        }
+      },
       "minecraft:tags": ["machine"],
       "minecraft:tick": { "interval_range": [1, 1] },
       "minecraft:block_entity": {
