@@ -29,7 +29,7 @@ export default {
         }
 
         let distributor = block;
-        o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, distributor, o2)[0]; // input from pipes or machines
+        o2 = input_fluid({type: "o2", data: parameters.oxygen, liquid_type: "g"}, distributor, o2)[0]; // input from pipes or machines
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({
                 canister, amount: o2,

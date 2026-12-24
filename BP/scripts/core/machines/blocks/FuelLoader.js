@@ -47,7 +47,7 @@ export default {
 		energy = charge_from_machine(block, energy)
 		energy = charge_from_battery(block, energy, BatterySlot)
 		
-		fuel = input_fluid({type: "fuel", slot: "fuel", liquid_type: "l"}, block, fuel)[0];
+		fuel = input_fluid({type: "fuel", data: parameters.fuel, liquid_type: "l"}, block, fuel)[0];
 		fuel = load_from_item(fuel, "fuel", parameters.fuel.capacity, container, InputSlot)
 
 		if (active && energy > parameters.energy.rate && fuel >= 2 && block) {

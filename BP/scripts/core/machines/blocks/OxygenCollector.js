@@ -33,7 +33,7 @@ export default {
         (energy > parameters.energy.rate)? oxygen_source_blocks:
         0;
 
-        o2 = output_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2);
+        o2 = output_fluid({type: "o2", data: parameters.oxygen, liquid_type: "g"}, block, o2);
         //checks for leaves or cropes approximately once every 40 ticks
         if(Math.floor(Math.random() * 10) === 0 && ["cosmos:space_stations", "minecraft:the_end"].includes(dimension_id) && energy > (parameters.energy.rate * 10)){
             oxygen_source_blocks = 0;

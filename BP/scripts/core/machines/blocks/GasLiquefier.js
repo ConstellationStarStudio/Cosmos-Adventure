@@ -27,7 +27,7 @@ export default {
 		energy = charge_from_battery(block, energy, BatterySlot)
 		if (system.currentTick % 30 == 0) energy = Math.max(0, energy - 10)
 
-		let input_gas = input_fluid({type: gas_type, slot: "gas", liquid_type: "g"}, block, gas_amount);
+		let input_gas = input_fluid({type: gas_type, data: parameters.gas, liquid_type: "g"}, block, gas_amount);
 		gas_amount = input_gas[0];
 		gas_type = input_gas[1];
 		if(gas_amount === 0) gas_type = undefined;
@@ -78,7 +78,7 @@ export default {
 		if(liquid_type && liquid_amount > 0){
 			let output_canister = container.getItem(OutputSlot);
 			if(output_canister) liquid_amount = load_to_canister(output_canister, liquid_amount, liquid_type, container, OutputSlot);
-			liquid_amount = output_fluid({type: liquid_type, slot: "liquid", liquid_type: "l"}, block, liquid_amount);
+			liquid_amount = output_fluid({type: liquid_type, data: parameters.liquid, liquid_type: "l"}, block, liquid_amount);
 		}
 
 		// makes snow particles that fall on the sides

@@ -1,6 +1,5 @@
 import { world, ItemStack, system } from "@minecraft/server"
 import { location_of_side } from "../../api/utils"
-import { get_data } from "../machines/Machine"
 import { create_network, fluid_network, save_network} from "./fluid_network"
 import { get_direction, pipe_same_side } from "../blocks/fluid_pipe"
 
@@ -151,8 +150,7 @@ export function output_fluid(fluid_data, block, fluid) {
     note: it might clean stations too
     console.warn(JSON.stringify(world.getDynamicPropertyIds(), fluid_network))
     console.warn(JSON.stringify(fluid_network))*/
-    const data = get_data(block)
-    const target_location = location_of_side(block, data[fluid_data.slot].output)
+    const target_location = location_of_side(block, fluid_data.data.output)
     if (!target_location) return fluid
     const target_block = block.dimension.getBlock(target_location)
     let direction = {x: block.location.x - Math.floor(target_location.x),
@@ -183,9 +181,8 @@ export function output_fluid(fluid_data, block, fluid) {
 
 export function input_fluid(fluid_data, block, fluid) {
     if(system.currentTick % 20) return [fluid, fluid_data.type];
-    const data = get_data(block)
-    const source_location = location_of_side(block, data[fluid_data.slot].input)
-    if (!source_location || fluid == data[fluid_data.slot].capacity) return [fluid, fluid_data.type]
+    const source_location = location_of_side(block, fluid_data.data.input)
+    if (!source_location || fluid == fluid_data.data.capacity) return [fluid, fluid_data.type]
     const source_block = block.dimension.getBlock(source_location)
 
     if (source_block?.hasTag("fluid_pipe")) {
@@ -195,7 +192,7 @@ export function input_fluid(fluid_data, block, fluid) {
             fluid_data.type = network.t;
         }
         if(network && network.t == fluid_data.type && network.l == fluid_data.liquid_type){
-            let extracted_fluid = Math.min(data[fluid_data.slot].capacity - fluid, Math.floor(network.c/(network.i ?? 1)));
+            let extracted_fluid = Math.min(fluid_data.data.capacity - fluid, Math.floor(network.c/(network.i ?? 1)));
             network.c -= extracted_fluid;
             fluid += extracted_fluid;
             save_network();

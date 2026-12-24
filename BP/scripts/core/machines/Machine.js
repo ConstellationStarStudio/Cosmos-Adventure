@@ -2,17 +2,11 @@ import { world, system, ItemStack } from "@minecraft/server";
 import machines_objects from "./MachinesIndex.js";
 import { detach_wires, attach_to_wires } from "../blocks/aluminum_wire";
 import { attach_pipes, detach_pipes } from "../blocks/fluid_pipe";
-import { setSolarPanelBlocks } from "./blocks/SolarPanel"; 
 import { hash_block } from "../../api/utils.js";
 
 
 // TODO: Move most machine data to the custom component parameters (do not move data slot numbers)
 // TODO: Use object parameters rather than ordered parameters: onTick({ block, container, dynamics, parameters, (the variables), (the machine object properties) })
-
-export const multi_block_machines = {
-	"cosmos:basic_solar_panel": setSolarPanelBlocks,
-	"cosmos:advanced_solar_panel": setSolarPanelBlocks
-}
 
 export function get_data(block) {
 	return machines_objects[block.getComponent('cosmos:machine')?.customComponentParameters.params.type]

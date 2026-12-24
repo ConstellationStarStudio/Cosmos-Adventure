@@ -59,8 +59,8 @@ export default {
         if (system.currentTick % 20 == 0) energy -= Math.min(5, energy);
 
         // manage fluids 
-        h2 = input_fluid({type: "h2", slot: "h2", liquid_type: "g"}, block, h2)[0]
-        methane = output_fluid({type: 'methane', slot: 'methane', liquid_type: "g"}, block, methane);
+        h2 = input_fluid({type: "h2", data: parameters.hydrogen, liquid_type: "g"}, block, h2)[0]
+        methane = output_fluid({type: 'methane', data: parameters.methane, liquid_type: "g"}, block, methane);
 
         // fill carbon from fragmented coal
         let coal_item = container.getItem(CoalInput);

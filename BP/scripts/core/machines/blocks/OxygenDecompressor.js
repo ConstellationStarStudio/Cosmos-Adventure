@@ -19,7 +19,7 @@ export default {
 
         let { energy, o2 } = properties
 
-        o2 = output_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2)?.[0] ?? 0;
+        o2 = output_fluid({type: "o2", data: parameters.oxygen, liquid_type: "g"}, block, o2)?.[0] ?? 0;
         // Energy management
         energy = charge_from_machine(block, energy);
         energy = charge_from_battery(block, energy, BatterySlot);

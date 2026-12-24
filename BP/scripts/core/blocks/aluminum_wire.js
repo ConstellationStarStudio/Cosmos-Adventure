@@ -1,7 +1,6 @@
-import { world, system, BlockPermutation } from "@minecraft/server"
+import { system, BlockPermutation } from "@minecraft/server"
 import machines from "../machines/MachinesIndex.js"
-import { get_entity, location_of_side, compare_position, six_neighbors, save_machine_data } from "../../api/utils.js"
-import { get_data } from "../machines/Machine.js"
+import { location_of_side, compare_position, six_neighbors, save_machine_data } from "../../api/utils.js"
 
 export function str_pos(location) {
 	if (!location) return
@@ -83,11 +82,11 @@ function wiresDFS(firstWire, perm = firstWire.permutation){
 	wiresWillDone.forEach((value, key) => {
 		if(value.type == "wire") return;
 		let block = firstWire.dimension.getBlock(JSON.parse(key));
-		if(block.isAir || !block.hasTag("machine")) return;
-
-		let machineData = get_data(block);
-		let input = location_of_side(block, machineData.energy.input);
-		let output = location_of_side(block, machineData.energy.output);
+		if(block.isAir) return;
+		const machine_parameters = block.getComponent('cosmos:machine')?.customComponentParameters.params
+		if (!machine_parameters) return
+		let input = location_of_side(block, machine_parameters.energy?.input);
+		let output = location_of_side(block, machine_parameters.energy?.output);
 		let final_slot = (value.slot == "both")? "both":
 		(input && compare_position(input, value.connected))? "input":
 		(output && compare_position(output, value.connected))? "output":
@@ -105,11 +104,11 @@ function wiresDFS(firstWire, perm = firstWire.permutation){
 }
 export function machinesSearch(foundMachines, dimension){
 	foundMachines.forEach((element) => {
-		let final = dimension.getBlock(element[0]);
-		let finalData = get_data(final);
-		let inputSide = (finalData.energy.input)? final.dimension.getBlock(location_of_side(final, finalData.energy.input)):
+		const block = dimension.getBlock(element[0]);
+		const machine_parameters = block.getComponent('cosmos:machine')?.customComponentParameters.params
+		let inputSide = (machine_parameters.energy.input)? block.dimension.getBlock(location_of_side(block, machine_parameters.energy.input)):
 		undefined;
-		let outputSide = (finalData.energy.output)? final.dimension.getBlock(location_of_side(final, finalData.energy.output)):
+		let outputSide = (machine_parameters.energy.output)? block.dimension.getBlock(location_of_side(block, machine_parameters.energy.output)):
 		undefined;
 		
 		let connectedInputSide = (inputSide && !inputSide.isAir && inputSide.hasTag("wire"))? wiresDFS(inputSide): undefined;
@@ -117,10 +116,10 @@ export function machinesSearch(foundMachines, dimension){
 		let finalConnectedInputSide = (connectedInputSide)? connectedInputSide.filter((i) => !compare_position(i, element[0])): undefined;
 		let finalConnectedOutputSide = (connectedOutputSide)? connectedOutputSide.filter((o) => !compare_position(o, element[0])): undefined;
 		
-	    final.getComponent("minecraft:dynamic_properties").set("energy_tier", element[2])
+	    block.getComponent("minecraft:dynamic_properties").set("energy_tier", element[2])
 		
-		try{save_machine_data(final, finalConnectedInputSide, "input_connected_machines")} catch {}
-		try{save_machine_data(final, finalConnectedOutputSide, "output_connected_machines")} catch {}
+		try{save_machine_data(block, finalConnectedInputSide, "input_connected_machines")} catch {}
+		try{save_machine_data(block, finalConnectedOutputSide, "output_connected_machines")} catch {}
 	});
 }
 

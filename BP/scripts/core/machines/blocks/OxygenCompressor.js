@@ -20,7 +20,7 @@ export default {
 
         let { energy, o2 } = properties
 
-        o2 = input_fluid({type: "o2", slot: "o2", liquid_type: "g"}, block, o2)[0];
+        o2 = input_fluid({type: "o2", data: parameters.oxygen, liquid_type: "g"}, block, o2)[0];
 
         if (!(system.currentTick % 20) && canister) { // input from canister
             if (canister.typeId == "cosmos:o2_canister") o2 = load_from_canister({

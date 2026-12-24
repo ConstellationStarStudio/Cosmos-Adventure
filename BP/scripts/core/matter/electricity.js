@@ -1,6 +1,5 @@
 import { Block } from "@minecraft/server";
 import { compare_position, location_of_side } from "../../api/utils";
-import { get_data } from "../machines/Machine";
 import { get_multi_block_data } from "../mullti_blocks/MultiBlock";
 import MachinesIndex from "../machines/MachinesIndex.js";
 

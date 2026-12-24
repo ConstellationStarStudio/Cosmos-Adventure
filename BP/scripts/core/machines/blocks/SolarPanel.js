@@ -4,11 +4,11 @@ import { charge_battery } from "../../matter/electricity";
 import { setup_ui_button, machine_buttons, add_ui_display } from "../MachineUI";
 
 //set or destroy the solar panel blocks
-export function setSolarPanelBlocks(solar_panel, destroy = false) {
+function set_solar_panel(solar_panel, destroy = false) {
 	let { x, y, z } = solar_panel.location;
 	x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
 	let dim = solar_panel.dimension;
-	if (y > 253 || (!destroy && (!dim.getBlock({ x: x, y: y + 1, z: z }).isAir || dim.containsBlock(new BlockVolume({ x: x + 1, y: y + 2, z: z + 1 }, { x: x - 1, y: y + 2, z: z - 1 }), { excludeTypes: ["air"] })))) return undefined;
+	if (y > 253 || (!destroy && (!dim.getBlock({ x: x, y: y + 1, z: z }).isAir || dim.containsBlock(new BlockVolume({ x: x + 1, y: y + 2, z: z + 1 }, { x: x - 1, y: y + 2, z: z - 1 }), { excludeTypes: ["air"] })))) return
 
 	system.run(() => {
 		let panel_blocks = [[{ x: x, y: y + 1, z: z }, "cosmos:solar_panel_1"], [{ x: x, y: y + 2, z: z }], [{ x: x + 1, y: y + 2, z: z }],
@@ -41,7 +41,6 @@ export const solar_panel_component = {
 	onPlayerBreak({ block, brokenBlockPermutation: perm }) {
 		let state = perm.getState("cosmos:panel_position") ?? 0;
 		let main_block = block.offset(panel_offsets[state]);
-		setSolarPanelBlocks(main_block, true);
 		remove(main_block);
 	},
 }
@@ -149,11 +148,16 @@ function onTick({block, properties, dynamics, object, parameters}) {
 }
 
 function beforePlace(event){
-	if(!setSolarPanelBlocks(event.block)) { event.cancel = true; return }
+	const { dimension, x, y, z } = event.block
+	const too_high = y > 253
+	const beam_obstructed = !dimension.getBlock({ x: x, y: y + 1, z: z }).isAir
+	const panel_obstructed = dimension.containsBlock(new BlockVolume({ x: x + 1, y: y + 2, z: z + 1 }, { x: x - 1, y: y + 2, z: z - 1 }), { excludeTypes: ["air"] })
+	if (too_high || beam_obstructed || panel_obstructed) event.cancel = true 
+	else set_solar_panel(event.block)
 }
 
 function onBreak(event){
-	setSolarPanelBlocks(event.block, true)
+	set_solar_panel(event.block, true)
 }
 
 

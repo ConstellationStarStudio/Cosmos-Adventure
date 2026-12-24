@@ -58,7 +58,7 @@ export default {
 
 		// move fluids
 		fuel = load_to_item(fuel, "fuel", container, OutputSlot)
-		fuel = output_fluid({type: "fuel", slot: "fuel", liquid_type: "l"}, block, fuel);
+		fuel = output_fluid({type: "fuel", data: parameters.fuel, liquid_type: "l"}, block, fuel);
 
 		// refine oil
 		if (!active && system.currentTick % 2 == 0 && oil > 0 && energy > (parameters.energy.rate * 2) && fuel < parameters.fuel.capacity) {

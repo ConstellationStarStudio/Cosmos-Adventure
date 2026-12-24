@@ -1,4 +1,3 @@
-import { system } from "@minecraft/server"
 import { charge_from_machine, charge_from_battery } from "../../matter/electricity"
 import { machine_buttons, setup_ui_button, add_ui_display } from "../MachineUI"
 import { input_fluid, load_from_item, output_fluid } from "../../matter/fluids"
@@ -27,11 +26,11 @@ export default {
         energy = charge_from_machine(block, energy);
         energy = charge_from_battery(block, energy, BatterySlot)
         
-        water = input_fluid({type: "water", slot: "water"}, block, water)[0]
+        water = input_fluid({type: "water", data: parameters.water}, block, water)[0]
         water = load_from_item(water, "water", parameters.water.capacity, container, InputSlot)
 
-        o2 = output_fluid({type: 'o2', slot: 'o2', liquid_type: "g"}, block, o2);
-        h2 = output_fluid({type: 'h2', slot: 'h2', liquid_type: "g"}, block, h2);
+        o2 = output_fluid({type: 'o2', data: parameters.oxygen, liquid_type: "g"}, block, o2);
+        h2 = output_fluid({type: 'h2', data: parameters.hydrogen, liquid_type: "g"}, block, h2);
 
         // the machine is active, has water, has space for oxygen and hydrogen
         if (active && water && energy >= 375 && o2 + 2 <= parameters.oxygen.capacity && h2 + 4 <= parameters.hydrogen.capacity) {
